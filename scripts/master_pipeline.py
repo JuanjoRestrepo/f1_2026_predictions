@@ -35,6 +35,7 @@ from f1_predictions.ingestion.openf1_client import (
     fetch_race_control,
     get_session_key,
 )
+from f1_predictions.ingestion.telemetry_track import build_telemetry_and_track
 from f1_predictions.ingestion.weather_api import get_forecast
 from f1_predictions.utils.circuit_config import get_circuit_config
 from f1_predictions.utils.cloud_cache import download_cache, upload_cache
@@ -1261,6 +1262,29 @@ def main() -> None:
                 )
         except Exception as exc:
             logger.warning("OpenF1 artifact generation failed (non-fatal): %s", exc)
+
+    # ── FastF1 Telemetry + TUM Racetrack DB geometry (pre- and post-race) ─────
+    # Pre-race: emits TUM circuit geometry (drivers=[]).
+    # Post-race: adds resampled fastest-lap telemetry for top-5 finishers.
+    try:
+        logger.info("Building telemetry & track map artifact for R%02d", args.round)
+        telemetry_track = build_telemetry_and_track(
+            session=session,
+            event_name=race_info["name"],
+            year=args.year,
+            round_number=args.round,
+            is_post_race=is_post_race,
+        )
+        if telemetry_track is not None:
+            save_artifact(
+                telemetry_track,
+                f"telemetry_track_round_{args.round}.json",
+                args.year,
+                race_info["dir"],
+            )
+            logger.info("Telemetry & track map artifact written for R%02d", args.round)
+    except Exception as exc:
+        logger.warning("Telemetry & track map generation failed (non-fatal): %s", exc)
 
     # ── Cloud cache post-run upload ───────────────────────────────────────────
     # Zip and upload the updated FastF1 cache so newly-fetched session data

@@ -10,6 +10,7 @@ import { TyreIntelligence } from "../../components/TyreIntelligence";
 import { GapToLeaderChart } from "../../components/GapToLeaderChart";
 import { PitStopEfficiency } from "../../components/PitStopEfficiency";
 import { ChampionshipProgression } from "../../components/ChampionshipProgression";
+import { TelemetryAndTrackMap } from "../../components/TelemetryAndTrackMap";
 import { RaceSelector } from "../../components/RaceSelector";
 import {
   getRaceSummary,
@@ -23,6 +24,7 @@ import {
   getGapToLeader,
   getPitStopEfficiency,
   getChampionshipStandings,
+  getTelemetryTrack,
   getAvailableRaces,
   getFullCalendar,
   type PredictionRow,
@@ -32,6 +34,7 @@ import {
   type GapToLeaderData,
   type PitStopEfficiencyData,
   type ChampionshipStandingsData,
+  type TelemetryTrackData,
   type RaceInfo
 } from "../../utils/fileReader";
 
@@ -57,6 +60,7 @@ interface RacePageProps {
   gapToLeader: GapToLeaderData | null;
   pitStopEfficiency: PitStopEfficiencyData | null;
   championshipStandings: ChampionshipStandingsData | null;
+  telemetryTrack: TelemetryTrackData | null;
 }
 
 export async function getStaticPaths() {
@@ -95,9 +99,10 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
   const gapToLeader = getGapToLeader(year, roundNum);
   const pitStopEfficiency = getPitStopEfficiency(year, roundNum);
   const championshipStandings = getChampionshipStandings(year, roundNum);
+  const telemetryTrack = getTelemetryTrack(year, roundNum);
 
   return {
-    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings },
+    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack },
     revalidate: 3600,
   };
 }
@@ -118,7 +123,8 @@ export default function RacePage({
   predictedTyreData,
   gapToLeader,
   pitStopEfficiency,
-  championshipStandings
+  championshipStandings,
+  telemetryTrack
 }: RacePageProps) {
   const hasActualData = actualResults && actualResults.length > 0;
   const defaultView = hasActualData ? "actual" : "predicted";
@@ -326,6 +332,18 @@ export default function RacePage({
               </h3>
               <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
                 <PitStopEfficiency data={pitStopEfficiency} />
+              </div>
+            </div>
+          )}
+
+          {/* ── Circuit Geometry & Telemetry (TUM DB + FastF1) ────────────────── */}
+          {telemetryTrack && (
+            <div>
+              <h3 className="text-sm md:text-base font-bold uppercase tracking-widest text-f1red mb-4">
+                Telemetry &amp; Track Map
+              </h3>
+              <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
+                <TelemetryAndTrackMap data={telemetryTrack} />
               </div>
             </div>
           )}
