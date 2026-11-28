@@ -639,3 +639,68 @@ export function getChampionshipStandings(
     return null;
   }
 }
+
+// ── Telemetry & Track Map (FastF1 + TUM Racetrack DB) ────────────────────────
+
+export interface TrackPoint {
+  x: number;
+  y: number;
+  w_left: number;
+  w_right: number;
+}
+
+export interface TelemetrySample {
+  d: number; // distance_m
+  s: number; // speed_kmh
+  t: number; // throttle_pct (0-100)
+  b: number; // brake (0 | 1)
+  g: number; // gear (1-8)
+  x: number; // normalized X [0, 1]
+  y: number; // normalized Y [0, 1]
+}
+
+export interface DriverTelemetry {
+  driver: string;
+  team: string;
+  color: string;
+  lap_number: number;
+  lap_time_s: number;
+  max_speed_kmh: number;
+  full_throttle_pct: number;
+  heavy_braking_pct: number;
+  samples: TelemetrySample[];
+}
+
+export interface TelemetryTrackData {
+  event: string;
+  year: number;
+  round: number;
+  track_source: "tum_racetrack_db" | "fastf1_pos_data";
+  track_name: string;
+  track_length_m: number;
+  track_points: TrackPoint[];
+  drivers: DriverTelemetry[];
+}
+
+/**
+ * Reads the FastF1 telemetry & TUM Racetrack DB geometry JSON artifact.
+ */
+export function getTelemetryTrack(
+  year: number,
+  roundNum: number
+): TelemetryTrackData | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      "summaries",
+      `telemetry_track_round_${roundNum}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    return JSON.parse(raw) as TelemetryTrackData;
+  } catch (error) {
+    console.error("Failed to read telemetry track:", error);
+    return null;
+  }
+}
