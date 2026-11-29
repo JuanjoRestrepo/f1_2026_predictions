@@ -163,7 +163,7 @@ def _driver_track_normalized_deltas(
     laps["_delta"] = laps[value_column] - laps["_round_median"]
 
     per_round = laps.groupby(["Driver", key], as_index=False)["_delta"].median()
-    return per_round.groupby("Driver")["_delta"].median()
+    return cast(pd.Series, per_round.groupby("Driver")["_delta"].median())
 
 
 # A published field spread is only meaningful if the measured laps support it. Feeding
