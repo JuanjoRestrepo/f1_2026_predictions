@@ -457,8 +457,7 @@ def build_telemetry_and_track(
             lap_num_raw = fastest.get("LapNumber", 0)
             lap_num = (
                 int(lap_num_raw)
-                if isinstance(lap_num_raw, (int, float))
-                and lap_num_raw == lap_num_raw
+                if isinstance(lap_num_raw, (int, float)) and lap_num_raw == lap_num_raw
                 else 0
             )
             lap_time_td = fastest.get("LapTime")
