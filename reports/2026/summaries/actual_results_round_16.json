@@ -1,8 +1,8 @@
 {
   "fastest_lap": {
     "driver": "VER",
-    "time": "1:40.112",
-    "time_s": 100.112
+    "time": "1:38.220",
+    "time_s": 98.22
   },
   "results": [
     {
@@ -10,154 +10,154 @@
       "driver": "VER",
       "team": "Red Bull Racing",
       "status": "Finished",
-      "time": "1:42:18.456"
+      "time": "1:47:14.808"
     },
     {
       "position": 2,
       "driver": "ANT",
       "team": "Mercedes",
       "status": "Finished",
-      "time": "+3.812s"
+      "time": "+2.307s"
     },
     {
       "position": 3,
       "driver": "HAM",
       "team": "Ferrari",
       "status": "Finished",
-      "time": "+8.456s"
+      "time": "+4.919s"
     },
     {
       "position": 4,
       "driver": "LEC",
       "team": "Ferrari",
       "status": "Finished",
-      "time": "+12.893s"
+      "time": "+7.258s"
     },
     {
       "position": 5,
       "driver": "HAD",
       "team": "Red Bull Racing",
       "status": "Finished",
-      "time": "+18.234s"
+      "time": "+8.571s"
     },
     {
       "position": 6,
       "driver": "PIA",
       "team": "McLaren",
       "status": "Finished",
-      "time": "+25.671s"
+      "time": "+9.454s"
     },
     {
       "position": 7,
       "driver": "LAW",
       "team": "Racing Bulls",
       "status": "Finished",
-      "time": "+32.109s"
+      "time": "+12.753s"
     },
     {
       "position": 8,
       "driver": "ALO",
       "team": "Aston Martin",
       "status": "Finished",
-      "time": "+45.782s"
+      "time": "+13.372s"
     },
     {
       "position": 9,
       "driver": "NOR",
       "team": "McLaren",
       "status": "Finished",
-      "time": "+48.321s"
+      "time": "+13.993s"
     },
     {
       "position": 10,
       "driver": "LIN",
       "team": "Racing Bulls",
       "status": "Finished",
-      "time": "+52.445s"
+      "time": "+15.928s"
     },
     {
       "position": 11,
       "driver": "HUL",
       "team": "Audi",
       "status": "Finished",
-      "time": "+58.112s"
+      "time": "+17.404s"
     },
     {
       "position": 12,
       "driver": "STR",
       "team": "Aston Martin",
       "status": "Finished",
-      "time": "+62.334s"
+      "time": "+18.052s"
     },
     {
       "position": 13,
       "driver": "COL",
       "team": "Alpine",
       "status": "Finished",
-      "time": "+65.890s"
+      "time": "+18.997s"
     },
     {
       "position": 14,
       "driver": "BEA",
       "team": "Haas F1 Team",
       "status": "Finished",
-      "time": "+72.456s"
+      "time": "+22.305s"
     },
     {
       "position": 15,
       "driver": "OCO",
       "team": "Haas F1 Team",
       "status": "Finished",
-      "time": "+74.123s"
+      "time": "+22.532s"
     },
     {
       "position": 16,
       "driver": "GAS",
       "team": "Alpine",
       "status": "Finished",
-      "time": "+78.901s"
+      "time": "+23.315s"
     },
     {
       "position": 17,
       "driver": "SAI",
       "team": "Williams",
       "status": "Finished",
-      "time": "+82.345s"
+      "time": "+25.431s"
     },
     {
       "position": 18,
       "driver": "BOR",
       "team": "Audi",
       "status": "Finished",
-      "time": "+85.678s"
+      "time": "+28.233s"
     },
     {
       "position": 19,
       "driver": "PER",
       "team": "Cadillac",
-      "status": "Lapped",
-      "time": "+12.345s"
+      "status": "Finished",
+      "time": "+29.310s"
     },
     {
       "position": 20,
       "driver": "RUS",
       "team": "Mercedes",
       "status": "Retired",
-      "time": "Engine"
+      "time": "Retired"
     },
     {
       "position": 21,
       "driver": "ALB",
       "team": "Williams",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 22,
       "driver": "BOT",
       "team": "Cadillac",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     }
   ]
 }

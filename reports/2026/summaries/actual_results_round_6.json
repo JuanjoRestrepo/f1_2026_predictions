@@ -21,38 +21,38 @@
     },
     {
       "position": 3,
-      "driver": "GAS",
-      "team": "Alpine",
-      "status": "Finished",
-      "time": "+20.369s"
-    },
-    {
-      "position": 4,
       "driver": "HAD",
       "team": "Red Bull Racing",
       "status": "Finished",
       "time": "+23.394s"
     },
     {
-      "position": 5,
+      "position": 4,
       "driver": "PIA",
       "team": "McLaren",
       "status": "Finished",
       "time": "+24.261s"
     },
     {
-      "position": 6,
+      "position": 5,
       "driver": "LAW",
       "team": "Racing Bulls",
       "status": "Finished",
       "time": "+26.553s"
     },
     {
-      "position": 7,
+      "position": 6,
       "driver": "LIN",
       "team": "Racing Bulls",
       "status": "Finished",
       "time": "+29.010s"
+    },
+    {
+      "position": 7,
+      "driver": "GAS",
+      "team": "Alpine",
+      "status": "Finished",
+      "time": "+30.369s"
     },
     {
       "position": 8,

@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Las Vegas Grand Prix",
-    "generated_at_utc": "2026-11-25T01:42:42.045541+00:00",
+    "generated_at_utc": "2026-11-28T02:23:34.404405+00:00",
     "latitude": 36.1147,
     "longitude": -115.1728,
     "target_date": "2026-11-21",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, predictive telemetry dictates an optimal Medium-to-Hard one-stop baseline for the lead group of ANT, VER, LEC, HAM, and RUS to effectively manage mechanical degradation while offsetting the 21.0-second pit loss penalty. With overtake difficulty low at 30% and a high 60% Safety Car probability, strategic execution will hinge on pit-window elasticity to exploit low-cost neutralization stops rather than prematurely compromising tyre life for track position defense.",
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Las Vegas Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "ANT",
@@ -176,9 +176,9 @@
       ]
     },
     {
-      "driver": "GAS",
-      "fullName": "Pierre Gasly",
-      "team": "Alpine",
+      "driver": "LAW",
+      "fullName": "Liam Lawson",
+      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,
@@ -195,9 +195,9 @@
       ]
     },
     {
-      "driver": "LAW",
-      "fullName": "Liam Lawson",
-      "team": "Racing Bulls",
+      "driver": "GAS",
+      "fullName": "Pierre Gasly",
+      "team": "Alpine",
       "stints": [
         {
           "stint": 1,
@@ -233,9 +233,9 @@
       ]
     },
     {
-      "driver": "COL",
-      "fullName": "Franco Colapinto",
-      "team": "Alpine",
+      "driver": "LIN",
+      "fullName": "Arvid Lindblad",
+      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,
@@ -252,9 +252,9 @@
       ]
     },
     {
-      "driver": "LIN",
-      "fullName": "Arvid Lindblad",
-      "team": "Racing Bulls",
+      "driver": "COL",
+      "fullName": "Franco Colapinto",
+      "team": "Alpine",
       "stints": [
         {
           "stint": 1,
@@ -309,25 +309,6 @@
       ]
     },
     {
-      "driver": "SAI",
-      "fullName": "Carlos Sainz",
-      "team": "Williams",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 25,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 25,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
       "driver": "CAM",
       "fullName": "Rafael Camara",
       "team": "Haas F1 Team",
@@ -349,6 +330,25 @@
     {
       "driver": "ALB",
       "fullName": "ALB",
+      "team": "Williams",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 25,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 25,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "SAI",
+      "fullName": "Carlos Sainz",
       "team": "Williams",
       "stints": [
         {

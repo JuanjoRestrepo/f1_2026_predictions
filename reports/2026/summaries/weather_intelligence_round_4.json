@@ -1,15 +1,17 @@
 {
-  "provider": "simulated",
+  "provider": "unavailable",
   "event_name": "Miami Grand Prix",
-  "generated_at_utc": "2026-10-04T20:00:00.000000+00:00",
-  "latitude": 26.0325,
-  "longitude": 50.5106,
-  "target_date": "2026-10-04",
+  "generated_at_utc": "2026-11-28T01:54:38.270998+00:00",
+  "latitude": 25.9581,
+  "longitude": -80.2389,
+  "target_date": "2026-05-03",
   "race_day": null,
   "forecast_days": [],
-  "rain_probability": 0.05,
-  "risk_level": "dry",
-  "confidence": "high",
-  "summary": "Clear conditions across Miami Grand Prix. Track temperature stable at 31\u00b0C.",
-  "warnings": []
+  "rain_probability": null,
+  "risk_level": "unknown",
+  "confidence": "unavailable",
+  "summary": "No external weather forecast is available for Miami Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
+  "warnings": [
+    "No external weather API key configured."
+  ]
 }

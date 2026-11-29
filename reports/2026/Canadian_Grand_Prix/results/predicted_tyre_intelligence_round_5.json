@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Canadian Grand Prix",
-    "generated_at_utc": "2026-08-23T17:06:20.222778+00:00",
+    "generated_at_utc": "2026-11-28T01:56:03.326728+00:00",
     "latitude": 45.5,
     "longitude": -73.5228,
     "target_date": "2026-05-24",
@@ -311,7 +311,7 @@
     {
       "driver": "LIN",
       "fullName": "LIN",
-      "team": "TBD",
+      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,

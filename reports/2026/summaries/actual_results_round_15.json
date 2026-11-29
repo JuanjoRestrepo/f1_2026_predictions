@@ -1,8 +1,8 @@
 {
   "fastest_lap": {
     "driver": "RUS",
-    "time": "1:44.312",
-    "time_s": 104.312
+    "time": "1:44.916",
+    "time_s": 104.916
   },
   "results": [
     {
@@ -115,35 +115,35 @@
       "driver": "BOT",
       "team": "Cadillac",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 17,
       "driver": "COL",
       "team": "Alpine",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 18,
       "driver": "GAS",
       "team": "Alpine",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 19,
       "driver": "NOR",
       "team": "McLaren",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 20,
       "driver": "ALB",
       "team": "Williams",
       "status": "Retired",
-      "time": "Accident"
+      "time": "Retired"
     },
     {
       "position": 21,

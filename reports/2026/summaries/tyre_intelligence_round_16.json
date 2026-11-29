@@ -1,10 +1,11 @@
 {
   "gp": "Bahrain Grand Prix",
   "year": 2026,
-  "total_laps": 57,
-  "winning_strategy": "1-Stop (Medium \u2192 Hard)",
-  "avg_pit_stop": "2.35s",
-  "proven_strategy_insight": "Official telemetry analysis for the Bahrain Grand Prix confirms that the Medium-to-Hard 1-stop strategy was optimal. VER managed tyre thermal degradation effectively to retain victory over ANT.",
+  "total_laps": 55,
+  "winning_strategy": "M\u2192H (1-stop)",
+  "avg_pit_stop": "19.8s",
+  "weather_intelligence": null,
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Bahrain Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "VER",
@@ -13,15 +14,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 24,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
         }
       ]
     },
@@ -32,15 +45,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 24,
+          "color": "#facc15"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
         }
       ]
     },
@@ -51,15 +76,21 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 31,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 12,
+          "color": "#facc15"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
         }
       ]
     },
@@ -70,15 +101,33 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 3,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "INTERMEDIATE",
+          "laps": 6,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 19,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "NONE",
+          "laps": 15,
+          "color": "#888888"
+        },
+        {
+          "stint": 5,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
         }
       ]
     },
@@ -89,15 +138,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 23,
-          "color": "#f8fafc"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 34,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 22,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 3,
+          "compound": "NONE",
+          "laps": 13,
+          "color": "#888888"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
         }
       ]
     },
@@ -109,14 +170,32 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 23,
+          "laps": 2,
           "color": "#facc15"
         },
         {
           "stint": 2,
+          "compound": "INTERMEDIATE",
+          "laps": 7,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 24,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "HARD",
+          "laps": 12,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 5,
+          "compound": "MEDIUM",
+          "laps": 10,
+          "color": "#facc15"
         }
       ]
     },
@@ -127,15 +206,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 21,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 3,
+          "compound": "HARD",
+          "laps": 15,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         }
       ]
     },
@@ -146,15 +237,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 23,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 9,
+          "color": "#facc15"
         },
         {
           "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 34,
-          "color": "#facc15"
+          "compound": "HARD",
+          "laps": 22,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 3,
+          "compound": "NONE",
+          "laps": 14,
+          "color": "#888888"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         }
       ]
     },
@@ -166,14 +269,26 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 23,
+          "laps": 9,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 25,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         }
       ]
     },
@@ -184,34 +299,64 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 19,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 3,
+          "compound": "HARD",
+          "laps": 15,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
         }
       ]
     },
     {
       "driver": "HUL",
-      "fullName": "Nico H\u00fclkenberg",
+      "fullName": "Nico Hulkenberg",
       "team": "Audi",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 2,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "INTERMEDIATE",
+          "laps": 6,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 24,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 13,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 5,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         }
       ]
     },
@@ -222,15 +367,33 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 23,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 2,
+          "color": "#facc15"
         },
         {
           "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 34,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 7,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
+          "compound": "HARD",
+          "laps": 19,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "HARD",
+          "laps": 15,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 5,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
         }
       ]
     },
@@ -241,15 +404,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 9,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
+          "compound": "MEDIUM",
+          "laps": 22,
+          "color": "#facc15"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 11,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "MEDIUM",
+          "laps": 13,
+          "color": "#facc15"
         }
       ]
     },
@@ -260,15 +435,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
+          "compound": "MEDIUM",
+          "laps": 14,
+          "color": "#facc15"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 14,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "NONE",
+          "laps": 17,
+          "color": "#888888"
         }
       ]
     },
@@ -279,15 +466,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 23,
-          "color": "#f8fafc"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 34,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 20,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 3,
+          "compound": "HARD",
+          "laps": 12,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 14,
+          "color": "#ef4444"
         }
       ]
     },
@@ -298,15 +497,33 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 9,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
+          "compound": "MEDIUM",
+          "laps": 16,
+          "color": "#facc15"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 12,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 8,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 5,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
         }
       ]
     },
@@ -317,15 +534,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
+          "compound": "SOFT",
+          "laps": 17,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 16,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 13,
+          "color": "#ef4444"
         }
       ]
     },
@@ -336,34 +565,94 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 2,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
+          "compound": "INTERMEDIATE",
+          "laps": 7,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 6,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 19,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 5,
+          "compound": "SOFT",
+          "laps": 10,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 6,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
         }
       ]
     },
     {
       "driver": "PER",
-      "fullName": "Sergio P\u00e9rez",
+      "fullName": "Sergio Perez",
       "team": "Cadillac",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 1,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
+          "compound": "INTERMEDIATE",
+          "laps": 1,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 3,
+          "compound": "INTERMEDIATE",
+          "laps": 7,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 4,
+          "compound": "MEDIUM",
+          "laps": 9,
+          "color": "#facc15"
+        },
+        {
+          "stint": 5,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 3,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 6,
+          "compound": "HARD",
+          "laps": 18,
+          "color": "#f8fafc"
+        },
+        {
+          "stint": 7,
+          "compound": "MEDIUM",
+          "laps": 5,
+          "color": "#facc15"
+        },
+        {
+          "stint": 8,
+          "compound": "SOFT",
+          "laps": 11,
+          "color": "#ef4444"
         }
       ]
     },
@@ -374,15 +663,27 @@
       "stints": [
         {
           "stint": 1,
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
+        },
+        {
+          "stint": 2,
           "compound": "MEDIUM",
           "laps": 23,
           "color": "#facc15"
         },
         {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "stint": 3,
+          "compound": "SOFT",
+          "laps": 12,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 6,
+          "color": "#ef4444"
         }
       ]
     },
@@ -393,15 +694,27 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
+          "compound": "INTERMEDIATE",
+          "laps": 9,
+          "color": "#22c55e"
         },
         {
           "stint": 2,
+          "compound": "SOFT",
+          "laps": 7,
+          "color": "#ef4444"
+        },
+        {
+          "stint": 3,
           "compound": "HARD",
-          "laps": 34,
+          "laps": 13,
           "color": "#f8fafc"
+        },
+        {
+          "stint": 4,
+          "compound": "SOFT",
+          "laps": 13,
+          "color": "#ef4444"
         }
       ]
     },
@@ -412,15 +725,9 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 23,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 34,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 8,
+          "color": "#ef4444"
         }
       ]
     }

@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.0s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Fluctuating track conditions and severe thermal degradation mandated a dominant four-stint Intermediate-Soft-Soft-Intermediate (I-S-S-I) strategy for Norris, Verstappen, Hadjar, and Antonelli, whereas Russell hazarded an offset three-stint Intermediate-Soft-Intermediate (I-S-I) variant. Facilitated by a concise 20.0-second pit loss delta and a low 30% overtake difficulty, teams aggressively leveraged the 65% Safety Car probability to execute track-position resets around crucial wet-to-dry crossover windows.",
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the S\u00e3o Paulo Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "NOR",
@@ -631,7 +631,7 @@
     {
       "driver": "BOT",
       "fullName": "BOT",
-      "team": "TBD",
+      "team": "Cadillac",
       "stints": []
     }
   ]

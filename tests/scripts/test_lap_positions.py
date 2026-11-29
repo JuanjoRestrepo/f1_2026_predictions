@@ -116,3 +116,36 @@ def test_predicted_lap_data_excludes_drivers_outside_predicted_order() -> None:
     )
     # DNS driver must be excluded from predicted chart
     assert "ALB" not in returned_drivers
+
+
+def test_predicted_lap_data_collapses_per_lap_predictions() -> None:
+    """Per-lap prediction files must yield one chart line per driver.
+
+    Regression guard for R01-R04: ``predictions.csv`` stores one row per lap,
+    so the raw ``Driver`` column repeated every driver dozens of times and the
+    chart drew duplicate lines. The chart must also follow the Predicted table
+    order (mean predicted lap time ascending).
+    """
+    laps = pd.DataFrame(_laps("VER", 10) + _laps("LEC", 10))
+    results = pd.DataFrame(
+        [
+            {"Abbreviation": "VER", "Position": 1.0},
+            {"Abbreviation": "LEC", "Position": 2.0},
+        ]
+    )
+    session = _FakeSession(laps, results)
+    preds_df = pd.DataFrame(
+        # VER is slower on average even though he appears first.
+        [{"Driver": "VER", "predicted_laptime_stack_s": 82.0}] * 5
+        + [{"Driver": "LEC", "predicted_laptime_stack_s": 81.0}] * 5
+    )
+
+    data = generate_predicted_lap_data(
+        session,
+        all_drivers=["VER", "LEC"],
+        total_laps=10,
+        predicted_order=preds_df["Driver"].tolist(),
+        preds_df=preds_df,
+    )
+
+    assert [entry["driver"] for entry in data["drivers"]] == ["LEC", "VER"]
