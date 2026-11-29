@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v6.11.1] - 2026-11-28
+
+### Fixed
+- **Predicted lap chart roster (`master_pipeline.py`)**: Rounds 1-4 store
+  `predictions.csv` per lap, so `generate_predicted_lap_data` drew dozens of
+  duplicate lines per driver and ranked them by first appearance instead of
+  the Predicted table order. Predictions are now aggregated by mean predicted
+  lap time, deduplicated and filtered to scored drivers, matching the table
+  roster and finishing order exactly (R01: 20 lines, R02: 18, R03-R05: 22).
+- Regenerated and republished the 2026 dashboard bundle from the Databricks
+  `dashboard_bundle` Volume, including the previously missing R17/R18
+  summaries.
+
+---
+
+## [v6.11.0] - 2026-11-28
+
+### Added
+- **FastF1 telemetry & TUM Racetrack DB track map (`TelemetryAndTrackMap.tsx`)**:
+  fastest-lap speed/throttle/brake/gear traces for the top classified drivers,
+  resampled onto a uniform distance grid, plus surveyed circuit geometry with
+  interactive synchronized cursor. Includes `telemetry_track.py`, the
+  `getTelemetryTrack` reader and pipeline wiring in `master_pipeline.py`.
+- TUM geometry falls back to FastF1 GPS coordinates when a 2026 circuit is not
+  present in the Racetrack Database.
+
+---
+
+## [v6.10.0] - 2026-11-28
+
+### Added
+- **OpenF1 + Jolpica data sources**: new ingestion clients and pipeline
+  integration.
+- **Three dashboard charts**: `GapToLeaderChart`, `PitStopEfficiency` and
+  `ChampionshipProgression`.
+
+---
+
+## [v6.9.1] - 2026-11-28
+
+### Fixed
+- **Predicted lap chart DNS regression**: the chart looped over the full
+  entry-list union instead of the model-scored roster, so DNS drivers (HUL and
+  PIA on R01; ALB, BOR, NOR and PIA on R02) appeared as phantom entries. It now
+  iterates the predicted order only.
+
+---
+
 ## [v6.8.4] - 2026-11-22
 
 ### Added
