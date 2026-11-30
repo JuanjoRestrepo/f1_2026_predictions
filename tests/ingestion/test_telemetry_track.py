@@ -61,6 +61,53 @@ def test_build_telemetry_and_track_prerace_with_tum_only() -> None:
     assert result["drivers"] == []
 
 
+def test_build_telemetry_and_track_loads_telemetry_on_demand() -> None:
+    """Post-race must request telemetry when the session was loaded without it."""
+    from fastf1.exceptions import DataNotLoadedError
+
+    class _UnloadedSession:
+        def __init__(self) -> None:
+            self.results = pd.DataFrame(
+                [{"Abbreviation": "VER", "TeamName": "Red Bull Racing"}]
+            )
+            self.laps = MagicMock()
+            self.load_calls: list[dict[str, bool]] = []
+            self._loaded = False
+
+        @property
+        def car_data(self) -> dict[str, object]:
+            if not self._loaded:
+                raise DataNotLoadedError("telemetry not loaded")
+            return {"1": object()}
+
+        def load(self, **kwargs: bool) -> None:
+            self.load_calls.append(kwargs)
+            self._loaded = True
+
+    tum_payload = {
+        "track_name": "Monza",
+        "track_length_m": 5793.0,
+        "track_points": [{"x": 0.1, "y": 0.2, "w_left": 6.0, "w_right": 6.0}],
+    }
+    session = _UnloadedSession()
+
+    with patch(
+        "f1_predictions.ingestion.telemetry_track.fetch_tum_track_geometry",
+        return_value=tum_payload,
+    ):
+        build_telemetry_and_track(
+            session=session,  # type: ignore[arg-type]
+            event_name="Italian Grand Prix",
+            year=2026,
+            round_number=16,
+            is_post_race=True,
+        )
+
+    assert session.load_calls == [
+        {"laps": True, "telemetry": True, "weather": False, "messages": False}
+    ]
+
+
 def test_build_telemetry_and_track_postrace_fastf1_fallback() -> None:
     """Post-race should extract resampled telemetry and fallback GPS track map."""
     tel_df = pd.DataFrame(
