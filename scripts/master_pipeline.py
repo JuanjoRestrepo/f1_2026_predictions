@@ -295,11 +295,7 @@ def generate_lap_data(
         # undefined laps), so the line now stops where the driver stopped.
         last_lap = drv_laps["LapNumber"].max()
         res_row = session.results[session.results["Abbreviation"] == drv]
-        if (
-            not res_row.empty
-            and not np.isnan(last_lap)
-            and int(last_lap) >= total_laps
-        ):
+        if not res_row.empty and not np.isnan(last_lap) and int(last_lap) >= total_laps:
             off_pos = res_row["Position"].iloc[0]
             if not np.isnan(off_pos):
                 pos_dict[str(total_laps)] = int(off_pos)
@@ -320,6 +316,61 @@ def generate_lap_data(
         "total_laps": total_laps,
         "drivers": drivers_lap_list,
     }
+
+
+def rank_predicted_drivers(preds_df: Any) -> list[str]:
+    """Collapse prediction rows into one driver per position.
+
+    Rounds 1-4 store ``predictions.csv`` with one row per lap, so the raw
+    ``Driver`` column repeats every driver dozens of times. Rank drivers by
+    their mean predicted lap time, using the same column priority as the
+    dashboard table, so every chart shares the table's roster and order.
+
+    Args:
+        preds_df: Prediction dataframe loaded from ``predictions.csv``.
+
+    Returns:
+        Deduplicated driver codes in predicted finishing order.
+    """
+    import pandas as pd
+
+    if (
+        preds_df is None
+        or not hasattr(preds_df, "columns")
+        or "Driver" not in preds_df.columns
+    ):
+        return []
+
+    xgb_times = (
+        pd.to_numeric(preds_df["predicted_laptime_xgb_s"], errors="coerce")
+        if "predicted_laptime_xgb_s" in preds_df.columns
+        else None
+    )
+    times = None
+    for column in (
+        "predicted_laptime_stack_s",
+        "ensemble_laptime_s",
+        "predicted_laptime_xgb_s",
+    ):
+        if column in preds_df.columns:
+            times = pd.to_numeric(preds_df[column], errors="coerce")
+            break
+    if times is None:
+        times = xgb_times
+    elif xgb_times is not None:
+        times = times.fillna(xgb_times)
+    if times is None:
+        return list(
+            dict.fromkeys(str(driver) for driver in preds_df["Driver"].tolist())
+        )
+
+    mean_times = (
+        times.groupby(preds_df["Driver"].astype(str), sort=False)
+        .mean()
+        .dropna()
+        .sort_values(kind="stable")
+    )
+    return [str(driver) for driver in mean_times.index]
 
 
 def generate_predicted_lap_data(
@@ -357,39 +408,9 @@ def generate_predicted_lap_data(
     # contains the same driver dozens of times. Collapse it to one entry per
     # driver and rank by mean predicted lap time, mirroring the Predicted table
     # aggregation so the chart roster, order and table agree.
-    if (
-        preds_df is not None
-        and hasattr(preds_df, "columns")
-        and "Driver" in preds_df.columns
-    ):
-        import pandas as pd
-
-        xgb_times = (
-            pd.to_numeric(preds_df["predicted_laptime_xgb_s"], errors="coerce")
-            if "predicted_laptime_xgb_s" in preds_df.columns
-            else None
-        )
-        times = None
-        for column in (
-            "predicted_laptime_stack_s",
-            "ensemble_laptime_s",
-            "predicted_laptime_xgb_s",
-        ):
-            if column in preds_df.columns:
-                times = pd.to_numeric(preds_df[column], errors="coerce")
-                break
-        if times is None:
-            times = xgb_times
-        elif xgb_times is not None:
-            times = times.fillna(xgb_times)
-        if times is not None:
-            mean_times = (
-                times.groupby(preds_df["Driver"].astype(str), sort=False)
-                .mean()
-                .dropna()
-                .sort_values(kind="stable")
-            )
-            predicted_order = [str(driver) for driver in mean_times.index]
+    ranked_order = rank_predicted_drivers(preds_df)
+    if ranked_order:
+        predicted_order = ranked_order
 
     # Order drivers according to predicted finish order. The prediction table and
     # this chart must describe the same roster: appending every entry-list driver
@@ -803,8 +824,7 @@ def main() -> None:
     predicted_order = []
     if predictions_path.exists():
         preds_df = pd.read_csv(predictions_path)
-        preds_df = preds_df.sort_values(by="predicted_laptime_xgb_s")
-        predicted_order = preds_df["Driver"].tolist()
+        predicted_order = rank_predicted_drivers(preds_df)
     else:
         predicted_order = all_drivers
 
@@ -833,7 +853,7 @@ def main() -> None:
     def process_tyre_data(
         limit: int = 18, is_predicted: bool = False
     ) -> dict[str, Any]:
-        data = []
+        data: list[dict[str, Any]] = []
         compound_colors = {
             "SOFT": "#ef4444",
             "MEDIUM": "#facc15",
@@ -841,7 +861,15 @@ def main() -> None:
             "INTERMEDIATE": "#22c55e",
             "WET": "#3b82f6",
         }
-        for drv in all_drivers[:limit]:
+        # The Predicted tyre chart must describe the same roster as the
+        # Predicted table: drivers the model never scored (DNS) must not get
+        # fabricated stints. The Actual chart keeps only drivers who completed
+        # at least one lap, which drops DNS entries with empty stints.
+        predicted_roster = list(
+            dict.fromkeys(driver for driver in predicted_order if driver in all_drivers)
+        )
+        roster = predicted_roster if is_predicted else all_drivers
+        for drv in roster[:limit]:
             team = DRIVER_2026_TEAMS.get(drv, "TBD")
             full_name = drv
             stint_info = []
@@ -885,6 +913,9 @@ def main() -> None:
                     "stints": stint_info,
                 }
             )
+
+        if not is_predicted:
+            data = [entry for entry in data if entry["stints"]]
 
         if is_predicted:
             if weather_intelligence.risk_level in (RISK_WET, RISK_MIXED):
@@ -1236,7 +1267,9 @@ def main() -> None:
     # once and reuse it for all three endpoint calls.  Non-fatal.
     if is_post_race:
         try:
-            logger.info("Fetching OpenF1 session_key for %d R%02d", args.year, args.round)
+            logger.info(
+                "Fetching OpenF1 session_key for %d R%02d", args.year, args.round
+            )
             session_key = get_session_key(args.year, args.round)
             if session_key is not None:
                 # Fetch all three OpenF1 endpoints in sequence; each is
@@ -1288,7 +1321,9 @@ def main() -> None:
                         args.year,
                         race_info["dir"],
                     )
-                    logger.info("Pit-stop efficiency artifact written for R%02d", args.round)
+                    logger.info(
+                        "Pit-stop efficiency artifact written for R%02d", args.round
+                    )
                 else:
                     logger.warning(
                         "OpenF1 pit data empty for session_key=%d — skipping pit artifact.",

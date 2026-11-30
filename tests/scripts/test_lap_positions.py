@@ -5,7 +5,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from scripts.master_pipeline import generate_lap_data, generate_predicted_lap_data
+from scripts.master_pipeline import (
+    generate_lap_data,
+    generate_predicted_lap_data,
+    rank_predicted_drivers,
+)
 
 
 class _FakeLaps:
@@ -149,3 +153,14 @@ def test_predicted_lap_data_collapses_per_lap_predictions() -> None:
     )
 
     assert [entry["driver"] for entry in data["drivers"]] == ["LEC", "VER"]
+
+
+def test_rank_predicted_drivers_dedupes_and_orders_by_mean_lap_time() -> None:
+    """Per-lap files must collapse to one driver, fastest mean first."""
+    preds_df = pd.DataFrame(
+        [{"Driver": "VER", "predicted_laptime_stack_s": 82.0}] * 3
+        + [{"Driver": "LEC", "predicted_laptime_stack_s": 81.0}] * 3
+        + [{"Driver": "NOR", "predicted_laptime_stack_s": 81.5}] * 3
+    )
+
+    assert rank_predicted_drivers(preds_df) == ["LEC", "NOR", "VER"]
