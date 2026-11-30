@@ -310,6 +310,18 @@ class _SessionProtocol(Protocol):
     @property
     def laps(self) -> _LapsProtocol: ...
 
+    @property
+    def car_data(self) -> dict[str, Any]: ...
+
+    def load(
+        self,
+        *,
+        laps: bool = ...,
+        telemetry: bool = ...,
+        weather: bool = ...,
+        messages: bool = ...,
+    ) -> None: ...
+
 
 def _resample_lap_telemetry(
     tel_df: pd.DataFrame,
@@ -414,6 +426,25 @@ def build_telemetry_and_track(
     fallback_ys: list[float] = []
 
     if is_post_race and session is not None and not session.results.empty:
+        # The report pipeline loads sessions with ``telemetry=False`` for speed,
+        # which leaves ``session.car_data``/``pos_data`` empty and makes every
+        # ``Lap.get_telemetry()`` call fail. Load telemetry on demand here so
+        # this artifact is only paid for when it is actually generated.
+        try:
+            telemetry_loaded = bool(session.car_data)
+        except Exception:  # FastF1 raises DataNotLoadedError when unloaded
+            telemetry_loaded = False
+        if not telemetry_loaded:
+            try:
+                session.load(laps=True, telemetry=True, weather=False, messages=False)
+            except Exception as exc:
+                logger.warning(
+                    "FastF1 telemetry load failed for %d R%02d: %s",
+                    year,
+                    round_number,
+                    exc,
+                )
+
         top_results = session.results.head(max_drivers)
         for _, row in top_results.iterrows():
             abbr = str(row.get("Abbreviation", "")).strip()
