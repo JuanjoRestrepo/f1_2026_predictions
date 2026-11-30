@@ -140,9 +140,7 @@ def fetch_driver_standings(year: int, round_number: int) -> list[dict[str, Any]]
     try:
         data = _get_json(url)
         standings_lists = (
-            data.get("MRData", {})
-            .get("StandingsTable", {})
-            .get("StandingsLists", [])
+            data.get("MRData", {}).get("StandingsTable", {}).get("StandingsLists", [])
         )
         if not standings_lists:
             logger.warning(
@@ -175,9 +173,7 @@ def fetch_constructor_standings(year: int, round_number: int) -> list[dict[str, 
     try:
         data = _get_json(url)
         standings_lists = (
-            data.get("MRData", {})
-            .get("StandingsTable", {})
-            .get("StandingsLists", [])
+            data.get("MRData", {}).get("StandingsTable", {}).get("StandingsLists", [])
         )
         if not standings_lists:
             logger.warning(

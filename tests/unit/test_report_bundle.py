@@ -183,10 +183,11 @@ def test_generate_preserves_existing_narratives(
     )
 
     published = bundle / "2026" / "summaries"
-    assert (published / "report_round_21.md").read_text(encoding="utf-8") == "KEEP ACTUAL"
-    assert (
-        published / "predicted_report_round_21.md"
-    ).read_text(encoding="utf-8") == "KEEP PREDICTED"
+    actual_report = published / "report_round_21.md"
+    assert actual_report.read_text(encoding="utf-8") == "KEEP ACTUAL"
+    assert (published / "predicted_report_round_21.md").read_text(
+        encoding="utf-8"
+    ) == "KEEP PREDICTED"
 
 
 def test_generate_raises_when_no_actual_results_are_written(

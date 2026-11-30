@@ -1,0 +1,17 @@
+{
+  "provider": "unavailable",
+  "event_name": "United States Grand Prix",
+  "generated_at_utc": "2026-11-28T02:17:54.321354+00:00",
+  "latitude": 30.1328,
+  "longitude": -97.6411,
+  "target_date": "2026-10-25",
+  "race_day": null,
+  "forecast_days": [],
+  "rain_probability": null,
+  "risk_level": "unknown",
+  "confidence": "unavailable",
+  "summary": "No external weather forecast is available for United States Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
+  "warnings": [
+    "No external weather API key configured."
+  ]
+}

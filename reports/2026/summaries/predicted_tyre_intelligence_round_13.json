@@ -2,67 +2,27 @@
   "gp": "Italian Grand Prix",
   "year": 2026,
   "total_laps": 53,
-  "winning_strategy": "AI Optimal 1-Stop (M-H)",
-  "avg_pit_stop": "2.42s (Est.)",
-  "proven_strategy_insight": "Thermal degradation projections for the Italian Grand Prix highlight a primary Medium-to-Hard 1-stop strategy. NOR and BOR are projected to control the opening stint before pitting around Lap 21.",
+  "winning_strategy": "AI Optimal (M\u2192H)",
+  "avg_pit_stop": "21.5s (Est.)",
+  "weather_intelligence": {
+    "provider": "unavailable",
+    "event_name": "Italian Grand Prix",
+    "generated_at_utc": "2026-11-28T02:08:50.431818+00:00",
+    "latitude": 45.6156,
+    "longitude": 9.2811,
+    "target_date": "2026-09-06",
+    "race_day": null,
+    "forecast_days": [],
+    "rain_probability": null,
+    "risk_level": "unknown",
+    "confidence": "unavailable",
+    "summary": "No external weather forecast is available for Italian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
+    "warnings": [
+      "No external weather API key configured."
+    ]
+  },
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Italian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
-    {
-      "driver": "NOR",
-      "fullName": "Lando Norris",
-      "team": "McLaren",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 21,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 32,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "BOR",
-      "fullName": "Gabriel Bortoleto",
-      "team": "Audi",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 21,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 32,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "ALB",
-      "fullName": "Alexander Albon",
-      "team": "Williams",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 21,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 32,
-          "color": "#f8fafc"
-        }
-      ]
-    },
     {
       "driver": "ANT",
       "fullName": "Kimi Antonelli",
@@ -71,13 +31,108 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "HAM",
+      "fullName": "Lewis Hamilton",
+      "team": "Ferrari",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "LEC",
+      "fullName": "Charles Leclerc",
+      "team": "Ferrari",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "VER",
+      "fullName": "Max Verstappen",
+      "team": "Red Bull Racing",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "NOR",
+      "fullName": "Lando Norris",
+      "team": "McLaren",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "RUS",
+      "fullName": "George Russell",
+      "team": "Mercedes",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
@@ -90,90 +145,52 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "RUS",
-      "fullName": "George Russell",
-      "team": "Mercedes",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "HARD",
-          "laps": 21,
-          "color": "#f8fafc"
-        },
-        {
-          "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 32,
-          "color": "#facc15"
-        }
-      ]
-    },
-    {
-      "driver": "LEC",
-      "fullName": "Charles Leclerc",
-      "team": "Ferrari",
+      "driver": "LAW",
+      "fullName": "Liam Lawson",
+      "team": "Red Bull Racing",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "VER",
-      "fullName": "Max Verstappen",
-      "team": "Red Bull",
+      "driver": "TSU",
+      "fullName": "Yuki Tsunoda",
+      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "HAM",
-      "fullName": "Lewis Hamilton",
-      "team": "Ferrari",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "HARD",
-          "laps": 21,
-          "color": "#f8fafc"
-        },
-        {
-          "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 32,
-          "color": "#facc15"
         }
       ]
     },
@@ -185,32 +202,51 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "OCO",
-      "fullName": "Esteban Ocon",
-      "team": "Haas",
+      "driver": "HUL",
+      "fullName": "Nico Hulkenberg",
+      "team": "Audi",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "BOR",
+      "fullName": "Gabriel Bortoleto",
+      "team": "Audi",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
@@ -223,33 +259,14 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "LAW",
-      "fullName": "Liam Lawson",
-      "team": "Racing Bulls",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "HARD",
-          "laps": 21,
-          "color": "#f8fafc"
-        },
-        {
-          "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 32,
-          "color": "#facc15"
         }
       ]
     },
@@ -261,13 +278,13 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
@@ -280,108 +297,89 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "PER",
-      "fullName": "Sergio P\u00e9rez",
-      "team": "Cadillac",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "HARD",
-          "laps": 21,
-          "color": "#f8fafc"
-        },
-        {
-          "stint": 2,
-          "compound": "MEDIUM",
-          "laps": 32,
-          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "BEA",
       "fullName": "Oliver Bearman",
-      "team": "Haas",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "HAD",
-      "fullName": "Isack Hadjar",
-      "team": "Red Bull",
+      "driver": "OCO",
+      "fullName": "Esteban Ocon",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "HUL",
-      "fullName": "Nico H\u00fclkenberg",
-      "team": "Audi",
+      "driver": "ALB",
+      "fullName": "Alexander Albon",
+      "team": "Williams",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
     },
     {
-      "driver": "STR",
-      "fullName": "Lance Stroll",
-      "team": "Aston Martin",
+      "driver": "PER",
+      "fullName": "Sergio Perez",
+      "team": "Cadillac",
       "stints": [
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
@@ -394,13 +392,32 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "STR",
+      "fullName": "Lance Stroll",
+      "team": "Aston Martin",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 26,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]
@@ -413,13 +430,13 @@
         {
           "stint": 1,
           "compound": "MEDIUM",
-          "laps": 21,
+          "laps": 26,
           "color": "#facc15"
         },
         {
           "stint": 2,
           "compound": "HARD",
-          "laps": 32,
+          "laps": 27,
           "color": "#f8fafc"
         }
       ]

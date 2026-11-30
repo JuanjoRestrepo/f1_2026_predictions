@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Mexico City Grand Prix",
-    "generated_at_utc": "2026-11-22T02:44:44.378732+00:00",
+    "generated_at_utc": "2026-11-28T02:19:43.561860+00:00",
     "latitude": 19.4042,
     "longitude": -99.0907,
     "target_date": "2026-11-01",
@@ -21,31 +21,12 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Under conservative dry-weather assumptions, predictive simulation models establish a uniform Medium-to-Hard one-stop sequence as the optimal strategy across the top five contenders\u2014ANT, LEC, HAM, VER, and RUS\u2014focusing primarily on managing thermal tyre degradation. Factoring in a low 19.8-second pit loss time alongside a 40% overtaking difficulty and 40% Safety Car probability, teams will prioritize track position by extending opening stints to remain flexible for potential neutralizations while avoiding traffic on this permanent circuit.",
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Mexico City Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "ANT",
       "fullName": "Kimi Antonelli",
       "team": "Mercedes",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "LEC",
-      "fullName": "Charles Leclerc",
-      "team": "Ferrari",
       "stints": [
         {
           "stint": 1,
@@ -84,6 +65,25 @@
       "driver": "VER",
       "fullName": "Max Verstappen",
       "team": "Red Bull Racing",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 28,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 28,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "LEC",
+      "fullName": "Charles Leclerc",
+      "team": "Ferrari",
       "stints": [
         {
           "stint": 1,
@@ -176,6 +176,25 @@
       ]
     },
     {
+      "driver": "GAS",
+      "fullName": "Pierre Gasly",
+      "team": "Alpine",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 28,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 28,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
       "driver": "LAW",
       "fullName": "Liam Lawson",
       "team": "Racing Bulls",
@@ -195,9 +214,28 @@
       ]
     },
     {
-      "driver": "GAS",
-      "fullName": "Pierre Gasly",
-      "team": "Alpine",
+      "driver": "HIR",
+      "fullName": "Ryo Hirakawa",
+      "team": "Haas F1 Team",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "laps": 28,
+          "color": "#facc15"
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "laps": 28,
+          "color": "#f8fafc"
+        }
+      ]
+    },
+    {
+      "driver": "LIN",
+      "fullName": "Arvid Lindblad",
+      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,
@@ -236,25 +274,6 @@
       "driver": "BOR",
       "fullName": "Gabriel Bortoleto",
       "team": "Audi",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "LIN",
-      "fullName": "Arvid Lindblad",
-      "team": "Racing Bulls",
       "stints": [
         {
           "stint": 1,
@@ -407,25 +426,6 @@
       "driver": "BOT",
       "fullName": "Valtteri Bottas",
       "team": "Cadillac",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
-        }
-      ]
-    },
-    {
-      "driver": "HIR",
-      "fullName": "Ryo Hirakawa",
-      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,

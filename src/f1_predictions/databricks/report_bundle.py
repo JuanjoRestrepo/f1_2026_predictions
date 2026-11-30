@@ -242,18 +242,14 @@ def generate_report_bundle(
     """
     target_round = _resolve_round(season, round_number, phase=phase)
     if target_round is None:
-        logger.info(
-            "No %s race found for season %d; nothing to report.", phase, season
-        )
+        logger.info("No %s race found for season %d; nothing to report.", phase, season)
         return {"generated": False, "season": season, "round": None}
 
     # Point FastF1 at instance-local scratch before the pipeline reads settings.
     # A multi-round rebuild loads many sessions in one task, so the cache matters.
     _configure_fastf1_cache()
 
-    bundle, season_dir = stage_season_bundle(
-        season, catalog, schema, project_root
-    )
+    bundle, season_dir = stage_season_bundle(season, catalog, schema, project_root)
     reports_dir = season_dir.parent
 
     marker_name = (

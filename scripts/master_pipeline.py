@@ -353,11 +353,51 @@ def generate_predicted_lap_data(
     except Exception:  # noqa: S110 — best-effort team lookup from FastF1 laps
         pass
 
+    # Some rounds (R01-R04) store predictions per lap, so ``predicted_order``
+    # contains the same driver dozens of times. Collapse it to one entry per
+    # driver and rank by mean predicted lap time, mirroring the Predicted table
+    # aggregation so the chart roster, order and table agree.
+    if (
+        preds_df is not None
+        and hasattr(preds_df, "columns")
+        and "Driver" in preds_df.columns
+    ):
+        import pandas as pd
+
+        xgb_times = (
+            pd.to_numeric(preds_df["predicted_laptime_xgb_s"], errors="coerce")
+            if "predicted_laptime_xgb_s" in preds_df.columns
+            else None
+        )
+        times = None
+        for column in (
+            "predicted_laptime_stack_s",
+            "ensemble_laptime_s",
+            "predicted_laptime_xgb_s",
+        ):
+            if column in preds_df.columns:
+                times = pd.to_numeric(preds_df[column], errors="coerce")
+                break
+        if times is None:
+            times = xgb_times
+        elif xgb_times is not None:
+            times = times.fillna(xgb_times)
+        if times is not None:
+            mean_times = (
+                times.groupby(preds_df["Driver"].astype(str), sort=False)
+                .mean()
+                .dropna()
+                .sort_values(kind="stable")
+            )
+            predicted_order = [str(driver) for driver in mean_times.index]
+
     # Order drivers according to predicted finish order. The prediction table and
     # this chart must describe the same roster: appending every entry-list driver
     # fabricated a predicted line for someone the model never scored, which put
     # DNS entries back on the Predicted tab (R01 HUL/PIA, R02 ALB/BOR/NOR/PIA).
-    ordered_drivers = [d for d in predicted_order if d in all_drivers]
+    ordered_drivers = list(
+        dict.fromkeys(driver for driver in predicted_order if driver in all_drivers)
+    )
     if not ordered_drivers:
         ordered_drivers = list(all_drivers)
 

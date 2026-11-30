@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "21.0s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Capitalizing on a low 21.0s pit loss delta and a low 30% overtaking difficulty rating, four of the top five drivers executed a proactive Soft-to-Medium one-stop strategy to secure critical track position against the high 60% Safety Car probability on the Las Vegas street layout. Conversely, Antonelli's inverted Medium-to-Soft offset provided a late-race crossover pace advantage, but ultimately failed to displace the early-track-position bias established by Verstappen, Norris, and Piastri while managing the circuit's severe mechanical tyre wear.",
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Las Vegas Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "VER",

@@ -285,9 +285,7 @@ def test_download_mirrors_published_bundle(tmp_path: Path) -> None:
 
     assert summary["downloaded"] == 3
     assert (tmp_path / "2026" / "calendar.json").read_bytes() == b'{"season": 2026}'
-    assert (
-        tmp_path / "2026" / "summaries" / "actual_results_round_21.json"
-    ).exists()
+    assert (tmp_path / "2026" / "summaries" / "actual_results_round_21.json").exists()
     # The manifest is a completeness signal, not bundle content.
     assert not (tmp_path / "2026" / "manifest.json").exists()
 
@@ -300,4 +298,3 @@ def test_download_handles_empty_bundle(tmp_path: Path) -> None:
 
     assert summary["downloaded"] == 0
     assert not (tmp_path / "2026").exists()
-

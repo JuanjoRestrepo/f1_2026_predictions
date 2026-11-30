@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "19.8s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Max Verstappen successfully countered the grid-standard Soft-starting baseline by executing an inverted Medium-Soft-Soft strategy, leveraging the low 19.8-second pit loss time to extend his opening stint and avoid severe early-race thermal degradation under high fuel loads. While Antonelli, Leclerc, and Norris optimized thermal management to sustain the standard Soft-Medium-Soft two-stop, Hamilton was pushed onto an aggressive Soft-Medium-Soft-Soft three-stop as the moderate 40% overtaking difficulty allowed fresh Soft-compound pace deltas to repeatedly overcome track position loss.",
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Mexico City Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "VER",

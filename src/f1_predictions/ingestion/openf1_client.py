@@ -132,9 +132,7 @@ def get_session_key(year: int, round_number: int) -> int | None:
         return None
 
     if not rows:
-        logger.warning(
-            "OpenF1: no Race session found for %d R%02d", year, round_number
-        )
+        logger.warning("OpenF1: no Race session found for %d R%02d", year, round_number)
         return None
 
     session_key: int = int(rows[0]["session_key"])
@@ -261,16 +259,26 @@ _TEAM_COLORS: dict[str, str] = {
 }
 
 _DRIVER_TEAMS: dict[str, str] = {
-    "NOR": "McLaren", "PIA": "McLaren",
-    "LEC": "Ferrari", "HAM": "Ferrari",
-    "VER": "Red Bull Racing", "HAD": "Red Bull Racing",
-    "RUS": "Mercedes", "ANT": "Mercedes",
-    "ALO": "Aston Martin", "STR": "Aston Martin",
-    "GAS": "Alpine", "COL": "Alpine",
-    "SAI": "Williams", "ALB": "Williams",
-    "LAW": "Racing Bulls", "LIN": "Racing Bulls",
-    "HUL": "Sauber", "BOR": "Sauber",
-    "OCO": "Haas", "BEA": "Haas",
+    "NOR": "McLaren",
+    "PIA": "McLaren",
+    "LEC": "Ferrari",
+    "HAM": "Ferrari",
+    "VER": "Red Bull Racing",
+    "HAD": "Red Bull Racing",
+    "RUS": "Mercedes",
+    "ANT": "Mercedes",
+    "ALO": "Aston Martin",
+    "STR": "Aston Martin",
+    "GAS": "Alpine",
+    "COL": "Alpine",
+    "SAI": "Williams",
+    "ALB": "Williams",
+    "LAW": "Racing Bulls",
+    "LIN": "Racing Bulls",
+    "HUL": "Sauber",
+    "BOR": "Sauber",
+    "OCO": "Haas",
+    "BEA": "Haas",
 }
 
 _DEFAULT_COLOR = "#888888"

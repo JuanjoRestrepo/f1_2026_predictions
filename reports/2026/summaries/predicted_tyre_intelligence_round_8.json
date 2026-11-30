@@ -2,9 +2,26 @@
   "gp": "Austrian Grand Prix",
   "year": 2026,
   "total_laps": 71,
-  "winning_strategy": "AI Optimal 1-Stop (M-H)",
-  "avg_pit_stop": "2.42s (Est.)",
-  "proven_strategy_insight": "Thermal degradation projections for the Austrian Grand Prix highlight a primary Medium-to-Hard 1-stop strategy. PIA and BOR are projected to control the opening stint before pitting around Lap 28.",
+  "winning_strategy": "AI Optimal (S\u2192M)",
+  "avg_pit_stop": "19.0s (Est.)",
+  "weather_intelligence": {
+    "provider": "unavailable",
+    "event_name": "Austrian Grand Prix",
+    "generated_at_utc": "2026-11-28T02:00:39.597003+00:00",
+    "latitude": 47.2197,
+    "longitude": 14.7647,
+    "target_date": "2026-06-28",
+    "race_day": null,
+    "forecast_days": [],
+    "rain_probability": null,
+    "risk_level": "unknown",
+    "confidence": "unavailable",
+    "summary": "No external weather forecast is available for Austrian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
+    "warnings": [
+      "No external weather API key configured."
+    ]
+  },
+  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Austrian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
   "drivers": [
     {
       "driver": "PIA",
@@ -13,15 +30,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -32,15 +49,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -51,15 +68,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -70,15 +87,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -89,15 +106,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -108,14 +125,14 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
           "compound": "MEDIUM",
-          "laps": 43,
+          "laps": 36,
           "color": "#facc15"
         }
       ]
@@ -127,34 +144,34 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "VER",
       "fullName": "Max Verstappen",
-      "team": "Red Bull",
+      "team": "Red Bull Racing",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -165,14 +182,14 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
           "compound": "MEDIUM",
-          "laps": 43,
+          "laps": 36,
           "color": "#facc15"
         }
       ]
@@ -184,34 +201,34 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "OCO",
       "fullName": "Esteban Ocon",
-      "team": "Haas",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -222,15 +239,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -241,14 +258,14 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
           "compound": "MEDIUM",
-          "laps": 43,
+          "laps": 36,
           "color": "#facc15"
         }
       ]
@@ -260,15 +277,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -279,33 +296,33 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "PER",
-      "fullName": "Sergio P\u00e9rez",
+      "fullName": "Sergio Perez",
       "team": "Cadillac",
       "stints": [
         {
           "stint": 1,
-          "compound": "HARD",
-          "laps": 28,
-          "color": "#f8fafc"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
           "compound": "MEDIUM",
-          "laps": 43,
+          "laps": 36,
           "color": "#facc15"
         }
       ]
@@ -313,38 +330,38 @@
     {
       "driver": "BEA",
       "fullName": "Oliver Bearman",
-      "team": "Haas",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "HUL",
-      "fullName": "Nico H\u00fclkenberg",
+      "fullName": "Nico Hulkenberg",
       "team": "Audi",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -355,34 +372,34 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
     {
       "driver": "HAD",
       "fullName": "Isack Hadjar",
-      "team": "Red Bull",
+      "team": "Red Bull Racing",
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -393,15 +410,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     },
@@ -412,15 +429,15 @@
       "stints": [
         {
           "stint": 1,
-          "compound": "MEDIUM",
-          "laps": 28,
-          "color": "#facc15"
+          "compound": "SOFT",
+          "laps": 35,
+          "color": "#ef4444"
         },
         {
           "stint": 2,
-          "compound": "HARD",
-          "laps": 43,
-          "color": "#f8fafc"
+          "compound": "MEDIUM",
+          "laps": 36,
+          "color": "#facc15"
         }
       ]
     }

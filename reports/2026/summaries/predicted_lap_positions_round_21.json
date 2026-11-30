@@ -468,9 +468,9 @@
       }
     },
     {
-      "driver": "GAS",
-      "team": "Alpine",
-      "color": "#0093CC",
+      "driver": "LAW",
+      "team": "Racing Bulls",
+      "color": "#6692FF",
       "lineStyle": "solid",
       "positions": {
         "1": 8,
@@ -526,9 +526,9 @@
       }
     },
     {
-      "driver": "LAW",
-      "team": "Racing Bulls",
-      "color": "#6692FF",
+      "driver": "GAS",
+      "team": "Alpine",
+      "color": "#0093CC",
       "lineStyle": "solid",
       "positions": {
         "1": 11,
@@ -642,9 +642,9 @@
       }
     },
     {
-      "driver": "COL",
-      "team": "Alpine",
-      "color": "#0093CC",
+      "driver": "LIN",
+      "team": "Racing Bulls",
+      "color": "#6692FF",
       "lineStyle": "dashed",
       "positions": {
         "1": 12,
@@ -700,9 +700,9 @@
       }
     },
     {
-      "driver": "LIN",
-      "team": "Racing Bulls",
-      "color": "#6692FF",
+      "driver": "COL",
+      "team": "Alpine",
+      "color": "#0093CC",
       "lineStyle": "dashed",
       "positions": {
         "1": 14,
@@ -874,10 +874,10 @@
       }
     },
     {
-      "driver": "SAI",
-      "team": "Williams",
-      "color": "#64C4FF",
-      "lineStyle": "solid",
+      "driver": "CAM",
+      "team": "Haas F1 Team",
+      "color": "#B6BABD",
+      "lineStyle": "dashed",
       "positions": {
         "1": 17,
         "2": 16,
@@ -932,10 +932,10 @@
       }
     },
     {
-      "driver": "CAM",
-      "team": "Haas F1 Team",
-      "color": "#B6BABD",
-      "lineStyle": "dashed",
+      "driver": "ALB",
+      "team": "Williams",
+      "color": "#64C4FF",
+      "lineStyle": "solid",
       "positions": {
         "1": 16,
         "2": 17,
@@ -990,7 +990,7 @@
       }
     },
     {
-      "driver": "ALB",
+      "driver": "SAI",
       "team": "Williams",
       "color": "#64C4FF",
       "lineStyle": "dashed",
