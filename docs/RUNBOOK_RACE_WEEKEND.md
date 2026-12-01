@@ -453,6 +453,37 @@ That is a deleted project, not a credential rotation: DNS never reached the stor
 
 All four passed on 2026-11-17. Do not "repair" a publishing outage by committing the bundle to git — that reintroduces the coupling the cloud-native plan removes. If a future project is deleted rather than paused, point `SUPABASE_S3_*` at a live S3-compatible bucket (R2 needs `SUPABASE_S3_REGION=auto`) and update `F1_DASHBOARD_DATA_BASE_URL` in Vercel.
 
+### 4.11 Deterministic chart/telemetry rebuild (no Gemini)
+
+Use this when only derived artifacts need refreshing — corrected chart rosters,
+FastF1 telemetry/track maps, or tyre stints — and the existing narratives are
+good. It skips Gemini entirely, so it cannot burn the daily quota or stall on
+`429 RESOURCE_EXHAUSTED` retries, and it preserves existing narrative markdown
+and tyre strategy insights.
+
+```bash
+uv run --env-file .env -- databricks jobs run-now --json '{
+  "job_id": 813983798411048,
+  "job_parameters": {
+    "season": "2026",
+    "rounds": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21",
+    "force": "true",
+    "preserve_narrative": "true",
+    "skip_ai": "true"
+  }
+}'
+```
+
+The `f1_2026_rebuild_actuals_job` job defaults `skip_ai` to `true` for this
+reason. Set it to `false` only when a round genuinely needs new Gemini copy; do
+not use the rebuild job to work around a narrative generated elsewhere.
+
+Verification after the job finishes:
+- `summaries/telemetry_track_round_<N>.json` has 5 drivers x 120 samples.
+- `summaries/predicted_tyre_intelligence_round_<N>.json` contains only
+  model-scored drivers (no DNS entries with fabricated stints).
+- `summaries/report_round_<N>.md` is unchanged from before the run.
+
 ---
 
 ## 5. Rollback

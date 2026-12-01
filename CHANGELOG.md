@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `telemetry_track_round_*.json` artifacts therefore had circuit geometry but
   `drivers: []`. Telemetry is now loaded on demand inside
   `build_telemetry_and_track` (5 drivers x 120 samples per round).
+- **Track map circuit resolution (`telemetry_track.py`)**: the `"spa"` keyword
+  swallowed `"Spanish Grand Prix"`, so R14 published Spa's geometry instead of
+  Madrid. Removed the ambiguous keyword, added adjective forms
+  (`chinese`, `canadian`, `hungarian`, `spanish`) and normalized accents so
+  `São Paulo` resolves. Monaco 2026 race position data ends before the race, so
+  its outline and sample coordinates now come from the qualifying session's
+  complete GPS (`fastf1_qualifying_pos_data`) while speed/throttle/brake/gear
+  still come from the race's fastest laps.
 - **Predicted tyre roster (`master_pipeline.py`)**: the Predicted Tyre
   Intelligence chart fabricated the generic two-stint strategy for every
   entry-list driver, including DNS entries the model never scored (PIA/HUL on
