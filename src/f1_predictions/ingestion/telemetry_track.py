@@ -26,6 +26,7 @@ import csv
 import io
 import logging
 import math
+import unicodedata
 from typing import Any, Protocol
 
 import httpx
@@ -56,6 +57,7 @@ _EVENT_TO_TUM_TRACK: dict[str, str] = {
     "australia": "Melbourne",
     "melbourne": "Melbourne",
     "china": "Shanghai",
+    "chinese": "Shanghai",
     "shanghai": "Shanghai",
     "japan": "Suzuka",
     "suzuka": "Suzuka",
@@ -68,9 +70,11 @@ _EVENT_TO_TUM_TRACK: dict[str, str] = {
     "imola": "Imola",
     "monaco": "MonteCarlo",
     "spain": "Catalunya",
+    "spanish": "Madrid",
     "barcelona": "Catalunya",
     "catalunya": "Catalunya",
     "canada": "Montreal",
+    "canadian": "Montreal",
     "montreal": "Montreal",
     "austria": "Spielberg",
     "spielberg": "Spielberg",
@@ -78,10 +82,10 @@ _EVENT_TO_TUM_TRACK: dict[str, str] = {
     "british": "Silverstone",
     "silverstone": "Silverstone",
     "hungary": "Budapest",
+    "hungarian": "Budapest",
     "hungaroring": "Budapest",
     "belgium": "Spa",
     "belgian": "Spa",
-    "spa": "Spa",
     "netherlands": "Zandvoort",
     "dutch": "Zandvoort",
     "zandvoort": "Zandvoort",
@@ -98,6 +102,7 @@ _EVENT_TO_TUM_TRACK: dict[str, str] = {
     "brazil": "SaoPaulo",
     "interlagos": "SaoPaulo",
     "las vegas": "LasVegas",
+    "qatar": "Losail",
     "abu dhabi": "YasMarina",
     "yas marina": "YasMarina",
 }
@@ -133,9 +138,15 @@ def resolve_tum_track_name(event_name: str) -> str | None:
     Returns:
         Track filename stem (e.g. ``"Monza"``) or ``None`` if no match exists.
     """
-    lowered = event_name.lower()
+    # Strip accents so "São Paulo" matches the ASCII "sao paulo" keyword.
+    normalized = (
+        unicodedata.normalize("NFKD", event_name)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .lower()
+    )
     for keyword, tum_name in _EVENT_TO_TUM_TRACK.items():
-        if keyword in lowered:
+        if keyword in normalized:
             return tum_name
     return None
 
@@ -283,6 +294,8 @@ class _LapProtocol(Protocol):
 
     def get_telemetry(self) -> _TelemetryProtocol: ...
 
+    def get_car_data(self) -> _TelemetryProtocol: ...
+
 
 class _TelemetryProtocol(Protocol):
     """Minimal structural protocol for a FastF1 Telemetry DataFrame."""
@@ -326,8 +339,18 @@ class _SessionProtocol(Protocol):
 def _resample_lap_telemetry(
     tel_df: pd.DataFrame,
     n_points: int = _RESAMPLE_POINTS,
+    reference: tuple[list[float], list[float], list[float]] | None = None,
 ) -> tuple[list[dict[str, Any]], float, float, float, list[float], list[float]]:
     """Resample a FastF1 telemetry DataFrame onto a uniform distance grid.
+
+    Args:
+        tel_df: Telemetry frame with ``Distance``, ``Speed``, ``Throttle``,
+            ``Brake`` and ``nGear`` columns. ``X``/``Y`` are optional.
+        n_points: Number of uniform distance samples to emit.
+        reference: Optional ``(distance, x, y)`` track path used to fill
+            ``x``/``y`` when the lap frame has no GPS columns. This happens
+            when FastF1 position data is incomplete (Monaco 2026), so the
+            circuit outline is borrowed from a session with full GPS.
 
     Returns:
         Tuple of ``(samples, max_speed_kmh, full_throttle_pct,
@@ -357,6 +380,12 @@ def _resample_lap_telemetry(
         x_arr = np.interp(grid, dist, np.asarray(raw_xs, dtype=float))
         y_arr = np.interp(grid, dist, np.asarray(raw_ys, dtype=float))
         norm_x, norm_y, *_ = _normalize_xy(x_arr.tolist(), y_arr.tolist())
+    elif reference is not None:
+        ref_dist, ref_x, ref_y = reference
+        ref_dist_arr = np.asarray(ref_dist, dtype=float)
+        x_arr = np.interp(grid, ref_dist_arr, np.asarray(ref_x, dtype=float))
+        y_arr = np.interp(grid, ref_dist_arr, np.asarray(ref_y, dtype=float))
+        norm_x, norm_y, *_ = _normalize_xy(x_arr.tolist(), y_arr.tolist())
     else:
         norm_x = [0.0] * n_points
         norm_y = [0.0] * n_points
@@ -379,6 +408,73 @@ def _resample_lap_telemetry(
     full_throttle_pct = round(float(np.mean(throttle >= 98.0) * 100.0), 1)
     heavy_braking_pct = round(float(np.mean(brake >= 0.5) * 100.0), 1)
     return samples, max_speed, full_throttle_pct, heavy_braking_pct, raw_xs, raw_ys
+
+
+def _load_reference_track_path(
+    year: int, round_number: int
+) -> tuple[list[float], list[float], list[float]] | None:
+    """Load a complete GPS track path from a session with full position data.
+
+    Race position data can be truncated (Monaco 2026 stops before the race),
+    which breaks ``Lap.get_telemetry()`` and leaves the track map empty.
+    Qualifying usually has complete GPS, so its fastest lap provides a static
+    circuit outline and a distance→(x, y) mapping for the race telemetry.
+
+    Args:
+        year: Championship season.
+        round_number: Round number within the season.
+
+    Returns:
+        ``(distance, x, y)`` arrays sorted by distance, or ``None`` when no
+        session yields usable GPS.
+    """
+    try:
+        import fastf1
+
+        ref_session = fastf1.get_session(year, round_number, "Q")
+        ref_session.load(laps=True, telemetry=True, weather=False, messages=False)
+    except Exception as exc:
+        logger.warning(
+            "Reference session (qualifying) load failed for %d R%02d: %s",
+            year,
+            round_number,
+            exc,
+        )
+        return None
+
+    for _, row in ref_session.results.head(_MAX_TELEMETRY_DRIVERS).iterrows():
+        abbr = str(row.get("Abbreviation", "")).strip()
+        if not abbr:
+            continue
+        try:
+            fastest = ref_session.laps.pick_drivers(abbr).pick_fastest()
+            if fastest is None or getattr(fastest, "empty", False):
+                continue
+            tel = fastest.get_telemetry().add_distance()
+        except Exception as exc:
+            logger.debug(
+                "Reference telemetry unavailable for %s R%02d: %s",
+                abbr,
+                round_number,
+                exc,
+            )
+            continue
+        if tel is None or tel.empty or "X" not in tel.columns or "Y" not in tel.columns:
+            continue
+        dist = tel["Distance"].to_numpy(dtype=float)
+        xs = tel["X"].to_numpy(dtype=float)
+        ys = tel["Y"].to_numpy(dtype=float)
+        if len(dist) < 5 or float(np.nanmax(dist)) <= 0.0:
+            continue
+        order = np.argsort(dist)
+        return dist[order].tolist(), xs[order].tolist(), ys[order].tolist()
+
+    logger.warning(
+        "No reference GPS path available for %d R%02d; track map may be omitted.",
+        year,
+        round_number,
+    )
+    return None
 
 
 def build_telemetry_and_track(
@@ -424,6 +520,8 @@ def build_telemetry_and_track(
     drivers_out: list[dict[str, Any]] = []
     fallback_xs: list[float] = []
     fallback_ys: list[float] = []
+    reference_path: tuple[list[float], list[float], list[float]] | None = None
+    reference_loaded = False
 
     if is_post_race and session is not None and not session.results.empty:
         # The report pipeline loads sessions with ``telemetry=False`` for speed,
@@ -460,7 +558,20 @@ def build_telemetry_and_track(
                 fastest = drv_laps.pick_fastest()
                 if fastest is None or getattr(fastest, "empty", False):
                     continue
-                tel = fastest.get_telemetry().add_distance()
+                try:
+                    tel = fastest.get_telemetry().add_distance()
+                except Exception as exc:
+                    # Incomplete position data (e.g. Monaco 2026) breaks the
+                    # car+position merge. Car data still carries speed,
+                    # throttle, brake and gear; fill x/y from a reference path.
+                    logger.warning(
+                        "FastF1 position merge failed for %s R%02d (%s); "
+                        "using car data only.",
+                        abbr,
+                        round_number,
+                        exc,
+                    )
+                    tel = fastest.get_car_data().add_distance()
                 if tel is None or tel.empty:
                     continue
             except Exception as exc:
@@ -472,8 +583,14 @@ def build_telemetry_and_track(
                 )
                 continue
 
+            needs_reference = "X" not in tel.columns or "Y" not in tel.columns
+            if needs_reference and reference_path is None and not reference_loaded:
+                reference_loaded = True
+                reference_path = _load_reference_track_path(year, round_number)
+            lap_reference = reference_path if needs_reference else None
+
             samples, max_spd, full_thr, heavy_brk, raw_xs, raw_ys = (
-                _resample_lap_telemetry(tel)
+                _resample_lap_telemetry(tel, reference=lap_reference)
             )
             if not samples:
                 continue
@@ -520,6 +637,20 @@ def build_telemetry_and_track(
             {"x": norm_x[idx], "y": norm_y[idx], "w_left": 6.0, "w_right": 6.0}
             for idx in indices
         ]
+
+    # Last resort: race GPS was incomplete, so borrow the qualifying outline.
+    if not track_points and reference_path is not None:
+        ref_dist, ref_x, ref_y = reference_path
+        norm_x, norm_y, *_ = _normalize_xy(ref_x, ref_y)
+        indices = _downsample_indices(len(norm_x), _MAX_TRACK_POINTS)
+        track_points = [
+            {"x": norm_x[idx], "y": norm_y[idx], "w_left": 6.0, "w_right": 6.0}
+            for idx in indices
+        ]
+        if track_length_m <= 0.0 and ref_dist:
+            track_length_m = round(float(ref_dist[-1]), 1)
+        track_source = "fastf1_qualifying_pos_data"
+        track_name = event_name.replace(" Grand Prix", "")
 
     if not track_points and not drivers_out:
         logger.warning(
