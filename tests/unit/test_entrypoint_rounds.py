@@ -39,6 +39,21 @@ def test_run_report_iterates_every_requested_round(
     assert all(call["preserve_narratives"] is True for call in calls)
 
 
+def test_run_report_threads_skip_ai(monkeypatch) -> None:
+    """A determinism-only rebuild disables Gemini for every requested round."""
+    calls: list[dict[str, object]] = []
+
+    monkeypatch.setattr(entry, "_load_secrets_from_databricks", lambda *a, **k: None)
+    monkeypatch.setattr(
+        "f1_predictions.databricks.report_bundle.generate_report_bundle",
+        lambda **kwargs: calls.append(kwargs) or {"generated": True},
+    )
+
+    entry.run_report(season=2026, rounds=[1, 2], skip_ai=True)
+
+    assert all(call["skip_ai"] is True for call in calls)
+
+
 def test_run_report_falls_back_to_a_single_round(monkeypatch) -> None:
     """Without ``--rounds`` the legacy single-round behaviour is unchanged."""
     calls: list[dict[str, object]] = []

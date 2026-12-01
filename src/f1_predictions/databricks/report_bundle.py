@@ -210,6 +210,7 @@ def generate_report_bundle(
     force: bool = False,
     preserve_narratives: bool = False,
     phase: str = "post-race",
+    skip_ai: bool = False,
 ) -> dict[str, Any]:
     """Generate a round's report (pre-race or post-race) and sync to the Volume.
 
@@ -230,6 +231,8 @@ def generate_report_bundle(
             without a Gemini key does not replace good copy with fallback text.
         phase: ``"post-race"`` (default) or ``"pre-race"``. Controls round
             auto-detection and which completion marker artifact is verified.
+        skip_ai: Regenerate deterministic artifacts without calling Gemini.
+            Existing narratives and strategy insights are preserved.
 
     Returns:
         Summary with ``generated``, ``season``, ``round``, ``files`` and
@@ -303,6 +306,8 @@ def generate_report_bundle(
         str(target_round),
         "--auto",
     ]
+    if skip_ai:
+        argv.append("--skip-ai")
     previous_argv = sys.argv
     sys.argv = argv
     try:

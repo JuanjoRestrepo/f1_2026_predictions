@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v6.11.2] - 2026-11-30
+
+### Fixed
+- **Telemetry track map (`telemetry_track.py`)**: the report pipeline loads
+  sessions with `telemetry=False`, so `session.car_data` was unloaded and every
+  fastest-lap `get_telemetry()` call was skipped. Published
+  `telemetry_track_round_*.json` artifacts therefore had circuit geometry but
+  `drivers: []`. Telemetry is now loaded on demand inside
+  `build_telemetry_and_track` (5 drivers x 120 samples per round).
+- **Predicted tyre roster (`master_pipeline.py`)**: the Predicted Tyre
+  Intelligence chart fabricated the generic two-stint strategy for every
+  entry-list driver, including DNS entries the model never scored (PIA/HUL on
+  R01). Predicted stints now use the same deduplicated, mean-lap-time roster as
+  the Predicted table and lap chart; the Actual tyre chart drops DNS entries
+  with no stints.
+
+### Added
+- **`--skip-ai` rebuild mode**: regenerates deterministic artifacts (charts,
+  telemetry, tyre data) without calling Gemini, preserving existing narratives
+  and tyre strategy insights. Used by the `f1_2026_rebuild_actuals_job` job so a
+  chart/telemetry refresh no longer burns the Gemini daily quota or waits on
+  `429` retries.
+
+---
+
 ## [v6.11.1] - 2026-11-28
 
 ### Fixed

@@ -166,6 +166,65 @@ def save_artifact(
                 f.write(data)
 
 
+def _read_existing_artifact(
+    filename: str, year: int, event_dir: str
+) -> dict[str, Any] | None:
+    """Read a JSON artifact from the staged reports tree, if it exists.
+
+    Used by ``--skip-ai`` runs so deterministic rebuilds keep the previously
+    generated narrative fields (for example a tyre strategy insight) instead of
+    overwriting them with placeholder copy.
+
+    Args:
+        filename: Artifact file name, e.g. ``tyre_intelligence_round_1.json``.
+        year: Season year.
+        event_dir: Event directory under ``reports/<year>``.
+
+    Returns:
+        Parsed JSON object, or ``None`` when the artifact is missing/invalid.
+    """
+    candidates = [
+        REPORTS_BASE / str(year) / event_dir / "results" / filename,
+        REPORTS_BASE / str(year) / SUMMARY_SUBDIR / filename,
+    ]
+    for path in candidates:
+        if not path.exists():
+            continue
+        try:
+            with path.open(encoding="utf-8") as f:
+                loaded = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            logger.warning("Could not read existing artifact %s", path)
+            continue
+        if isinstance(loaded, dict):
+            return loaded
+    return None
+
+
+def _existing_text_artifact(filename: str, year: int, event_dir: str) -> str | None:
+    """Return an existing text artifact's contents, or ``None`` when absent.
+
+    Args:
+        filename: Artifact file name, e.g. ``report_round_1.md``.
+        year: Season year.
+        event_dir: Event directory under ``reports/<year>``.
+
+    Returns:
+        File contents, or ``None`` when no candidate exists.
+    """
+    candidates = [
+        REPORTS_BASE / str(year) / event_dir / "results" / filename,
+        REPORTS_BASE / str(year) / SUMMARY_SUBDIR / filename,
+    ]
+    for path in candidates:
+        if path.exists():
+            try:
+                return path.read_text(encoding="utf-8")
+            except OSError:
+                logger.warning("Could not read existing artifact %s", path)
+    return None
+
+
 def _weather_prompt_context(weather: WeatherIntelligence) -> str:
     """Format external weather intelligence for concise AI prompt grounding."""
     if weather.race_day is None:
@@ -566,6 +625,15 @@ def main() -> None:
         action="store_true",
         help="Use Phase 13 Antigravity Agentic Swarms instead of single Gemini calls.",
     )
+    parser.add_argument(
+        "--skip-ai",
+        action="store_true",
+        help=(
+            "Regenerate deterministic artifacts (charts, telemetry, tire data) "
+            "without calling Gemini. Existing narratives and strategy insights "
+            "are preserved when present."
+        ),
+    )
     args = parser.parse_args()
 
     # ── Cloud cache pre-run download ─────────────────────────────────────────
@@ -627,8 +695,12 @@ def main() -> None:
         "Starting Autonomous F1 Intelligence Sync: %d Round %d", args.year, args.round
     )
 
-    ai_model = setup_gemini(settings)
+    ai_model = None if args.skip_ai else setup_gemini(settings)
     ai_model_names = get_gemini_model_sequence(settings)
+    if args.skip_ai:
+        logger.info(
+            "AI narration disabled (--skip-ai): regenerating deterministic artifacts only."
+        )
     race_info = get_race_info(args.year, args.round)
     weather_intelligence = build_weather_intelligence(
         settings=settings,
@@ -967,6 +1039,19 @@ def main() -> None:
             f"Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the {session.event['EventName']} is currently being synchronized with AI predictive models. "
             "Full strategic narrative will be available shortly."
         )
+        if args.skip_ai:
+            existing_tyre = _read_existing_artifact(
+                f"{'predicted_' if is_predicted else ''}tyre_intelligence_round_{args.round}.json",
+                args.year,
+                race_info["dir"],
+            )
+            if existing_tyre and existing_tyre.get("proven_strategy_insight"):
+                insight = str(existing_tyre["proven_strategy_insight"])
+                logger.info(
+                    "Preserved existing %s tyre strategy insight for R%02d",
+                    "predicted" if is_predicted else "actual",
+                    args.round,
+                )
         if ai_model:
             logger.info(
                 "Generating AI strategy insight (%s) with Gemini models: %s",
@@ -1206,25 +1291,42 @@ def main() -> None:
         # Without a Gemini key the narrative block used to be skipped entirely,
         # leaving the Actual tab with an empty report. Write the documented
         # fallback copy instead so the page never renders blank prose.
-        logger.warning(
-            "No Gemini client configured; writing fallback narrative copy for round %d.",
-            args.round,
-        )
-        if is_post_race:
+        if args.skip_ai:
+            logger.info(
+                "AI narration disabled (--skip-ai); keeping existing narratives for round %d.",
+                args.round,
+            )
+            narrative_files = [f"predicted_report_round_{args.round}.md"]
+            if is_post_race:
+                narrative_files.insert(0, f"report_round_{args.round}.md")
+            for filename in narrative_files:
+                if (
+                    _existing_text_artifact(filename, args.year, race_info["dir"])
+                    is None
+                ):
+                    save_artifact(
+                        fallback, filename, args.year, race_info["dir"], False
+                    )
+        else:
+            logger.warning(
+                "No Gemini client configured; writing fallback narrative copy for round %d.",
+                args.round,
+            )
+            if is_post_race:
+                save_artifact(
+                    fallback,
+                    f"report_round_{args.round}.md",
+                    args.year,
+                    race_info["dir"],
+                    False,
+                )
             save_artifact(
                 fallback,
-                f"report_round_{args.round}.md",
+                f"predicted_report_round_{args.round}.md",
                 args.year,
                 race_info["dir"],
                 False,
             )
-        save_artifact(
-            fallback,
-            f"predicted_report_round_{args.round}.md",
-            args.year,
-            race_info["dir"],
-            False,
-        )
 
     logger.info("Round %d fully processed with Pro F1 Styles.", args.round)
 

@@ -155,6 +155,8 @@ resources:
           default: "true"
         - name: preserve_narrative
           default: "true"
+        - name: skip_ai
+          default: "true"
       email_notifications:
         on_failure:
           - restrepojuanjo@gmail.com
@@ -200,6 +202,8 @@ resources:
               - "{{job.parameters.force}}"
               - "--preserve-narrative"
               - "{{job.parameters.preserve_narrative}}"
+              - "--skip-ai"
+              - "{{job.parameters.skip_ai}}"
         - task_key: export_dashboard_data
           description: "Publish the rebuilt dashboard bundle for the season"
           depends_on:
