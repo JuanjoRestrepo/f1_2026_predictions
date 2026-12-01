@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "19.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Australian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "High track position retention proved decisive in Melbourne, as the top four finishers effectively mitigated thermal tyre degradation by executing a clean one-stop Medium-to-Hard strategy. Conversely, Norris\u2019s alternative two-stop Medium-Hard-Medium attempt failed to convert a late-race pace advantage into track position, as the circuit's 45 percent overtake difficulty heavily penalized the extra pit stop despite the low 19.5-second pit loss delta.",
   "drivers": [
     {
       "driver": "RUS",
@@ -458,18 +458,6 @@
           "color": "#facc15"
         }
       ]
-    },
-    {
-      "driver": "PIA",
-      "fullName": "PIA",
-      "team": "McLaren",
-      "stints": []
-    },
-    {
-      "driver": "HUL",
-      "fullName": "HUL",
-      "team": "Sauber",
-      "stints": []
     }
   ]
 }

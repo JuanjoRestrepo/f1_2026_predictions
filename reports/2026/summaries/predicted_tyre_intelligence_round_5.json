@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Canadian Grand Prix",
-    "generated_at_utc": "2026-11-28T01:56:03.326728+00:00",
+    "generated_at_utc": "2026-12-01T22:32:31.666508+00:00",
     "latitude": 45.5,
     "longitude": -73.5228,
     "target_date": "2026-05-24",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Canadian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Operating under conservative dry-weather assumptions for the 2026 Canadian Grand Prix, the baseline strategic consensus for the top five contenders (NOR, ANT, LEC, RUS, and VER) dictates a single-stop Medium-to-Hard stint plan to manage high mechanical tyre degradation while taking advantage of a low 20.0-second pit loss time. Given the permanent circuit's 35% overtake difficulty rating and a elevated 70% Safety Car probability, track position remains critical, requiring race engineers to flex stint windows dynamically to exploit potential neutralization phases.",
   "drivers": [
     {
       "driver": "NOR",

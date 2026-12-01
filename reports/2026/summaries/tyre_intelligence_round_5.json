@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.0s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Canadian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Post-race telemetry confirms that the Soft-Medium one-stop executed by Antonelli, Hamilton, Verstappen, and Leclerc was the optimal baseline strategy, managing high mechanical tyre wear while protecting track position across a permanent circuit featuring a 35% overtake difficulty. Conversely, Hadjar exploited the low 20.0-second pit loss time and 70% Safety Car probability to run an aggressive Soft-Medium-Soft-Soft four-stint variant, using fresh compound pace deltas to recover track position dynamically.",
   "drivers": [
     {
       "driver": "ANT",
@@ -483,12 +483,6 @@
           "color": "#ef4444"
         }
       ]
-    },
-    {
-      "driver": "LIN",
-      "fullName": "LIN",
-      "team": "Racing Bulls",
-      "stints": []
     }
   ]
 }
