@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Monaco Grand Prix",
-    "generated_at_utc": "2026-11-28T01:57:33.111899+00:00",
+    "generated_at_utc": "2026-12-01T23:33:01.465312+00:00",
     "latitude": 43.7347,
     "longitude": 7.4206,
     "target_date": "2026-06-07",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Monaco Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Operating under conservative dry-weather baseline assumptions for this mechanical-wear street circuit, the optimal strategic execution for the top five drivers (NOR, BOR, ALB, PIA, ANT) is a one-stop Medium-to-Hard (M-H) stint sequence engineered to protect track position against an extreme 95% overtake difficulty rating and a 22.0-second pit loss penalty. Given the high 85% Safety Car probability, pit walls must carefully regulate mechanical tire degradation during the opening stint to extend the target window, allowing drivers to capitalize on a cheap pit stop under neutralization rather than risking track position during green-flag conditions.",
   "drivers": [
     {
       "driver": "NOR",

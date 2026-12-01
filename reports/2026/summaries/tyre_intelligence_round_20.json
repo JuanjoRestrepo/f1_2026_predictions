@@ -627,12 +627,6 @@
           "color": "#ef4444"
         }
       ]
-    },
-    {
-      "driver": "BOT",
-      "fullName": "BOT",
-      "team": "Cadillac",
-      "stints": []
     }
   ]
 }

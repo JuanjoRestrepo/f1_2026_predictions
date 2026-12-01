@@ -411,12 +411,6 @@
           "color": "#ef4444"
         }
       ]
-    },
-    {
-      "driver": "ALB",
-      "fullName": "ALB",
-      "team": "Williams",
-      "stints": []
     }
   ]
 }

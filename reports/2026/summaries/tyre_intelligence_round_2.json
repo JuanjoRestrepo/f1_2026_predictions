@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Chinese Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "The top five finishers (ANT, RUS, HAM, LEC, BEA) all converged on a single-stop Medium-to-Hard strategy, leveraging Shanghai's 30% low overtake difficulty and a lean 20.5-second pit loss delta to prioritize track position over strategy variation. With thermal degradation serving as the primary performance limiter on this permanent layout, stint longevity and race pace were determined by thermal management through high-energy sectors rather than safety car disruptions, despite a 40% historical probability.",
   "drivers": [
     {
       "driver": "ANT",
@@ -354,30 +354,6 @@
           "color": "#f8fafc"
         }
       ]
-    },
-    {
-      "driver": "PIA",
-      "fullName": "PIA",
-      "team": "McLaren",
-      "stints": []
-    },
-    {
-      "driver": "NOR",
-      "fullName": "NOR",
-      "team": "McLaren",
-      "stints": []
-    },
-    {
-      "driver": "BOR",
-      "fullName": "BOR",
-      "team": "Sauber",
-      "stints": []
-    },
-    {
-      "driver": "ALB",
-      "fullName": "ALB",
-      "team": "Williams",
-      "stints": []
     }
   ]
 }

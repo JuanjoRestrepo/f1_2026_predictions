@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v6.11.2] - 2026-11-30
+## [v6.11.2] - 2026-12-01
 
 ### Fixed
 - **Telemetry track map (`telemetry_track.py`)**: the report pipeline loads
@@ -37,6 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and tyre strategy insights. Used by the `f1_2026_rebuild_actuals_job` job so a
   chart/telemetry refresh no longer burns the Gemini daily quota or waits on
   `429` retries.
+
+### Changed
+- **Tracked 2026 summaries re-synced** from the published Supabase bundle
+  (62 files): deduplicated predicted lap charts, predicted tyre rosters, actual
+  tyre data, weather timestamps and the new R22 Qatar artifacts. Narrative
+  `.md` files were already identical and were not overwritten.
 
 ---
 
