@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -137,6 +138,40 @@ def test_generate_syncs_the_season_to_the_volume(
 
     assert summary["generated"] is True
     assert (bundle / "2026" / "summaries" / "actual_results_round_21.json").exists()
+
+
+def test_generate_skip_ai_passes_the_flag_to_the_pipeline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A ``skip_ai`` rebuild must tell the pipeline not to call Gemini."""
+    bundle = tmp_path / "bundle"
+    monkeypatch.setattr(report_bundle, "volume_bundle_root", lambda *_: bundle)
+    monkeypatch.setattr(report_bundle, "_staging_root", lambda: tmp_path / "staging")
+    monkeypatch.setattr(
+        "f1_predictions.utils.dashboard_publish.download_dashboard_bundle",
+        _no_bucket,
+    )
+    seen: list[list[str]] = []
+
+    def fake_main() -> None:
+        from scripts import master_pipeline
+
+        seen.append(list(sys.argv))
+        _make_round(Path(master_pipeline.REPORTS_BASE) / "2026", 21)
+
+    monkeypatch.setattr("scripts.master_pipeline.main", fake_main)
+
+    report_bundle.generate_report_bundle(
+        season=2026,
+        catalog="main",
+        schema="prod",
+        project_root=tmp_path,
+        round_number=21,
+        force=True,
+        skip_ai=True,
+    )
+
+    assert seen and "--skip-ai" in seen[0]
 
 
 def test_generate_preserves_existing_narratives(

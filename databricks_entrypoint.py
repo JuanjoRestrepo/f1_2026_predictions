@@ -956,6 +956,7 @@ def run_report(
     force: bool = False,
     preserve_narratives: bool = False,
     phase: str = "post-race",
+    skip_ai: bool = False,
 ) -> None:
     """Generate a round's report (pre-race or post-race) inside Databricks.
 
@@ -975,6 +976,8 @@ def run_report(
         force: Rebuild even when the bundle already holds the round's results.
         preserve_narratives: Keep the existing narrative markdown files.
         phase: ``"post-race"`` (default) or ``"pre-race"``.
+        skip_ai: Regenerate deterministic artifacts without calling Gemini.
+            Existing narratives and strategy insights are preserved.
     """
     logger.info("=" * 60)
     logger.info(
@@ -1002,6 +1005,7 @@ def run_report(
             force=force,
             preserve_narratives=preserve_narratives,
             phase=phase,
+            skip_ai=skip_ai,
         )
         logger.info("Report bundle summary (round %s): %s", target, summary)
 
@@ -1322,6 +1326,15 @@ def main() -> None:
         "copy when Gemini is unavailable. Accepts true or false.",
     )
     parser.add_argument(
+        "--skip-ai",
+        nargs="?",
+        const="true",
+        default="false",
+        help="For --run-mode report: regenerate deterministic artifacts "
+        "(charts, telemetry, tyre data) without calling Gemini. Existing "
+        "narratives and strategy insights are preserved. Accepts true or false.",
+    )
+    parser.add_argument(
         "--force",
         nargs="?",
         const="true",
@@ -1423,6 +1436,7 @@ def main() -> None:
             force=force,
             preserve_narratives=_parse_force(args.preserve_narrative),
             phase=args.phase,
+            skip_ai=_parse_force(args.skip_ai),
         )
     elif args.run_mode == "export":
         run_export(season=args.season, catalog=args.catalog, schema=args.schema)
