@@ -95,9 +95,11 @@ class Settings(BaseSettings):
         description="Google Gemini API Key for the AI Race Summarizer.",
     )
     gemini_model: str = Field(
-        default="gemini-3.1-pro-preview",
+        default="gemini-3.6-flash",
         min_length=1,
-        description="Primary Gemini model for high-reasoning race narratives.",
+        description="Primary Gemini model for race narratives. Flash models are "
+        "included in the free API tier; Pro models require billing and otherwise "
+        "return 429 RESOURCE_EXHAUSTED.",
     )
     gemini_fallback_model: str = Field(
         default="gemini-3.5-flash",

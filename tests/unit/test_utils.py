@@ -142,12 +142,12 @@ class TestSettings:
     def test_gemini_model_defaults(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Gemini defaults target the current Pro model with Flash fallback."""
+        """Gemini defaults target free-tier Flash models with a Flash fallback."""
         monkeypatch.chdir(tmp_path)
         from f1_predictions.utils.config import Settings
 
         s = Settings()
-        assert s.gemini_model == "gemini-3.1-pro-preview"
+        assert s.gemini_model == "gemini-3.6-flash"
         assert s.gemini_fallback_model == "gemini-3.5-flash"
         assert s.gemini_retries == 2
 

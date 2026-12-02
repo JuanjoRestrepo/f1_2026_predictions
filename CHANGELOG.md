@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v6.11.3] - 2026-12-01
+
+### Fixed
+- **Telemetry chart colours (`TelemetryAndTrackMap.tsx`)**: team-mates share the
+  same team colour (both Mercedes cars are `#27F4D2`), so Driver A and Driver B
+  were hard to tell apart. The comparison driver keeps its team colour only when
+  it is perceptually distant from the primary; otherwise it gets the most
+  contrasting palette entry. Speed, throttle and gear traces now share a legend
+  (solid = A, dashed = B), the throttle trace uses the driver colour instead of
+  a fixed green, and the gear chart also draws Driver B.
+- **Gemini `404 NOT_FOUND` (`master_pipeline.py`)**: preview models were called
+  on the `v1` endpoint, which rejects them. The client now pins `v1beta`, and
+  permanent `404`/`NOT_FOUND` responses fail fast to the fallback model instead
+  of burning the retry/backoff window. The default stack moved to free-tier
+  Flash (`gemini-3.6-flash` primary, `gemini-3.5-flash` fallback); Pro models
+  require billing and otherwise return `429 RESOURCE_EXHAUSTED`.
+
+### Changed
+- README, `.env.example` and the GitHub workflows document/use the Flash
+  defaults. Runbook §4.12 explains how to distinguish a model/endpoint `404`
+  from a quota `429`.
+
+---
+
 ## [v6.11.2] - 2026-12-01
 
 ### Fixed

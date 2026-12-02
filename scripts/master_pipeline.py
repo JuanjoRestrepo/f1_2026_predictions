@@ -118,8 +118,15 @@ def setup_gemini(settings: Settings) -> genai.Client | None:
     # Imported lazily: the Databricks serverless environment does not install
     # google-genai, and the report task must run without it when no key is set.
     from google import genai
+    from google.genai import types
 
-    return genai.Client(api_key=api_key)
+    # Pin the v1beta endpoint: preview models (e.g. gemini-3.1-pro-preview) are
+    # only exposed there, while newer SDK builds default to v1 and return
+    # "404 models/<name> is not found for API version v1" on every call.
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(api_version="v1beta"),
+    )
 
 
 def get_gemini_model_sequence(settings: Settings) -> list[str]:
@@ -576,6 +583,16 @@ def call_ai_with_retry(
                 )
                 break
             except Exception as e:
+                message = str(e)
+                # A missing/unsupported model is permanent: retrying wastes the
+                # full backoff window before the fallback model is tried.
+                if "404" in message or "NOT_FOUND" in message:
+                    logger.warning(
+                        "Gemini model %s is not available (%s); trying next model.",
+                        model_name,
+                        message,
+                    )
+                    break
                 if i < retries:
                     logger.warning(
                         "Gemini call failed for %s. Retrying in %ss (%s)",

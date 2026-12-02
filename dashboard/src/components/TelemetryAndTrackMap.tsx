@@ -28,6 +28,98 @@ function formatLapTime(seconds: number): string {
   return `${mins}:${secs}`;
 }
 
+/**
+ * High-contrast fallbacks for the comparison driver. Team colours repeat
+ * between team-mates (both Mercedes cars are #27F4D2), so the second line
+ * needs a colour that is visibly different from the primary one.
+ */
+const COMPARE_PALETTE = [
+  "#f472b6", // pink
+  "#facc15", // yellow
+  "#38bdf8", // sky
+  "#a78bfa", // violet
+  "#fb923c", // orange
+  "#4ade80", // green
+  "#f87171", // red
+];
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return null;
+  const value = parseInt(match[1] ?? "", 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+/** Perceptually weighted RGB distance (redmean approximation). */
+function colorDistance(a: string, b: string): number {
+  const rgbA = hexToRgb(a);
+  const rgbB = hexToRgb(b);
+  if (!rgbA || !rgbB) return 0;
+  const rMean = (rgbA[0] + rgbB[0]) / 2;
+  const dr = rgbA[0] - rgbB[0];
+  const dg = rgbA[1] - rgbB[1];
+  const db = rgbA[2] - rgbB[2];
+  return Math.sqrt(
+    (2 + rMean / 256) * dr * dr +
+      4 * dg * dg +
+      (2 + (255 - rMean) / 256) * db * db
+  );
+}
+
+/**
+ * Keep the team colour when it is distinguishable from the primary driver;
+ * otherwise pick the palette entry that is furthest from both.
+ */
+function comparisonColor(teamColor: string, primaryColor: string): string {
+  if (colorDistance(teamColor, primaryColor) >= 140) return teamColor;
+  let best: string = COMPARE_PALETTE[0] ?? "#f472b6";
+  let bestScore = -1;
+  for (const candidate of COMPARE_PALETTE) {
+    const score = Math.min(
+      colorDistance(candidate, primaryColor),
+      colorDistance(candidate, teamColor)
+    );
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+interface TraceLegendItem {
+  code: string;
+  color: string;
+  dashed?: boolean;
+}
+
+function TraceLegend({ items }: { items: TraceLegendItem[] }) {
+  return (
+    <div className="flex items-center gap-3">
+      {items.map((item) => (
+        <span
+          key={item.code}
+          className="inline-flex items-center gap-1.5 text-[10px] font-mono text-gray-400"
+        >
+          <svg width="16" height="4" aria-hidden="true">
+            <line
+              x1="0"
+              y1="2"
+              x2="16"
+              y2="2"
+              stroke={item.color}
+              strokeWidth="2.5"
+              strokeDasharray={item.dashed ? "4 2" : undefined}
+              strokeLinecap="round"
+            />
+          </svg>
+          {item.code}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
   const drivers = data.drivers ?? [];
   const [driverAIdx, setDriverAIdx] = useState(0);
@@ -39,6 +131,19 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
     drivers.length > 1 && driverBIdx !== driverAIdx
       ? (drivers[driverBIdx] ?? null)
       : null;
+
+  const colorA = driverA?.color ?? "#22d3ee";
+  const colorB = driverB
+    ? comparisonColor(driverB.color ?? colorA, colorA)
+    : (COMPARE_PALETTE[0] ?? "#f472b6");
+  const legendItems: TraceLegendItem[] = driverA
+    ? [
+        { code: driverA.driver, color: colorA },
+        ...(driverB
+          ? [{ code: driverB.driver, color: colorB, dashed: true }]
+          : []),
+      ]
+    : [];
 
   const trackPathD = useMemo(() => {
     if (!data.track_points || data.track_points.length === 0) return "";
@@ -254,7 +359,7 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                 cx={activeSampleA.x * 320}
                 cy={activeSampleA.y * 320}
                 r={6}
-                fill={driverA?.color ?? "#fff"}
+                fill={colorA}
                 stroke="#ffffff"
                 strokeWidth={2}
               />
@@ -281,14 +386,14 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                   </strong>
                 </span>
                 <div className="flex gap-4">
-                  <span style={{ color: driverA.color }}>
+                  <span style={{ color: colorA }}>
                     {driverA.driver}:{" "}
                     {activeSampleA
                       ? `${activeSampleA.s.toFixed(0)} km/h · Thr ${activeSampleA.t}% · G${activeSampleA.g}`
                       : formatLapTime(driverA.lap_time_s)}
                   </span>
                   {driverB && (
-                    <span style={{ color: driverB.color }}>
+                    <span style={{ color: colorB }}>
                       {driverB.driver}:{" "}
                       {activeSampleB
                         ? `${activeSampleB.s.toFixed(0)} km/h · Thr ${activeSampleB.t}% · G${activeSampleB.g}`
@@ -300,9 +405,12 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
 
               {/* Speed Trace */}
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-1">
-                  Speed Trace (km/h)
-                </p>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                    Speed Trace (km/h)
+                  </p>
+                  <TraceLegend items={legendItems} />
+                </div>
                 <svg
                   viewBox={`0 0 ${CHART_W} 130`}
                   className="w-full cursor-crosshair"
@@ -313,16 +421,16 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                   <path
                     d={buildPolyline(driverA.samples, (s) => s.s / maxSpeed, 120)}
                     fill="none"
-                    stroke={driverA.color}
-                    strokeWidth={1.8}
+                    stroke={colorA}
+                    strokeWidth={2.2}
                   />
                   {driverB && (
                     <path
                       d={buildPolyline(driverB.samples, (s) => s.s / maxSpeed, 120)}
                       fill="none"
-                      stroke={driverB.color}
-                      strokeWidth={1.5}
-                      strokeDasharray="4 2"
+                      stroke={colorB}
+                      strokeWidth={1.8}
+                      strokeDasharray="5 3"
                     />
                   )}
                   {activeSampleA && (
@@ -340,9 +448,12 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
 
               {/* Throttle & Brake Trace */}
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-1">
-                  Throttle (%) &amp; Brake Zones
-                </p>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                    Throttle (%) &amp; Brake Zones ({driverA.driver})
+                  </p>
+                  <TraceLegend items={legendItems} />
+                </div>
                 <svg
                   viewBox={`0 0 ${CHART_W} 80`}
                   className="w-full cursor-crosshair"
@@ -364,16 +475,16 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                   <path
                     d={buildPolyline(driverA.samples, (s) => s.t / 100, 72)}
                     fill="none"
-                    stroke="#22c55e"
-                    strokeWidth={1.6}
+                    stroke={colorA}
+                    strokeWidth={2}
                   />
                   {driverB && (
                     <path
                       d={buildPolyline(driverB.samples, (s) => s.t / 100, 72)}
                       fill="none"
-                      stroke={driverB.color}
-                      strokeWidth={1.2}
-                      strokeDasharray="3 2"
+                      stroke={colorB}
+                      strokeWidth={1.6}
+                      strokeDasharray="5 3"
                     />
                   )}
                 </svg>
@@ -381,9 +492,12 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
 
               {/* Gear Trace */}
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-1">
-                  Gear Selection (1-8)
-                </p>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[10px] uppercase tracking-widest text-gray-500">
+                    Gear Selection (1-8)
+                  </p>
+                  <TraceLegend items={legendItems} />
+                </div>
                 <svg
                   viewBox={`0 0 ${CHART_W} 60`}
                   className="w-full cursor-crosshair"
@@ -393,9 +507,18 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                   <path
                     d={buildPolyline(driverA.samples, (s) => s.g / 8, 54)}
                     fill="none"
-                    stroke={driverA.color}
-                    strokeWidth={1.5}
+                    stroke={colorA}
+                    strokeWidth={1.8}
                   />
+                  {driverB && (
+                    <path
+                      d={buildPolyline(driverB.samples, (s) => s.g / 8, 54)}
+                      fill="none"
+                      stroke={colorB}
+                      strokeWidth={1.5}
+                      strokeDasharray="5 3"
+                    />
+                  )}
                 </svg>
               </div>
             </>

@@ -301,7 +301,7 @@ deploy, then redeploy without the override.
 1. **Environment**: Ensure you have `uv` installed.
 2. **Sync**: `uv sync`
 3. **API Keys**: Add `F1_GEMINI_API_KEY` (and, for Databricks runs, your workspace credentials) to your `.env`.
-4. **Gemini Models**: The default AI narrative stack is `F1_GEMINI_MODEL=gemini-3.1-pro-preview` with `F1_GEMINI_FALLBACK_MODEL=gemini-3.5-flash`. `gemini-3.1-pro-preview` requires usable API quota/billing in Google AI Studio; otherwise the pipeline falls back to Flash or local engineering copy.
+4. **Gemini Models**: The default AI narrative stack is `F1_GEMINI_MODEL=gemini-3.6-flash` with `F1_GEMINI_FALLBACK_MODEL=gemini-3.5-flash` (both included in the free API tier). Preview/Pro models such as `gemini-3.1-pro-preview` are only served on the `v1beta` endpoint and require billing; without it they return `429 RESOURCE_EXHAUSTED`. To use Pro, enable billing and set `F1_GEMINI_MODEL=gemini-3.1-pro-preview`.
 
 ### 🛠️ Technical Retrospective & Lessons Learned
 

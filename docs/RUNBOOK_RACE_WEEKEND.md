@@ -484,6 +484,32 @@ Verification after the job finishes:
   model-scored drivers (no DNS entries with fabricated stints).
 - `summaries/report_round_<N>.md` is unchanged from before the run.
 
+### 4.12 Gemini `404 NOT_FOUND` or `429 RESOURCE_EXHAUSTED`
+
+The API key is usually valid in both cases; the two errors have different
+causes.
+
+- **`404 ... is not found for API version v1`** means the model exists but is
+  only served on another endpoint. Preview models such as
+  `gemini-3.1-pro-preview` live on `v1beta`, while some SDK builds default to
+  `v1`. `setup_gemini()` pins `HttpOptions(api_version="v1beta")` and
+  `call_ai_with_retry()` fails fast on `404`/`NOT_FOUND` instead of retrying.
+- **`429 RESOURCE_EXHAUSTED`** is quota or billing. Pro models are not included
+  in the free tier, so they return `429` on every call. The default stack is
+  now `gemini-3.6-flash` (primary) and `gemini-3.5-flash` (fallback), both
+  free-tier. Creating another key in the same Google Cloud project does not add
+  quota; use a key from a different project or enable billing.
+
+Check what the key can actually call:
+
+```bash
+curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$F1_GEMINI_API_KEY" \
+  | jq -r '.models[].name' | grep -i gemini
+```
+
+Force a specific model for one run with `F1_GEMINI_MODEL=<model>`; to use a Pro
+model, enable billing first.
+
 ---
 
 ## 5. Rollback
