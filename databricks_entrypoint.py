@@ -603,6 +603,13 @@ def run_notify(
     try:
         import pandas as pd
 
+        # FastF1 refuses anonymous loads for the current season, so the timing
+        # feed comes back empty and ``session.laps`` raises DataNotLoadedError.
+        # ``load_actuals`` then degrades to a positional-only verdict and the
+        # email reports "lap-time accuracy pending". Resolve the F1 account pair
+        # before any session is loaded, exactly like the ingest task does.
+        _load_secrets_from_databricks(_FASTF1_CREDENTIAL_ENV_VARS, "FastF1 credentials")
+
         from f1_predictions.evaluation.post_race_verdict import (
             RaceVerdict,
             compute_verdict,
