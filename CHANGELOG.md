@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v6.11.4] - 2026-12-01
+
+### Fixed
+- **Telemetry hover guide (`TelemetryAndTrackMap.tsx`)**: only the Speed Trace
+  drew the vertical hover cursor. Throttle and Gear moved the shared readout but
+  showed no guide. All three charts now render the same dashed guide plus a
+  marker on each driver's line, so the charts stay synchronised and legible.
+- **Race briefing email (`email_builder.py`, `race_briefing.html.j2`)**: the
+  Gemini report was pasted into the HTML as raw Markdown, producing a wall of
+  literal `###`, `**`, and multi-paragraph bullets. The email is now an
+  executive dashboard: verdict headline, KPI cards, accuracy bars with the
+  model's acceptance bands, a predicted-vs-actual podium table with hit/miss
+  badges, key-miss chips, and the narrative digested into at most three ordered
+  sections with two short bullets each. It also links to the live dashboard.
+- **Podium context (`databricks_entrypoint.py`)**: `run_notify` passed neither
+  the predicted nor the actual podium, so the email could not show the
+  comparison. Both are now derived from the same inner join that computes the
+  verdict.
+
+---
+
 ## [v6.11.3] - 2026-12-01
 
 ### Fixed

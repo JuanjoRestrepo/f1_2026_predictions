@@ -14,9 +14,13 @@ import pytest
 
 from f1_predictions.evaluation.post_race_verdict import RaceVerdict
 from f1_predictions.utils.email_builder import (
+    MAX_BULLET_CHARS,
+    MAX_BULLETS_PER_SECTION,
+    MAX_SECTIONS,
     build_email_html,
     build_plaintext,
     build_subject,
+    parse_narrative,
 )
 
 
@@ -121,6 +125,63 @@ class TestBuildSubject:
         assert "nan" not in subject.lower()
 
 
+class TestParseNarrative:
+    """The Markdown report must become an ordered, email-sized digest."""
+
+    def test_splits_headings_and_bullets(self) -> None:
+        markdown = (
+            "### 1. Stint Dynamics\n"
+            "* **Thermal degradation:** The C3 compound overheated after ten laps.\n"
+            "* **Undercut:** The pit loss was 19.5 seconds.\n"
+            "\n"
+            "### 2. Aerodynamics\n"
+            "* **Balance:** The platform stayed stable through the complex.\n"
+        )
+        digest = parse_narrative(markdown)
+        assert [s.title for s in digest.sections] == [
+            "Stint Dynamics",
+            "Aerodynamics",
+        ]
+        assert digest.sections[0].bullets[0].startswith("Thermal degradation:")
+        assert "**" not in digest.sections[0].bullets[0]
+
+    def test_limits_sections_and_bullets(self) -> None:
+        markdown = "\n".join(
+            f"### Section {index}\n"
+            f"* bullet {index}a\n"
+            f"* bullet {index}b\n"
+            f"* bullet {index}c"
+            for index in range(1, 6)
+        )
+        digest = parse_narrative(markdown)
+        assert len(digest.sections) == MAX_SECTIONS
+        assert all(
+            len(section.bullets) == MAX_BULLETS_PER_SECTION
+            for section in digest.sections
+        )
+
+    def test_truncates_long_bullets(self) -> None:
+        digest = parse_narrative("### Section\n* " + ("word " * 200))
+        bullet = digest.sections[0].bullets[0]
+        assert len(bullet) <= MAX_BULLET_CHARS + 1
+        assert bullet.endswith("…")
+
+    def test_plain_sentence_becomes_intro(self) -> None:
+        digest = parse_narrative("Antonelli managed the tyres better than Russell.")
+        assert digest.sections == []
+        assert digest.intro == "Antonelli managed the tyres better than Russell."
+
+    def test_empty_narrative(self) -> None:
+        assert parse_narrative(None).sections == []
+        assert parse_narrative("   ").intro is None
+
+    def test_strips_markdown_links_and_code(self) -> None:
+        digest = parse_narrative(
+            "### Report\n* See [the dashboard](https://example.com) for `full` data."
+        )
+        assert digest.sections[0].bullets[0] == "See the dashboard for full data."
+
+
 class TestBuildEmailHtml:
     """Tests for the Jinja2 HTML email renderer."""
 
@@ -153,6 +214,35 @@ class TestBuildEmailHtml:
         narrative = "Antonelli dominated sector 2 with superior tyre management."
         html = build_email_html(excellent_verdict, ai_narrative=narrative)
         assert narrative in html
+
+    def test_markdown_markup_is_digested(self, excellent_verdict: RaceVerdict) -> None:
+        """Raw Markdown must never leak into the HTML email as literal text."""
+        narrative = (
+            "### 1. Strategy\n"
+            "* **Tyre management:** The medium stint was extended.\n"
+            "* **Undercut:** The pit loss was 19.5 seconds.\n"
+            "\n"
+            "### 2. Aerodynamics\n"
+            "* **Balance:** Stable through the high-speed complex.\n"
+        )
+        html = build_email_html(excellent_verdict, ai_narrative=narrative)
+        assert "###" not in html
+        assert "**" not in html
+        assert "Strategy" in html
+        assert "Tyre management:" in html
+        assert "Aerodynamics" in html
+
+    def test_preview_shows_predicted_podium_without_accuracy(self) -> None:
+        """A preview email shows the predicted podium but no fake metrics."""
+        v = RaceVerdict(
+            23, "Abu Dhabi Grand Prix", 0.0, 0.0, False, 0.0, 0.0, status="preview"
+        )
+        html = build_email_html(v, predicted_podium=["ANT", "NOR", "LEC"])
+        assert "🔮 PREVIEW" in html
+        assert "ANT" in html
+        assert "pending" in html
+        assert "N/A" in html
+        assert "0.0000s" not in html
 
     def test_no_ai_section_when_narrative_is_none(
         self, excellent_verdict: RaceVerdict

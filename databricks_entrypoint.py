@@ -729,11 +729,30 @@ def run_notify(
             )
 
         verdict: RaceVerdict
+        predicted_podium: list[str] = []
+        actual_podium: list[str] = []
         if is_post_race:
             try:
                 actuals = load_actuals(season, round_num)
                 predictions = load_predictions(predictions_path)
                 verdict = compute_verdict(predictions, actuals, round_num, event_name)
+                # Reuse the same inner join as the verdict so the podium shown
+                # in the email is the exact roster that produced the accuracy.
+                merged = predictions.merge(
+                    actuals,
+                    left_on="Driver",
+                    right_on="Abbreviation",
+                    how="inner",
+                )
+                if not merged.empty:
+                    predicted_podium = (
+                        merged.sort_values("Predicted_Position")["Driver"]
+                        .head(3)
+                        .tolist()
+                    )
+                    actual_podium = (
+                        merged.sort_values("Position")["Abbreviation"].head(3).tolist()
+                    )
             except Exception as actuals_err:
                 # Never fabricate accuracy: if the ground-truth verdict cannot
                 # be computed, degrade to an honest prediction preview rather
@@ -749,6 +768,25 @@ def run_notify(
                 verdict = _preview_verdict(round_num, event_name)
         else:
             verdict = _preview_verdict(round_num, event_name)
+
+        # A preview email still benefits from the model's predicted podium.
+        # Load it from the tracked predictions CSV when the post-race merge did
+        # not already populate it.
+        if not predicted_podium and predictions_path.exists():
+            try:
+                preview_predictions = load_predictions(predictions_path)
+                predicted_podium = (
+                    preview_predictions.sort_values("Predicted_Position")["Driver"]
+                    .head(3)
+                    .tolist()
+                )
+            except Exception as pred_err:
+                logger.debug(
+                    "Could not load predicted podium for %d R%d: %s",
+                    season,
+                    round_num,
+                    pred_err,
+                )
 
         # ── Step 3: Load AI narrative report (match the effective mode) ──────
         summaries_dir = PROJECT_ROOT / "reports" / str(season) / "summaries"
@@ -813,7 +851,12 @@ def run_notify(
             dispatcher = NotificationDispatcher(channels=channels)
             subj_prefix = "" if is_post_race else "🚀 PREDICTION PREVIEW: "
             subject = subj_prefix + build_subject(verdict)
-            html_body = build_email_html(verdict=verdict, ai_narrative=ai_narrative)
+            html_body = build_email_html(
+                verdict=verdict,
+                predicted_podium=predicted_podium,
+                actual_podium=actual_podium,
+                ai_narrative=ai_narrative,
+            )
             payload = RaceBriefingPayload(
                 verdict=verdict,
                 subject=subject,
