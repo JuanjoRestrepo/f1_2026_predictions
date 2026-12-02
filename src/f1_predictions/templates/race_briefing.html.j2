@@ -1,20 +1,19 @@
 {# F1 Race Briefing Email Template
-   Design: Dark mode, F1 broadcast aesthetics
-   Compatible: Gmail, Outlook, Apple Mail (inline CSS only — no external CSS)
-   Chart: Embedded as base64 PNG (data URI) — no external image hosting required
+   Design: executive dashboard, F1 broadcast aesthetics.
+   Compatible: Gmail, Outlook, Apple Mail (inline CSS only — no external CSS).
+   Layout: nested tables only; no flexbox/grid, which email clients drop.
+   Chart: optional base64 PNG (data URI) for the predicted lap-position chart.
    Variables:
      verdict.gp_name        : str  — Grand Prix name
      verdict.round          : int  — Round number
-     verdict.mae_lap_time_s : float
-     verdict.mape_pct       : float
-     verdict.winner_correct : bool
-     verdict.podium_accuracy_pct : float
-     verdict.top10_accuracy_pct  : float
      verdict.key_misses     : list[str]
      verdict.status         : str  — 'excellent' | 'good' | 'needs_improvement'
                                           | 'partial' | 'preview' | 'unavailable'
+     view.*                 : dict — pre-computed display values
+     narrative.intro        : str | None
+     narrative.sections     : list[NarrativeSection]
+     narrative.takeaways    : list[str]
      chart_base64           : str | None — base64 PNG string
-     ai_narrative           : str | None — Gemini race summary
      predicted_podium       : list[str] — predicted P1, P2, P3
      actual_podium          : list[str] — actual P1, P2, P3
 #}
@@ -23,181 +22,240 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>F1 Race Briefing: {{ verdict.gp_name }}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#0a0a0f;font-family:'Helvetica Neue',Arial,sans-serif;">
+<body style="margin:0;padding:0;background-color:#08080d;font-family:'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;">
 
-  {# ── Outer wrapper ──────────────────────────────────────────────── #}
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0a0f;">
+  {# Hidden preheader — the line inbox clients show next to the subject. #}
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    Round {{ verdict.round }} · {{ verdict.gp_name }} · {{ view.headline }}
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#08080d;">
     <tr>
-      <td align="center" style="padding:20px 0;">
+      <td align="center" style="padding:24px 12px;">
 
-        {# ── Email container (600px max for email clients) ─────────── #}
-        <table width="600" cellpadding="0" cellspacing="0"
-               style="background-color:#12121a;border-radius:12px;overflow:hidden;
-                      border:1px solid #1e1e2e;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+               style="width:100%;max-width:600px;background-color:#101018;
+                      border-radius:14px;overflow:hidden;border:1px solid #202032;">
 
-          {# ── Header Banner ──────────────────────────────────────── #}
+          {# ── Header banner ─────────────────────────────────────────── #}
           <tr>
-            <td style="background:linear-gradient(135deg,#e8002d 0%,#c41023 50%,#0a0a0f 100%);
-                        padding:28px 32px;">
-              <table width="100%" cellpadding="0" cellspacing="0">
+            <td style="background-color:#14060a;background-image:linear-gradient(135deg,#e8002d 0%,#a10c1d 42%,#101018 100%);padding:30px 30px 26px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td>
-                    <div style="font-size:11px;color:#ff6680;font-weight:600;
-                                letter-spacing:3px;text-transform:uppercase;
-                                margin-bottom:6px;">
-                      ROUND {{ verdict.round }} • 2026 SEASON
+                  <td valign="top">
+                    <div style="font-size:10px;color:#ffb3c0;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;">
+                      Round {{ verdict.round }} · 2026 Season
                     </div>
-                    <div style="font-size:26px;font-weight:800;color:#ffffff;
-                                line-height:1.2;">
+                    <div style="font-size:27px;font-weight:800;color:#ffffff;line-height:1.15;letter-spacing:-0.3px;">
                       🏁 {{ verdict.gp_name }}
                     </div>
-                    <div style="font-size:13px;color:#ffaaaa;margin-top:6px;">
-                      Prediction Accuracy Briefing
+                    <div style="font-size:12px;color:#ffd0d8;margin-top:8px;letter-spacing:0.4px;">
+                      Race Intelligence Briefing
                     </div>
                   </td>
-                  <td align="right" valign="middle">
-                    {# Status badge #}
-                    {% if verdict.status == 'excellent' %}
-                      <div style="background:#00C853;color:#fff;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">✓ EXCELLENT</div>
-                    {% elif verdict.status == 'good' %}
-                      <div style="background:#FFD600;color:#000;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">▲ GOOD</div>
-                    {% elif verdict.status == 'preview' %}
-                      <div style="background:#0091EA;color:#fff;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">🔮 PREVIEW</div>
-                    {% elif verdict.status == 'unavailable' %}
-                      <div style="background:#FF6D00;color:#fff;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">⏳ PENDING</div>
-                    {% elif verdict.status == 'partial' %}
-                      <div style="background:#F9A825;color:#000;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">🟡 POSITIONAL</div>
+                  <td align="right" valign="top" style="padding-left:12px;">
+                    <span style="display:inline-block;background-color:{{ view.status_bg }};color:{{ view.status_fg }};padding:8px 14px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:1.2px;white-space:nowrap;">
+                      {{ view.status_badge }}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ── Verdict headline ──────────────────────────────────────── #}
+          <tr>
+            <td style="padding:22px 30px 4px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#15151f;border:1px solid #232334;border-radius:10px;">
+                <tr>
+                  <td width="6" style="background-color:{{ view.headline_color }};border-radius:10px 0 0 10px;font-size:0;line-height:0;">&nbsp;</td>
+                  <td style="padding:14px 16px;color:#e8e8f0;font-size:14px;line-height:1.55;font-weight:600;">
+                    {{ view.headline }}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ── KPI grid ──────────────────────────────────────────────── #}
+          <tr>
+            <td style="padding:18px 30px 6px;">
+              <div style="font-size:10px;color:#7b7b95;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">
+                At a glance
+              </div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  {# Winner #}
+                  <td width="23.5%" valign="top" style="background-color:#171722;border:1px solid #232334;border-radius:10px;padding:14px 6px;text-align:center;">
+                    <div style="font-size:26px;font-weight:800;line-height:1;color:{{ view.winner_color }};">
+                      {% if view.has_accuracy %}{{ view.winner_display }}{% else %}—{% endif %}
+                    </div>
+                    <div style="font-size:9px;color:#8a8aa3;margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Winner</div>
+                  </td>
+                  <td width="2%">&nbsp;</td>
+                  {# Podium #}
+                  <td width="23.5%" valign="top" style="background-color:#171722;border:1px solid #232334;border-radius:10px;padding:14px 6px;text-align:center;">
+                    <div style="font-size:22px;font-weight:800;line-height:1.1;color:{% if view.has_accuracy %}#22d3ee{% else %}#5f5f78{% endif %};">
+                      {% if view.has_accuracy %}{{ view.podium_display }}{% else %}—{% endif %}
+                    </div>
+                    <div style="font-size:9px;color:#8a8aa3;margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Podium</div>
+                  </td>
+                  <td width="2%">&nbsp;</td>
+                  {# Top-10 #}
+                  <td width="23.5%" valign="top" style="background-color:#171722;border:1px solid #232334;border-radius:10px;padding:14px 6px;text-align:center;">
+                    <div style="font-size:22px;font-weight:800;line-height:1.1;color:{% if view.has_accuracy %}#a78bfa{% else %}#5f5f78{% endif %};">
+                      {% if view.has_accuracy %}{{ view.top10_display }}{% else %}—{% endif %}
+                    </div>
+                    <div style="font-size:9px;color:#8a8aa3;margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Top-10</div>
+                  </td>
+                  <td width="2%">&nbsp;</td>
+                  {# MAE #}
+                  <td width="23.5%" valign="top" style="background-color:#171722;border:1px solid #232334;border-radius:10px;padding:14px 6px;text-align:center;">
+                    <div style="font-size:18px;font-weight:800;line-height:1.2;color:{{ view.band_color }};">
+                      {{ view.mae_display }}
+                    </div>
+                    <div style="font-size:9px;color:#8a8aa3;margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Lap MAE</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ── Accuracy scorecard ────────────────────────────────────── #}
+          {% if view.has_accuracy %}
+          <tr>
+            <td style="padding:18px 30px 4px;">
+              <div style="font-size:10px;color:#7b7b95;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">
+                Accuracy scorecard
+              </div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#15151f;border:1px solid #232334;border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 16px 6px;">
+                    {# Podium bar #}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6px;">
+                      <tr>
+                        <td style="font-size:12px;color:#c8c8dc;font-weight:600;">Podium finishers matched</td>
+                        <td align="right" style="font-size:12px;color:#22d3ee;font-weight:800;font-family:'Courier New',monospace;">{{ view.podium_hits }}/3 · {{ view.podium_display }}</td>
+                      </tr>
+                    </table>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#232334;border-radius:4px;margin-bottom:16px;">
+                      <tr>
+                        <td width="{{ view.podium_bar_pct }}%" style="background-color:#22d3ee;height:8px;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td>
+                        <td style="font-size:0;line-height:0;">&nbsp;</td>
+                      </tr>
+                    </table>
+
+                    {# Top-10 bar #}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6px;">
+                      <tr>
+                        <td style="font-size:12px;color:#c8c8dc;font-weight:600;">Top-10 finishers matched</td>
+                        <td align="right" style="font-size:12px;color:#a78bfa;font-weight:800;font-family:'Courier New',monospace;">{{ view.top10_hits }}/10 · {{ view.top10_display }}</td>
+                      </tr>
+                    </table>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#232334;border-radius:4px;margin-bottom:16px;">
+                      <tr>
+                        <td width="{{ view.top10_bar_pct }}%" style="background-color:#a78bfa;height:8px;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td>
+                        <td style="font-size:0;line-height:0;">&nbsp;</td>
+                      </tr>
+                    </table>
+
+                    {# MAE threshold strip — only when a lap-time MAE exists. #}
+                    {% if view.has_mae %}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td width="33.33%" style="padding-right:4px;">
+                          <div style="background-color:{% if view.band_label == 'Excellent' %}#0d2b1a{% else %}#171722{% endif %};border:1px solid {% if view.band_label == 'Excellent' %}#22c55e{% else %}#2a2a3d{% endif %};border-radius:6px;padding:7px 4px;text-align:center;font-size:9px;font-weight:700;letter-spacing:0.4px;color:{% if view.band_label == 'Excellent' %}#7ee2a8{% else %}#77778f{% endif %};">
+                            Excellent &lt;0.20s
+                          </div>
+                        </td>
+                        <td width="33.33%" style="padding:0 4px;">
+                          <div style="background-color:{% if view.band_label == 'Good' %}#2b2200{% else %}#171722{% endif %};border:1px solid {% if view.band_label == 'Good' %}#f59e0b{% else %}#2a2a3d{% endif %};border-radius:6px;padding:7px 4px;text-align:center;font-size:9px;font-weight:700;letter-spacing:0.4px;color:{% if view.band_label == 'Good' %}#f8c76b{% else %}#77778f{% endif %};">
+                            Good &lt;0.35s
+                          </div>
+                        </td>
+                        <td width="33.33%" style="padding-left:4px;">
+                          <div style="background-color:{% if view.band_label == 'Needs review' %}#2b0a0a{% else %}#171722{% endif %};border:1px solid {% if view.band_label == 'Needs review' %}#ef4444{% else %}#2a2a3d{% endif %};border-radius:6px;padding:7px 4px;text-align:center;font-size:9px;font-weight:700;letter-spacing:0.4px;color:{% if view.band_label == 'Needs review' %}#ff9a9a{% else %}#77778f{% endif %};">
+                            Review ≥0.35s
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                    <div style="font-size:10px;color:#6e6e86;margin-top:10px;line-height:1.5;">
+                      MAPE {{ view.mape_display }} · lower lap-time error is better. Bands follow the model's published acceptance thresholds.
+                    </div>
                     {% else %}
-                      <div style="background:#D50000;color:#fff;padding:8px 16px;
-                                  border-radius:20px;font-size:12px;font-weight:700;
-                                  letter-spacing:1px;">✗ REVIEW</div>
+                    <div style="background-color:#171722;border:1px solid #2a2a3d;border-radius:6px;padding:9px 12px;font-size:10px;color:#8a8aa3;line-height:1.5;">
+                      Lap-time accuracy pending — this briefing reports positional accuracy only.
+                    </div>
                     {% endif %}
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
+          {% endif %}
 
-          {# ── Accuracy Metrics Grid ──────────────────────────────── #}
-          <tr>
-            <td style="padding:24px 32px 8px;">
-              <div style="font-size:10px;color:#555570;font-weight:600;
-                          letter-spacing:2px;text-transform:uppercase;
-                          margin-bottom:16px;">
-                MODEL ACCURACY METRICS
-              </div>
-              <table width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  {# MAE #}
-                  <td width="25%" style="text-align:center;padding:12px 8px;
-                      background:#1a1a2e;border-radius:8px;margin:0 4px;">
-                    <div style="font-size:22px;font-weight:800;color:#e8002d;">
-                      {# NaN != NaN — timing data was unavailable for this race. #}
-                      {% if verdict.mae_lap_time_s == verdict.mae_lap_time_s %}
-                        {{ "%.4f"|format(verdict.mae_lap_time_s) }}s
-                      {% else %}
-                        N/A
-                      {% endif %}
-                    </div>
-                    <div style="font-size:10px;color:#666688;margin-top:4px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      MAE Lap Time
-                    </div>
-                  </td>
-                  <td width="4%"></td>
-                  {# MAPE #}
-                  <td width="25%" style="text-align:center;padding:12px 8px;
-                      background:#1a1a2e;border-radius:8px;">
-                    <div style="font-size:22px;font-weight:800;color:#ff8c42;">
-                      {% if verdict.mape_pct == verdict.mape_pct %}
-                        {{ "%.2f"|format(verdict.mape_pct) }}%
-                      {% else %}
-                        N/A
-                      {% endif %}
-                    </div>
-                    <div style="font-size:10px;color:#666688;margin-top:4px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      MAPE
-                    </div>
-                  </td>
-                  <td width="4%"></td>
-                  {# Podium #}
-                  <td width="25%" style="text-align:center;padding:12px 8px;
-                      background:#1a1a2e;border-radius:8px;">
-                    <div style="font-size:22px;font-weight:800;color:#00e5ff;">
-                      {{ "%.0f"|format(verdict.podium_accuracy_pct) }}%
-                    </div>
-                    <div style="font-size:10px;color:#666688;margin-top:4px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      Podium Accuracy
-                    </div>
-                  </td>
-                  <td width="4%"></td>
-                  {# Winner #}
-                  <td width="17%" style="text-align:center;padding:12px 8px;
-                      background:#1a1a2e;border-radius:8px;">
-                    <div style="font-size:28px;">
-                      {% if verdict.winner_correct %}✅{% else %}❌{% endif %}
-                    </div>
-                    <div style="font-size:10px;color:#666688;margin-top:4px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      Winner
-                    </div>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          {# ── Podium Comparison ─────────────────────────────────── #}
+          {# ── Podium: predicted vs actual ───────────────────────────── #}
           {% if predicted_podium or actual_podium %}
           <tr>
-            <td style="padding:16px 32px;">
-              <div style="font-size:10px;color:#555570;font-weight:600;
-                          letter-spacing:2px;text-transform:uppercase;
-                          margin-bottom:12px;">
-                PODIUM COMPARISON
+            <td style="padding:18px 30px 4px;">
+              <div style="font-size:10px;color:#7b7b95;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">
+                Podium · predicted vs actual
               </div>
-              <table width="100%" cellpadding="0" cellspacing="0">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#15151f;border:1px solid #232334;border-radius:10px;overflow:hidden;">
                 <tr>
-                  <td width="48%" style="background:#1a1a2e;border-radius:8px;
-                      padding:12px 16px;">
-                    <div style="font-size:10px;color:#555570;margin-bottom:8px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      🤖 Predicted
-                    </div>
-                    {% for driver in predicted_podium %}
-                    <div style="color:#e0e0ff;font-size:14px;font-weight:600;
-                                padding:2px 0;">
-                      P{{ loop.index }}  {{ driver }}
-                    </div>
-                    {% endfor %}
+                  <td width="12%" style="padding:9px 10px;font-size:9px;color:#6e6e86;text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:1px solid #232334;">Pos</td>
+                  <td width="30%" style="padding:9px 10px;font-size:9px;color:#6e6e86;text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:1px solid #232334;">Predicted</td>
+                  <td width="30%" style="padding:9px 10px;font-size:9px;color:#6e6e86;text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:1px solid #232334;">Actual</td>
+                  <td width="28%" align="right" style="padding:9px 10px;font-size:9px;color:#6e6e86;text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:1px solid #232334;">Result</td>
+                </tr>
+                {% for row in view.podium_rows %}
+                <tr>
+                  <td style="padding:11px 10px;font-size:12px;font-weight:800;color:#8a8aa3;border-bottom:{% if not loop.last %}1px solid #1c1c2a{% else %}0{% endif %};">{{ row.position }}</td>
+                  <td style="padding:11px 10px;font-size:14px;font-weight:700;color:#e8e8f0;font-family:'Courier New',monospace;border-bottom:{% if not loop.last %}1px solid #1c1c2a{% else %}0{% endif %};">{{ row.predicted }}</td>
+                  <td style="padding:11px 10px;font-size:14px;font-weight:700;color:#e8e8f0;font-family:'Courier New',monospace;border-bottom:{% if not loop.last %}1px solid #1c1c2a{% else %}0{% endif %};">
+                    {% if view.has_actual %}{{ row.actual }}{% else %}<span style="color:#5f5f78;font-size:11px;">pending</span>{% endif %}
                   </td>
-                  <td width="4%"></td>
-                  <td width="48%" style="background:#1a1a2e;border-radius:8px;
-                      padding:12px 16px;">
-                    <div style="font-size:10px;color:#555570;margin-bottom:8px;
-                                text-transform:uppercase;letter-spacing:1px;">
-                      🏆 Actual Result
+                  <td align="right" style="padding:11px 10px;border-bottom:{% if not loop.last %}1px solid #1c1c2a{% else %}0{% endif %};">
+                    {% if view.has_actual %}
+                      {% if row.hit %}
+                        <span style="display:inline-block;background-color:#0d2b1a;color:#7ee2a8;border:1px solid #22c55e;border-radius:12px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:0.5px;">✓ HIT</span>
+                      {% else %}
+                        <span style="display:inline-block;background-color:#2b0a0a;color:#ff9a9a;border:1px solid #ef4444;border-radius:12px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:0.5px;">✗ MISS</span>
+                      {% endif %}
+                    {% else %}
+                      <span style="color:#5f5f78;font-size:11px;">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          {# ── Key misses ────────────────────────────────────────────── #}
+          {% if verdict.key_misses %}
+          <tr>
+            <td style="padding:16px 30px 4px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#1a0f12;border-left:3px solid #e8002d;border-radius:0 8px 8px 0;">
+                <tr>
+                  <td style="padding:12px 14px;">
+                    <div style="font-size:9px;color:#ff8fa0;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:8px;">
+                      ⚠ Largest lap-time misses
                     </div>
-                    {% for driver in actual_podium %}
-                    <div style="color:#e0e0ff;font-size:14px;font-weight:600;
-                                padding:2px 0;">
-                      P{{ loop.index }}  {{ driver }}
+                    <div>
+                      {% for driver in verdict.key_misses %}
+                        <span style="display:inline-block;background-color:#2a1218;border:1px solid #4a1d27;color:#ffc2cb;border-radius:6px;padding:4px 10px;margin:0 6px 6px 0;font-size:11px;font-weight:800;font-family:'Courier New',monospace;letter-spacing:0.5px;">{{ driver }}</span>
+                      {% endfor %}
                     </div>
-                    {% endfor %}
                   </td>
                 </tr>
               </table>
@@ -205,77 +263,96 @@
           </tr>
           {% endif %}
 
-          {# ── Lap Position Chart ────────────────────────────────── #}
+          {# ── AI race analysis (digested) ───────────────────────────── #}
+          {% if narrative.intro or narrative.sections %}
+          <tr>
+            <td style="padding:20px 30px 4px;">
+              <div style="font-size:10px;color:#7b7b95;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">
+                AI RACE ANALYSIS
+              </div>
+
+              {% if narrative.intro %}
+              <div style="background-color:#15151f;border:1px solid #232334;border-radius:10px;padding:14px 16px;color:#c0c0d6;font-size:12px;line-height:1.65;margin-bottom:12px;">
+                {{ narrative.intro }}
+              </div>
+              {% endif %}
+
+              {% for section in narrative.sections %}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#15151f;border:1px solid #232334;border-radius:10px;margin-bottom:10px;">
+                <tr>
+                  <td style="padding:13px 16px;">
+                    <div style="font-size:12px;color:#ffffff;font-weight:800;letter-spacing:0.2px;margin-bottom:8px;">
+                      {{ section.title }}
+                    </div>
+                    {% for bullet in section.bullets %}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:{% if not loop.last %}7px{% else %}0{% endif %};">
+                      <tr>
+                        <td width="14" valign="top" style="font-size:11px;color:#e8002d;font-weight:800;line-height:1.6;">•</td>
+                        <td style="font-size:12px;color:#b8b8ce;line-height:1.6;">{{ bullet }}</td>
+                      </tr>
+                    </table>
+                    {% endfor %}
+                  </td>
+                </tr>
+              </table>
+              {% endfor %}
+
+              <div style="font-size:10px;color:#5f5f78;line-height:1.5;">
+                Generated by Gemini from the race telemetry and strategy model. The full report is available on the dashboard.
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+
+          {# ── Optional lap-position chart ───────────────────────────── #}
           {% if chart_base64 %}
           <tr>
-            <td style="padding:8px 32px 16px;">
-              <div style="font-size:10px;color:#555570;font-weight:600;
-                          letter-spacing:2px;text-transform:uppercase;
-                          margin-bottom:12px;">
-                PREDICTED LAP POSITIONS
+            <td style="padding:18px 30px 4px;">
+              <div style="font-size:10px;color:#7b7b95;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">
+                Predicted lap positions
               </div>
               <img src="data:image/png;base64,{{ chart_base64 }}"
-                   alt="Lap Position Chart"
-                   width="536"
-                   style="width:100%;max-width:536px;border-radius:8px;
-                          display:block;"/>
+                   alt="Predicted lap position chart"
+                   width="540"
+                   style="width:100%;max-width:540px;border-radius:10px;display:block;border:1px solid #232334;"/>
             </td>
           </tr>
           {% endif %}
 
-          {# ── Key Misses ────────────────────────────────────────── #}
-          {% if verdict.key_misses %}
+          {# ── CTA ───────────────────────────────────────────────────── #}
           <tr>
-            <td style="padding:8px 32px 16px;">
-              <div style="background:#1a1a2e;border-left:3px solid #e8002d;
-                          border-radius:0 8px 8px 0;padding:12px 16px;">
-                <div style="font-size:10px;color:#e8002d;font-weight:600;
-                            text-transform:uppercase;letter-spacing:1px;
-                            margin-bottom:6px;">
-                  ⚠️ Key Prediction Misses
-                </div>
-                <div style="color:#aaaacc;font-size:13px;">
-                  {{ verdict.key_misses | join(", ") }}
-                </div>
+            <td align="center" style="padding:24px 30px 8px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="background-color:#e8002d;border-radius:8px;">
+                    <a href="{{ view.dashboard_url }}"
+                       style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:13px;font-weight:800;letter-spacing:0.4px;text-decoration:none;">
+                      Open the live dashboard →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <div style="font-size:10px;color:#5f5f78;margin-top:10px;">
+                <a href="{{ view.dashboard_url }}" style="color:#7b7b95;text-decoration:underline;">{{ view.dashboard_url }}</a>
               </div>
             </td>
           </tr>
-          {% endif %}
 
-          {# ── AI Race Narrative ─────────────────────────────────── #}
-          {% if ai_narrative %}
+          {# ── Footer ────────────────────────────────────────────────── #}
           <tr>
-            <td style="padding:8px 32px 24px;">
-              <div style="font-size:10px;color:#555570;font-weight:600;
-                          letter-spacing:2px;text-transform:uppercase;
-                          margin-bottom:12px;">
-                🤖 AI RACE ANALYSIS (GEMINI 2.5 FLASH)
-              </div>
-              <div style="background:#0f0f1a;border:1px solid #1e1e2e;
-                          border-radius:8px;padding:16px;color:#c0c0e0;
-                          font-size:13px;line-height:1.7;">
-                {{ ai_narrative }}
-              </div>
-            </td>
-          </tr>
-          {% endif %}
-
-          {# ── Footer ───────────────────────────────────────────── #}
-          <tr>
-            <td style="background:#070710;padding:16px 32px;border-top:1px solid #1e1e2e;
-                        border-radius:0 0 12px 12px;">
-              <table width="100%" cellpadding="0" cellspacing="0">
+            <td style="background-color:#0b0b12;padding:16px 30px;border-top:1px solid #1c1c2a;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td>
-                    <div style="font-size:11px;color:#333355;">
-                      F1 Intelligence System • XGBoost + LightGBM + Gemini 2.5
+                    <div style="font-size:11px;color:#4d4d66;">
+                      F1 Intelligence System · XGBoost + LightGBM + Gemini
                     </div>
-                    <div style="font-size:10px;color:#222244;margin-top:2px;">
-                      Automated weekly race briefing — unsubscribe by removing
-                      F1_RECIPIENT_EMAIL from your .env
+                    <div style="font-size:10px;color:#3a3a52;margin-top:3px;">
+                      Automated race briefing · remove F1_RECIPIENT_EMAIL to unsubscribe
                     </div>
                   </td>
-                  <td align="right">
+                  <td align="right" valign="middle">
                     <div style="font-size:20px;">🏎️</div>
                   </td>
                 </tr>

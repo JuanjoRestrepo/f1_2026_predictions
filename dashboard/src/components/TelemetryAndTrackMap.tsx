@@ -198,6 +198,53 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
     setHoverIdx(idx);
   };
 
+  /**
+   * Shared hover overlay for every trace. Before this, only the speed chart
+   * drew the vertical guide, so moving the pointer over throttle or gear moved
+   * the readout without any visible cursor. The overlay draws the same dashed
+   * guide plus a marker on each driver's line so all three charts stay
+   * synchronised and self-explanatory.
+   */
+  const renderHoverOverlay = (
+    chartHeight: number,
+    yForA: (sample: TelemetrySample) => number,
+    yForB?: (sample: TelemetrySample) => number
+  ) => {
+    if (!activeSampleA) return null;
+    const xA = xDist(activeSampleA.d);
+    return (
+      <g pointerEvents="none">
+        <line
+          x1={xA}
+          x2={xA}
+          y1={0}
+          y2={chartHeight}
+          stroke="rgba(255,255,255,0.35)"
+          strokeWidth={1}
+          strokeDasharray="3 3"
+        />
+        <circle
+          cx={xA}
+          cy={yForA(activeSampleA)}
+          r={3}
+          fill={colorA}
+          stroke="#0a0a0f"
+          strokeWidth={1.5}
+        />
+        {activeSampleB && yForB && (
+          <circle
+            cx={xDist(activeSampleB.d)}
+            cy={yForB(activeSampleB)}
+            r={2.5}
+            fill={colorB}
+            stroke="#0a0a0f"
+            strokeWidth={1.5}
+          />
+        )}
+      </g>
+    );
+  };
+
   return (
     <div className="w-full space-y-5">
       {/* Header & Source Badge */}
@@ -433,15 +480,10 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                       strokeDasharray="5 3"
                     />
                   )}
-                  {activeSampleA && (
-                    <line
-                      x1={xDist(activeSampleA.d)}
-                      x2={xDist(activeSampleA.d)}
-                      y1={0}
-                      y2={125}
-                      stroke="rgba(255,255,255,0.35)"
-                      strokeWidth={1}
-                    />
+                  {renderHoverOverlay(
+                    130,
+                    (sample) => 120 - (sample.s / maxSpeed) * 120,
+                    (sample) => 120 - (sample.s / maxSpeed) * 120
                   )}
                 </svg>
               </div>
@@ -487,6 +529,11 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                       strokeDasharray="5 3"
                     />
                   )}
+                  {renderHoverOverlay(
+                    80,
+                    (sample) => 72 - (sample.t / 100) * 72,
+                    (sample) => 72 - (sample.t / 100) * 72
+                  )}
                 </svg>
               </div>
 
@@ -518,6 +565,11 @@ export function TelemetryAndTrackMap({ data }: TelemetryAndTrackMapProps) {
                       strokeWidth={1.5}
                       strokeDasharray="5 3"
                     />
+                  )}
+                  {renderHoverOverlay(
+                    60,
+                    (sample) => 54 - (sample.g / 8) * 54,
+                    (sample) => 54 - (sample.g / 8) * 54
                   )}
                 </svg>
               </div>
