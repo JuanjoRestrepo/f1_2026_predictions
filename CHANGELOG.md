@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v6.11.5] - 2026-12-02
+
+### Fixed
+- **Notify read a stale report tree (`databricks_entrypoint.py`)**: the notify
+  task resolved the round from the git-committed `reports/` tree, while the
+  production artifacts are written to the Unity Catalog bundle Volume. A round
+  produced in the cloud but not yet committed (Qatar R22) was invisible, so the
+  briefing logged `Detected R22 … has no local predictions; using latest
+  available R21` and emailed the wrong race. `_resolve_reports_root` now prefers
+  the Volume bundle and falls back to the committed tree, matching the
+  precedence `run_export` already documents.
+- **Missing R22 predictions (`reports/2026/Qatar_Grand_Prix/results/predictions.csv`)**:
+  synced byte-for-byte from the published bundle so the committed fallback is
+  complete as well.
+
+---
+
 ## [v6.11.4] - 2026-12-01
 
 ### Fixed

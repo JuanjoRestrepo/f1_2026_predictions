@@ -547,6 +547,38 @@ def _ingest_round_to_volume(
     return True
 
 
+def _resolve_reports_root(catalog: str, schema: str, season: int) -> pathlib.Path:
+    """Pick the freshest season report tree for the notify task.
+
+    ``run_export`` already documents the precedence: the Volume release bundle
+    written by ``--run-mode report`` is the production source and the committed
+    ``reports/`` tree is only a fallback. Notify used to read the committed tree
+    unconditionally, so a round whose artifacts had been produced in the cloud
+    but not yet committed (Qatar R22) was silently skipped and the briefing fell
+    back to an older race.
+
+    Args:
+        catalog: Unity Catalog catalog holding the bundle Volume.
+        schema: Unity Catalog schema holding the bundle Volume.
+        season: Season year to look up inside the bundle.
+
+    Returns:
+        The bundle season directory when it exists, otherwise the committed
+        ``reports`` root.
+    """
+    try:
+        from f1_predictions.databricks.report_bundle import volume_bundle_root
+
+        bundle = volume_bundle_root(catalog, schema) / str(season)
+        if bundle.exists():
+            logger.info("Notify source: published bundle at %s", bundle)
+            return bundle.parent
+    except Exception as exc:
+        logger.debug("Volume bundle unavailable for notify (%s).", exc)
+    logger.info("Notify source: committed reports tree.")
+    return PROJECT_ROOT / "reports"
+
+
 def run_notify(
     season: int,
     catalog: str = CATALOG,
@@ -594,6 +626,7 @@ def run_notify(
         )
 
         settings = get_settings()
+        reports_root = _resolve_reports_root(catalog, schema, season)
 
         # ── Step 1: Detect race to report ────────────────────────────────────
         round_num = round_number
@@ -634,8 +667,7 @@ def run_notify(
             if gp is None:
                 return False
             pred = (
-                PROJECT_ROOT
-                / "reports"
+                reports_root
                 / str(season)
                 / gp.replace(" ", "_")
                 / "results"
@@ -645,7 +677,7 @@ def run_notify(
 
         def _latest_available_round() -> tuple[int, str] | None:
             """Newest round with a local predictions.csv, or None."""
-            reports_season_dir = PROJECT_ROOT / "reports" / str(season)
+            reports_season_dir = reports_root / str(season)
             if not reports_season_dir.exists():
                 return None
             rounds: list[tuple[int, str]] = []
@@ -707,7 +739,7 @@ def run_notify(
 
         # ── Step 2: Compute verdict (real post-race, preview otherwise) ──────
         safe_event = event_name.replace(" ", "_")
-        results_dir = PROJECT_ROOT / "reports" / str(season) / safe_event / "results"
+        results_dir = reports_root / str(season) / safe_event / "results"
         predictions_path = results_dir / "predictions.csv"
 
         def _preview_verdict(rnd: int, gp: str) -> RaceVerdict:
@@ -789,7 +821,7 @@ def run_notify(
                 )
 
         # ── Step 3: Load AI narrative report (match the effective mode) ──────
-        summaries_dir = PROJECT_ROOT / "reports" / str(season) / "summaries"
+        summaries_dir = reports_root / str(season) / "summaries"
         if is_post_race:
             report_candidates = [
                 results_dir / f"report_round_{round_num}.md",
