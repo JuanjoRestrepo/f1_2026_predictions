@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Missing R22 predictions (`reports/2026/Qatar_Grand_Prix/results/predictions.csv`)**:
   synced byte-for-byte from the published bundle so the committed fallback is
   complete as well.
+- **Positional-only verdicts in the briefing (`databricks_entrypoint.py`)**: the
+  notify task never resolved `F1_USERNAME`/`F1_PASSWORD`, so FastF1 loaded
+  results anonymously, every timing endpoint failed, and `session.laps` raised
+  `DataNotLoadedError`. The email therefore reported "lap-time accuracy pending"
+  even for races with full lap data. Notify now loads the F1 account pair from
+  `f1_secrets` before touching a session, exactly like the ingest task.
 
 ---
 

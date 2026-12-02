@@ -48,3 +48,26 @@ def test_falls_back_when_the_volume_is_unavailable(monkeypatch, tmp_path: Path) 
     assert entry._resolve_reports_root("main", "f1_2026_prod", 2026) == (
         entry.PROJECT_ROOT / "reports"
     )
+
+
+def test_run_notify_loads_fastf1_credentials_before_detection(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """Notify needs the F1 account pair or ``session.laps`` stays empty.
+
+    Without the credentials FastF1 loads results from Ergast but every timing
+    endpoint fails, so the verdict degrades to positional-only and the email
+    reports "lap-time accuracy pending" for a race we have full lap data for.
+    """
+    calls: list[tuple[tuple[str, ...], str]] = []
+    monkeypatch.setattr(
+        entry,
+        "_load_secrets_from_databricks",
+        lambda env_vars, label: calls.append((env_vars, label)),
+    )
+    monkeypatch.setattr(entry, "_resolve_reports_root", lambda *_: tmp_path)
+    monkeypatch.setattr("f1_predictions.utils.config.get_settings", lambda: object())
+
+    entry.run_notify(2026, round_number=22)
+
+    assert calls == [(entry._FASTF1_CREDENTIAL_ENV_VARS, "FastF1 credentials")]
