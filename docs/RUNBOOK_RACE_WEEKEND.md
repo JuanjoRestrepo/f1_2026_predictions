@@ -223,6 +223,20 @@ uv run --env-file .env -- databricks jobs get-run-output <notify_task_run_id> -o
 Expected: at least one channel reports success.
 `0/1 channels succeeded` means no delivery; do not claim an email was sent. See §4.6.
 
+Also confirm the briefing is about the **round that just finished**:
+
+```bash
+uv run --env-file .env -- databricks jobs get-run-output <notify_task_run_id> -o json \
+  | grep -E "Notify source|Resolved notification target|has no local predictions"
+```
+
+Expected: `Notify source: published bundle at /Volumes/main/f1_2026_prod/dashboard_bundle/2026`
+and `Resolved notification target: Round <N>` for the finished round. If you see
+`has no local predictions; using latest available R<N-1>`, the round's
+`predictions.csv` is missing from both the Volume bundle and the committed tree —
+the email will describe the wrong race. Do not treat that as a successful
+briefing; regenerate the round's bundle first (`--run-mode report`).
+
 ---
 
 ## 4. Failure matrix
