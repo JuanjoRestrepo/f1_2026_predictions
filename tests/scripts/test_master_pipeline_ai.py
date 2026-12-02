@@ -95,6 +95,55 @@ def test_call_ai_with_retry_returns_none_when_all_models_fail() -> None:
     assert client.models.calls == ["gemini-3.1-pro-preview", "gemini-3.5-flash"]
 
 
+def test_call_ai_with_retry_does_not_retry_missing_model() -> None:
+    """A 404/NOT_FOUND model must fail fast and move to the fallback."""
+    client = _FakeClient(
+        {
+            "gemini-3.1-pro-preview": [
+                RuntimeError(
+                    "404 NOT_FOUND. models/gemini-3.1-pro-preview is not found"
+                )
+            ],
+            "gemini-3.5-flash": ["fallback report"],
+        }
+    )
+
+    result = call_ai_with_retry(
+        "prompt",
+        client,  # type: ignore[arg-type]
+        ["gemini-3.1-pro-preview", "gemini-3.5-flash"],
+        retries=3,
+        delay=0,
+    )
+
+    assert result == "fallback report"
+    assert client.models.calls == ["gemini-3.1-pro-preview", "gemini-3.5-flash"]
+
+
+def test_setup_gemini_pins_v1beta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The client must use v1beta so preview models do not 404 on v1."""
+    from google import genai
+
+    captured: dict[str, object] = {}
+
+    def _fake_client(**kwargs: object) -> object:
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("F1_GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", _fake_client)
+    settings = Settings()
+
+    client = setup_gemini(settings)
+
+    assert client is not None
+    http_options = captured["http_options"]
+    assert getattr(http_options, "api_version", None) == "v1beta"
+
+
 def test_setup_gemini_skips_missing_api_key(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
