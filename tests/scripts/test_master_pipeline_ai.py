@@ -120,7 +120,9 @@ def test_call_ai_with_retry_does_not_retry_missing_model() -> None:
     assert client.models.calls == ["gemini-3.1-pro-preview", "gemini-3.5-flash"]
 
 
-def test_setup_gemini_pins_v1beta(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_setup_gemini_pins_v1beta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The client must use v1beta so preview models do not 404 on v1."""
     from google import genai
 
@@ -130,8 +132,10 @@ def test_setup_gemini_pins_v1beta(monkeypatch: pytest.MonkeyPatch) -> None:
         captured.update(kwargs)
         return object()
 
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("F1_GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(genai, "Client", _fake_client)
-    settings = Settings(gemini_api_key="test-key")
+    settings = Settings()
 
     client = setup_gemini(settings)
 
