@@ -524,6 +524,30 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$F1_GEMINI_
 Force a specific model for one run with `F1_GEMINI_MODEL=<model>`; to use a Pro
 model, enable billing first.
 
+**A failed call no longer overwrites good copy.** Until v6.11.6 a Gemini failure
+left the documented placeholder in `proven_strategy_insight` and saved it over a
+previously generated insight, so a rebuild could only improve a round when
+*every* call succeeded — and the job still reported `SUCCESS`. The pipeline now
+reads the existing artifact and keeps a real insight (≥120 chars, no
+`currently being synchronized`) when Gemini returns nothing, logging a
+`WARNING` instead of degrading the artifact.
+
+Audit published copy, never job status:
+
+```bash
+BASE=https://<project>.supabase.co/storage/v1/object/public/<bucket>/dashboard/2026
+for r in $(seq 1 22); do
+  curl -sf "$BASE/summaries/tyre_intelligence_round_$r.json" \
+    | jq -r --arg r "$r" \
+      '"R\($r) " + (.proven_strategy_insight | length | tostring)
+       + (if (.proven_strategy_insight | test("currently being synchronized"))
+          then " PLACEHOLDER" else " real" end)'
+done
+```
+
+The same check applies to `predicted_tyre_intelligence_round_<N>.json`; the two
+artifacts are generated independently and can diverge.
+
 ### 4.13 Rotate the Gemini API key
 
 There are three places a key can live, and only one canonical name:

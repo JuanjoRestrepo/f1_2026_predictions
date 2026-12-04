@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **A Gemini failure no longer overwrites a real strategy insight
+  (`scripts/master_pipeline.py`)**: when `call_ai_with_retry` returned `None`
+  the pipeline kept the documented placeholder and saved it over a previously
+  generated `proven_strategy_insight`, so a rebuild could only improve a round
+  when every call succeeded. Twelve of 22 rounds were serving placeholder copy
+  behind green jobs. The pipeline now preserves a real existing insight
+  (≥120 chars, no `currently being synchronized`) and logs a `WARNING`; the
+  `--skip-ai` path uses the same predicate instead of accepting any non-empty
+  string.
+- **Runbook §4.12/§4.13**: documents the preservation behaviour and the
+  published-artifact audit, and the key-rotation procedure with the two traps
+  measured during the December rotation (`get_settings()` caches the key per
+  process; a green job can still contain fallback copy).
+
+---
+
 ## [v6.11.5] - 2026-12-02
 
 ### Fixed
