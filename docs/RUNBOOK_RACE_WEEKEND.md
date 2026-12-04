@@ -524,6 +524,64 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$F1_GEMINI_
 Force a specific model for one run with `F1_GEMINI_MODEL=<model>`; to use a Pro
 model, enable billing first.
 
+### 4.13 Rotate the Gemini API key
+
+There are three places a key can live, and only one canonical name:
+
+| Store | Name | Notes |
+|---|---|---|
+| Databricks secret scope `f1_secrets` | `F1_GEMINI_API_KEY` | Read by `_GEMINI_SECRET_ENV_VARS` for every Databricks task |
+| GitHub repository secrets | `GEMINI_API_KEY` | The manual fallback workflow maps it to `F1_GEMINI_API_KEY` |
+| Local `.env` | `F1_GEMINI_API_KEY` | `config.py` accepts `GEMINI_API_KEY` as an alias but prefers `F1_` |
+
+Do not keep both names in `.env`: they are the same secret and will drift. The
+alias only exists so a shell that exports `GEMINI_API_KEY` still works.
+
+Rotate in this order so a bad key never takes production down before it is
+proven:
+
+1. Create the new key in <https://aistudio.google.com/apikey>. Creating a key in
+   the same project does not add quota (§4.12).
+2. Write it to `.env` as `F1_GEMINI_API_KEY`, then prove it before propagating:
+
+   ```bash
+   set -a; . ./.env; set +a
+   curl -s -o /dev/null -w '%{http_code}\n' \
+     -H "x-goog-api-key: $F1_GEMINI_API_KEY" \
+     -H 'Content-Type: application/json' \
+     -d '{"contents":[{"parts":[{"text":"Reply PONG"}]}]}' \
+     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent"
+   ```
+
+   Expected `200`. A `401 UNAUTHENTICATED` with
+   `ACCESS_TOKEN_TYPE_UNSUPPORTED` means the value is not an API key (an OAuth
+   token, or a truncated paste).
+3. Propagate without printing the value:
+
+   ```bash
+   K=$(grep '^F1_GEMINI_API_KEY=' .env | cut -d= -f2- | tr -d '"')
+   databricks secrets put-secret f1_secrets F1_GEMINI_API_KEY --string-value "$K"
+   gh secret set GEMINI_API_KEY --body "$K"
+   unset K
+   ```
+
+4. Delete the old key in AI Studio **last**, after a real run proves the new one
+   (§4.11 with `skip_ai=false` for one round, then check the artifact).
+5. Verify the artifact, not the job status: read
+   `summaries/tyre_intelligence_round_<N>.json` and confirm
+   `proven_strategy_insight` is not the "currently being synchronized"
+   placeholder.
+
+**Trap: `get_settings()` is `lru_cache(maxsize=1)`.** A process that already
+parsed `.env` keeps the old key until it exits. A multi-round rebuild runs every
+round in one process, so a rotation mid-run only affects later tasks. Symptom:
+an early round succeeds and a later round returns `401` in the same job. Re-run
+the affected round in a fresh run; no code change is needed.
+
+**Trap: a green job can contain fallback copy.** Gemini failures are logged as
+warnings and the artifact keeps the placeholder text; the job still reports
+`SUCCESS`. Always verify the artifact after a rotation.
+
 ---
 
 ## 5. Rollback
