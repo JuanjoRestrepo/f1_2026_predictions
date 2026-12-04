@@ -5,7 +5,12 @@ from pathlib import Path
 import pytest
 
 from f1_predictions.utils.config import Settings
-from scripts.master_pipeline import call_ai_with_retry, setup_gemini
+from scripts.master_pipeline import (
+    _is_placeholder_insight,
+    _preservable_insight,
+    call_ai_with_retry,
+    setup_gemini,
+)
 
 
 class _FakeResponse:
@@ -118,6 +123,81 @@ def test_call_ai_with_retry_does_not_retry_missing_model() -> None:
 
     assert result == "fallback report"
     assert client.models.calls == ["gemini-3.1-pro-preview", "gemini-3.5-flash"]
+
+
+def test_is_placeholder_insight_detects_fallback_copy() -> None:
+    """The documented fallback string is classified as a placeholder."""
+    assert _is_placeholder_insight(
+        "Strategic Intelligence Report: Telemetry analysis of stint-loading and "
+        "compound degradation for the British Grand Prix is currently being "
+        "synchronized with AI predictive models. Full strategic narrative will be "
+        "available shortly."
+    )
+    assert _is_placeholder_insight("")
+    assert _is_placeholder_insight(None)
+    assert _is_placeholder_insight("too short")
+
+
+def test_is_placeholder_insight_accepts_real_copy() -> None:
+    """A real Gemini insight is not treated as fallback copy."""
+    real = (
+        "Leveraging a 22.5-second pit loss and an 80% overtake difficulty, "
+        "Verstappen and Norris executed a superior Soft-Medium one-stop strategy "
+        "to retain track position while managing high mechanical tyre wear."
+    )
+
+    assert not _is_placeholder_insight(real)
+
+
+def test_preservable_insight_keeps_real_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A rebuild must reuse a real insight instead of overwriting it."""
+    import json
+
+    import scripts.master_pipeline as pipeline
+
+    summaries = tmp_path / "2026" / "summaries"
+    summaries.mkdir(parents=True)
+    real = (
+        "Driven by severe thermal degradation, the one-stop Medium-Hard strategy "
+        "proved optimal by limiting total race time loss to a single pit delta."
+    )
+    (summaries / "tyre_intelligence_round_20.json").write_text(
+        json.dumps({"proven_strategy_insight": real}), encoding="utf-8"
+    )
+    monkeypatch.setattr(pipeline, "REPORTS_BASE", tmp_path)
+
+    assert _preservable_insight("tyre_intelligence_round_20.json", 2026, "X") == real
+
+
+def test_preservable_insight_ignores_placeholder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A placeholder must never be treated as a reusable insight."""
+    import json
+
+    import scripts.master_pipeline as pipeline
+
+    summaries = tmp_path / "2026" / "summaries"
+    summaries.mkdir(parents=True)
+    (summaries / "tyre_intelligence_round_20.json").write_text(
+        json.dumps(
+            {
+                "proven_strategy_insight": (
+                    "Strategic Intelligence Report: Telemetry analysis of "
+                    "stint-loading and compound degradation for the São Paulo "
+                    "Grand Prix is currently being synchronized with AI "
+                    "predictive models. Full strategic narrative will be "
+                    "available shortly."
+                )
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(pipeline, "REPORTS_BASE", tmp_path)
+
+    assert _preservable_insight("tyre_intelligence_round_20.json", 2026, "X") is None
 
 
 def test_setup_gemini_pins_v1beta(

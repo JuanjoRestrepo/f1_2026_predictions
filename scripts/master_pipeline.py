@@ -208,6 +208,37 @@ def _read_existing_artifact(
     return None
 
 
+_PLACEHOLDER_INSIGHT_MARKER = "currently being synchronized"
+
+
+def _is_placeholder_insight(value: object) -> bool:
+    """Return ``True`` when a strategy insight is fallback copy, not AI text.
+
+    The pipeline writes a documented placeholder when Gemini is unavailable.
+    A rebuild that reuses that placeholder is indistinguishable from a fresh
+    failure, so preservation and verification both need this predicate.
+    """
+    if not isinstance(value, str):
+        return True
+    text = value.strip()
+    return not text or _PLACEHOLDER_INSIGHT_MARKER in text or len(text) < 120
+
+
+def _preservable_insight(filename: str, year: int, event_dir: str) -> str | None:
+    """Return an existing *real* strategy insight, or ``None``.
+
+    Used when Gemini fails during a rebuild: keeping the previously generated
+    insight is strictly better than overwriting good copy with the placeholder.
+    """
+    existing = _read_existing_artifact(filename, year, event_dir)
+    if not existing:
+        return None
+    value = existing.get("proven_strategy_insight")
+    if _is_placeholder_insight(value):
+        return None
+    return str(value)
+
+
 def _existing_text_artifact(filename: str, year: int, event_dir: str) -> str | None:
     """Return an existing text artifact's contents, or ``None`` when absent.
 
@@ -1052,18 +1083,20 @@ def main() -> None:
                 )
             )
 
+        insight_filename = (
+            f"{'predicted_' if is_predicted else ''}"
+            f"tyre_intelligence_round_{args.round}.json"
+        )
         insight = (
             f"Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the {session.event['EventName']} is currently being synchronized with AI predictive models. "
             "Full strategic narrative will be available shortly."
         )
         if args.skip_ai:
-            existing_tyre = _read_existing_artifact(
-                f"{'predicted_' if is_predicted else ''}tyre_intelligence_round_{args.round}.json",
-                args.year,
-                race_info["dir"],
+            preserved = _preservable_insight(
+                insight_filename, args.year, race_info["dir"]
             )
-            if existing_tyre and existing_tyre.get("proven_strategy_insight"):
-                insight = str(existing_tyre["proven_strategy_insight"])
+            if preserved:
+                insight = preserved
                 logger.info(
                     "Preserved existing %s tyre strategy insight for R%02d",
                     "predicted" if is_predicted else "actual",
@@ -1111,6 +1144,29 @@ def main() -> None:
             )
             if res:
                 insight = res
+            else:
+                # Gemini failed (quota, outage). Never overwrite a real insight
+                # with the placeholder: that is how R7-R21 stayed broken behind
+                # green jobs.
+                preserved = _preservable_insight(
+                    insight_filename, args.year, race_info["dir"]
+                )
+                if preserved:
+                    insight = preserved
+                    logger.warning(
+                        "Gemini returned no %s strategy insight for R%02d; "
+                        "preserving the existing AI insight instead of writing "
+                        "placeholder copy.",
+                        "predicted" if is_predicted else "actual",
+                        args.round,
+                    )
+                else:
+                    logger.warning(
+                        "Gemini returned no %s strategy insight for R%02d and no "
+                        "previous insight exists; writing placeholder copy.",
+                        "predicted" if is_predicted else "actual",
+                        args.round,
+                    )
 
         strategy_label = circuit_cfg.strategy_label
         avg_pit = f"{circuit_cfg.pit_loss_time_s:.1f}s"
