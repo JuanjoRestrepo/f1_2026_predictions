@@ -24,7 +24,8 @@
 11. [Data Mesh](#data-mesh)
 12. [Data Fabric](#data-fabric)
 13. [Data Observability](#observability)
-14. [References](#references)
+14. [UUID in Data Engineering Pipelines](#uuid)
+15. [References](#references)
 
 ---
 
@@ -1302,3 +1303,275 @@ models:
 - OpenLineage Specification. https://openlineage.io
 - Great Expectations Documentation. https://docs.greatexpectations.io
 - dbt Documentation. https://docs.getdbt.com
+
+---
+
+## 14. UUID in Data Engineering Pipelines {#uuid}
+
+> **References**: Kleppmann, M. (2017). *Designing Data-Intensive Applications*. O'Reilly,
+> pp. 198–205, 478–491. · RFC 9562 (2024). *UUID URN Namespace*. IETF. ·
+> Delta Lake Documentation — MERGE. https://docs.delta.io/latest/delta-update.html ·
+> Debezium Documentation — Event structure. https://debezium.io/documentation/reference/stable/connectors
+
+UUID appears at multiple layers of a data engineering stack: as the identity mechanism for CDC events, as surrogate keys in Medallion layers, as Kafka message keys for partition affinity, and as the basis for idempotent MERGE operations in Delta Lake.
+
+### UUID in the Medallion Architecture
+
+```
+Source  →  Bronze (raw)  →  Silver (cleaned)  →  Gold (aggregated)
+           _source_uuid     _surrogate_key         (no row UUID needed)
+           (preserves        (UUID v5, derived
+            source ID)        from Bronze key)
+```
+
+Bronze preserves whatever ID the source system uses (could be a string, integer, or UUID). Silver mints a deterministic UUID v5 surrogate key from the Bronze identity columns, ensuring that re-ingestion of the same Bronze record always produces the same Silver surrogate key.
+
+```python
+from __future__ import annotations
+
+import uuid
+from typing import Sequence
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql.types import StringType
+
+# Fixed namespace per domain — treat as a constant, not a secret
+SILVER_NAMESPACE = uuid.UUID("12345678-1234-5678-1234-567812345678")
+
+
+def _make_uuid5(namespace_str: str, *parts: str) -> str:
+    """Scalar helper: deterministic UUID v5 from namespace + composite key."""
+    ns = uuid.UUID(namespace_str)
+    composite = ":".join(parts)
+    return str(uuid.uuid5(ns, composite))
+
+
+def register_uuid5_udf(spark: SparkSession) -> None:
+    """Register _uuid5 as a Spark SQL UDF for use in DataFrame transforms.
+
+    Args:
+        spark: Active SparkSession.
+    """
+    spark.udf.register(
+        "_uuid5",
+        lambda ns, *parts: _make_uuid5(ns, *parts),
+        StringType(),
+    )
+
+
+def assign_silver_surrogate_key(
+    df: DataFrame,
+    namespace: uuid.UUID,
+    key_columns: Sequence[str],
+    output_col: str = "surrogate_key",
+) -> DataFrame:
+    """Assign a deterministic UUID v5 surrogate key to a Silver-layer DataFrame.
+
+    Concatenates key_columns with ':' separator, hashes with UUID v5.
+    Safe to re-run — same source data always produces the same surrogate key.
+
+    Args:
+        df: Spark DataFrame from Bronze layer.
+        namespace: Fixed UUID namespace for this Silver domain.
+        key_columns: Columns that uniquely identify the source record.
+        output_col: Name for the surrogate key column.
+
+    Returns:
+        DataFrame with surrogate_key column added.
+    """
+    ns_str = str(namespace)
+    uuid5_udf = F.udf(
+        lambda *parts: str(uuid.uuid5(uuid.UUID(ns_str), ":".join(str(p) for p in parts))),
+        StringType(),
+    )
+    return df.withColumn(output_col, uuid5_udf(*[F.col(c) for c in key_columns]))
+```
+
+### UUID in Delta Lake MERGE (Idempotent Upserts)
+
+Delta Lake MERGE requires a unique join key. Using UUID v5 surrogate keys as the MERGE predicate guarantees idempotent upserts: re-running the pipeline against the same data performs updates (not inserts) on existing rows.
+
+```python
+from delta.tables import DeltaTable
+from pyspark.sql import DataFrame, SparkSession
+
+
+def upsert_to_silver(
+    spark: SparkSession,
+    updates_df: DataFrame,
+    target_table: str,
+    merge_key: str = "surrogate_key",
+    update_columns: Sequence[str] | None = None,
+) -> None:
+    """Idempotent MERGE of updates_df into a Silver Delta table.
+
+    Uses the UUID v5 surrogate_key as the MERGE predicate. Safe to call
+    multiple times with the same data — duplicate rows are never created.
+
+    Args:
+        spark: Active SparkSession.
+        updates_df: DataFrame containing updated/new rows with surrogate_key.
+        target_table: Fully qualified Delta table name (catalog.schema.table).
+        merge_key: Column name of the UUID surrogate key.
+        update_columns: Columns to update on match. None updates all columns.
+    """
+    target = DeltaTable.forName(spark, target_table)
+
+    if update_columns is None:
+        update_set = {c: f"source.{c}" for c in updates_df.columns if c != merge_key}
+    else:
+        update_set = {c: f"source.{c}" for c in update_columns}
+
+    (
+        target.alias("target")
+        .merge(
+            updates_df.alias("source"),
+            f"target.{merge_key} = source.{merge_key}",
+        )
+        .whenMatchedUpdate(set=update_set)
+        .whenNotMatchedInsertAll()
+        .execute()
+    )
+```
+
+### UUID in Change Data Capture (Debezium)
+
+Debezium CDC events carry UUIDs at two levels: the transaction ID (`txId`) and, when the source column is a UUID type, the field value itself. Debezium represents PostgreSQL UUID columns as strings in the event payload.
+
+```python
+# Debezium Kafka message structure for a PostgreSQL table with UUID primary key:
+# {
+#   "schema": { ... },
+#   "payload": {
+#     "before": null,
+#     "after": {
+#       "event_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",  # UUID column → string
+#       "created_at": 1705276800000000,
+#       "payload": "{...}"
+#     },
+#     "source": {
+#       "txId": 42,          # PostgreSQL transaction ID (integer, not UUID)
+#       "lsn": 12345678,
+#       "ts_ms": 1705276800000
+#     },
+#     "op": "c"              # c=create, u=update, d=delete, r=read (snapshot)
+#   }
+# }
+
+from pyspark.sql import DataFrame
+from pyspark.sql import functions as F
+from pyspark.sql.types import StringType, StructField, StructType, LongType
+
+
+DEBEZIUM_SCHEMA = StructType([
+    StructField("event_id",   StringType(),  False),  # UUID as string
+    StructField("created_at", LongType(),    False),  # microseconds epoch
+    StructField("payload",    StringType(),  True),
+])
+
+
+def parse_debezium_cdc_events(raw_df: DataFrame, topic: str) -> DataFrame:
+    """Parse Debezium CDC events from a Kafka topic into a structured DataFrame.
+
+    Args:
+        raw_df: Raw Kafka DataFrame with 'value' as binary column.
+        topic: Kafka topic name (used for logging/filtering).
+
+    Returns:
+        Structured DataFrame with after.* columns extracted plus CDC metadata.
+    """
+    parsed = (
+        raw_df
+        .select(
+            F.from_json(
+                F.col("value").cast("string"),
+                schema=StructType([
+                    StructField("payload", StructType([
+                        StructField("after",  DEBEZIUM_SCHEMA, True),
+                        StructField("op",     StringType(),    False),
+                        StructField("source", StructType([
+                            StructField("txId", LongType(), True),
+                            StructField("ts_ms", LongType(), True),
+                        ]), True),
+                    ]), True),
+                ]),
+            ).alias("msg")
+        )
+        .select(
+            F.col("msg.payload.after.event_id").alias("event_id"),
+            F.col("msg.payload.after.created_at").alias("created_at_us"),
+            F.col("msg.payload.after.payload").alias("payload"),
+            F.col("msg.payload.op").alias("cdc_op"),
+            F.col("msg.payload.source.txId").alias("cdc_tx_id"),
+            F.col("msg.payload.source.ts_ms").alias("cdc_ts_ms"),
+        )
+        .filter(F.col("cdc_op").isin("c", "u"))  # exclude deletes and snapshots
+    )
+    return parsed
+```
+
+### UUID as Kafka Message Key
+
+Using a record's UUID as the Kafka partition key routes all events for the same entity to the same partition, preserving per-entity ordering. This is the correct pattern for CDC event streams where consumer groups must process entity events in order.
+
+```python
+from confluent_kafka import Producer
+import json
+
+
+def publish_event_with_uuid_key(
+    producer: Producer,
+    topic: str,
+    event_id: str,
+    payload: dict,
+) -> None:
+    """Publish a domain event to Kafka using the UUID event_id as the message key.
+
+    Using event_id as the key guarantees all events for the same entity
+    route to the same partition (consistent hashing), preserving order.
+
+    Args:
+        producer: Confluent Kafka Producer instance.
+        topic: Target topic name.
+        event_id: UUID v4/v7 string identifying this event's entity.
+        payload: Event payload dictionary (will be JSON-serialised).
+    """
+    producer.produce(
+        topic=topic,
+        key=event_id.encode("utf-8"),   # partition key = UUID bytes
+        value=json.dumps(payload).encode("utf-8"),
+        on_delivery=lambda err, msg: (
+            None if err is None
+            else (_ for _ in ()).throw(RuntimeError(f"Kafka delivery failed: {err}"))
+        ),
+    )
+    producer.poll(0)
+```
+
+### UUID in Data Contract Field Definitions
+
+Data Contracts (see Section 8) should explicitly type UUID fields as `string` with `format: uuid` to prevent downstream systems from treating them as opaque strings or — worse — trying to parse them as integers.
+
+```yaml
+# data_contract.yaml — UUID field specification
+models:
+  - name: orders_fact
+    fields:
+      - name: order_surrogate_key
+        type: string
+        format: uuid          # signals UUID v5 — deterministic from source key
+        required: true
+        description: >
+          UUID v5 surrogate key derived from (source_system, order_id, order_date).
+          Deterministic: re-running the pipeline against identical source data
+          always produces the same value. Safe as a MERGE key.
+
+      - name: _run_id
+        type: string
+        format: uuid          # UUID v4 — identifies the pipeline execution
+        required: true
+        description: >
+          UUID v4 pipeline run identifier. Use to trace all rows produced
+          by a single pipeline execution. Changes on every run.
+```

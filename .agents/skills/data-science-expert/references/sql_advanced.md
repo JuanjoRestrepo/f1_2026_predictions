@@ -21,6 +21,7 @@
 8. [Practical Analytical Patterns](#patterns)
 9. [Query Optimization & Execution Plans](#optimization)
 10. [SQL for Data Science — Analytical Workflows](#ds-patterns)
+11. [UUID as Primary Key — Types, Generation, and Index Trade-offs](#uuid)
 
 ---
 
@@ -1119,4 +1120,170 @@ FROM user_funnel_events;
 - Molinaro, A. (2009). *SQL Cookbook*. O'Reilly.
 - Beaulieu, A. (2020). *Learning SQL* (3rd ed.). O'Reilly.
 - Garcia-Molina, H., Ullman, J. D., & Widom, J. (2008). *Database Systems: The Complete Book* (2nd ed.). Pearson.
+
+---
+
+## 11. UUID as Primary Key — Types, Generation, and Index Trade-offs {#uuid}
+
+> **Primary references**: PostgreSQL 18 Documentation. *Section 8.12 — UUID Type*.
+> https://www.postgresql.org/docs/current/datatype-uuid.html · RFC 9562 (2024).
+> *A Universally Unique IDentifier (UUID) URN Namespace*. IETF. ·
+> Kleppmann, M. (2017). *Designing Data-Intensive Applications*. O'Reilly, pp. 198–205.
+
+### UUID Versions
+
+| Version | Algorithm | Ordered? | Best Use |
+|---------|-----------|----------|----------|
+| v1 | Timestamp + MAC address | Yes (by node, fragmented) | Legacy; leaks MAC address |
+| v4 | Cryptographically random | No | External-facing IDs, API resources |
+| v5 | SHA-1 hash of namespace + name | No | Deterministic IDs from composite keys |
+| v7 | Unix timestamp (ms) + random | Yes (monotonically increasing) | Database primary keys; index-friendly |
+
+UUID v7 is the correct default for new database primary keys because its timestamp prefix preserves insertion order, eliminating the B-tree page fragmentation that v4 causes.
+
+### UUID Data Types Per Dialect
+
+```sql
+-- PostgreSQL: native UUID type (128-bit, 16 bytes on disk)
+CREATE TABLE events (
+    event_id   UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    payload    JSONB        NOT NULL
+);
+
+-- Generate UUID v4 (PostgreSQL 13+)
+SELECT gen_random_uuid();
+-- Returns: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+
+-- PostgreSQL with pgcrypto extension (older versions)
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+SELECT gen_random_uuid();
+
+-- MySQL: VARCHAR(36) or BINARY(16) for compact storage
+CREATE TABLE events (
+    event_id   CHAR(36)     NOT NULL DEFAULT (UUID()),
+    created_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (event_id)
+);
+-- Or compact binary storage (saves 20 bytes per row):
+CREATE TABLE events (
+    event_id   BINARY(16)   NOT NULL DEFAULT (UUID_TO_BIN(UUID(), 1)),
+    PRIMARY KEY (event_id)
+);
+-- UUID_TO_BIN(uuid, 1) swaps time_hi and time_low for sequential insertion order
+
+-- SQL Server: UNIQUEIDENTIFIER (128-bit native type)
+CREATE TABLE events (
+    event_id   UNIQUEIDENTIFIER  PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    created_at DATETIME2(7)      NOT NULL DEFAULT SYSUTCDATETIME(),
+    payload    NVARCHAR(MAX)      NOT NULL
+);
+-- NEWSEQUENTIALID() generates monotonically increasing UUIDs per server restart
+-- NEWID() generates random UUIDs (equivalent to v4; avoid as PK due to fragmentation)
+
+-- BigQuery: STRING representation (no native UUID type)
+CREATE TABLE `project.dataset.events` (
+    event_id   STRING  NOT NULL,  -- store as lowercase hex string
+    created_at TIMESTAMP NOT NULL
+)
+PARTITION BY DATE(created_at);
+```
+
+### UUID v5 — Deterministic IDs for Idempotent Loads
+
+UUID v5 hashes a namespace UUID and a name string (SHA-1), producing the same UUID for the same input every time. This is the correct mechanism for idempotent pipeline loads where the same source record must always produce the same surrogate key.
+
+```sql
+-- PostgreSQL: uuid_generate_v5 via uuid-ossp extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Deterministic UUID from source_system + source_id composite
+SELECT uuid_generate_v5(
+    uuid_ns_url(),           -- fixed namespace UUID
+    'salesforce:ACCT-00123'  -- namespaced source key
+);
+-- Always returns the same UUID for the same input
+```
+
+### Index Performance: UUID vs. BIGSERIAL
+
+```sql
+-- BIGSERIAL: 8 bytes, sequential → all inserts go to the rightmost leaf page
+-- UUID v4: 16 bytes, random → inserts scatter across ALL leaf pages
+
+-- Demonstrate the fragmentation risk on a busy table:
+EXPLAIN (ANALYZE, BUFFERS)
+INSERT INTO events_uuid SELECT gen_random_uuid(), NOW(), '{}' FROM generate_series(1, 100000);
+-- Hit Blocks (shared): MUCH higher than BIGSERIAL equivalent — each insert needs
+-- a random page fetched into the buffer pool
+
+EXPLAIN (ANALYZE, BUFFERS)
+INSERT INTO events_serial SELECT DEFAULT, NOW(), '{}' FROM generate_series(1, 100000);
+-- Sequential inserts → almost all reads hit the last page (already cached)
+```
+
+**Decision matrix:**
+
+| Factor | UUID v4 | UUID v7 | BIGSERIAL |
+|--------|---------|---------|-----------|
+| Index fragmentation | High (random) | Low (time-ordered) | None |
+| Row size | +8 bytes vs BIGINT | +8 bytes vs BIGINT | Baseline |
+| Distributed generation | Yes (no coordination) | Yes | No (requires sequence server) |
+| Merge across sources | Yes | Yes | No (collisions) |
+| Guessable by client | No | Partially (timestamp) | Yes |
+| IETF standard | RFC 9562 | RFC 9562 | Proprietary |
+
+**Rule**: use UUID v7 when distributed generation or cross-system merges are required; use BIGSERIAL/IDENTITY when the system is centralized and index performance is the primary constraint; never use UUID v4 as a clustered primary key on a high-insert table.
+
+### UUID Indexing Strategies
+
+```sql
+-- PostgreSQL: hash index for equality-only UUID lookups (no range queries)
+-- Hash indexes are smaller than B-tree and handle random UUID equality well
+CREATE INDEX idx_events_event_id_hash ON events USING HASH (event_id);
+
+-- B-tree for UUID v7 (time-ordered; range queries like "events after X" work)
+CREATE INDEX idx_events_event_id_btree ON events (event_id);
+
+-- Partial index: only index recent events (common access pattern)
+CREATE INDEX idx_events_recent ON events (event_id)
+WHERE created_at > NOW() - INTERVAL '90 days';
+
+-- SQL Server: GUID with NEWSEQUENTIALID() on a clustered index
+-- avoids the page-split fragmentation that NEWID() causes
+CREATE TABLE events (
+    event_id   UNIQUEIDENTIFIER  NOT NULL DEFAULT NEWSEQUENTIALID(),
+    CONSTRAINT PK_events PRIMARY KEY CLUSTERED (event_id)
+);
+-- vs. non-clustered GUID with a separate IDENTITY clustered key (also valid)
+CREATE TABLE events (
+    id         INT               NOT NULL IDENTITY(1,1),  -- clustered
+    event_id   UNIQUEIDENTIFIER  NOT NULL DEFAULT NEWID() UNIQUE,  -- lookup index
+    CONSTRAINT PK_events PRIMARY KEY CLUSTERED (id)
+);
+```
+
+### UUID in Foreign Keys and JOIN Performance
+
+```sql
+-- UUID foreign keys: same fragmentation concern applies to FK index scans
+-- Use covering indexes to avoid heap fetches on hot UUID FK columns
+
+-- Example: order_items references orders(order_id UUID)
+CREATE TABLE order_items (
+    item_id    UUID    PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id   UUID    NOT NULL REFERENCES orders(order_id),
+    product_id UUID    NOT NULL,
+    quantity   INT     NOT NULL,
+    unit_price NUMERIC(12,2) NOT NULL
+);
+
+-- Covering index: include columns frequently selected alongside the FK
+CREATE INDEX idx_order_items_order ON order_items (order_id)
+INCLUDE (product_id, quantity, unit_price);
+-- JOIN query hits only this index, no heap fetch for the included columns
+
+-- Casting stored strings to UUID for comparison (avoid — store as UUID type)
+SELECT * FROM events WHERE event_id = '550e8400-e29b-41d4-a716-446655440000'::UUID;
+```
 - ISO/IEC 9075 — SQL Standard. ANSI SQL:2016.

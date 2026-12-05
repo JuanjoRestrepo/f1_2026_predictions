@@ -277,7 +277,7 @@ Security has two mandatory layers: infrastructure and application. Both must be 
 - **NGINX Rift CVE-2026-42945** (CVSS 9.2, actively exploited, PoC public): 18-year-old heap overflow in `ngx_http_rewrite_module` — upgrade to NGINX ≥1.30.1 immediately; replace unnamed captures with named captures if patching is delayed; verify ASLR is enabled
 - **GitHub Actions `pull_request_target` "Pwn Request"** (Grafana 2025/2026, TanStack CVE-2026-45321): never combine `pull_request_target` with `checkout` of fork code — secrets are exposed to the attacker; use `pull_request` for all workflows that run code
 - **VS Code extension supply chain** (Nx Console / GitHub breach May 2026, TeamPCP): disable `extensions.autoUpdate` on all developer machines; audit installed extensions; auto-updates on a 2.2M-install extension were live 11 minutes — enough to compromise thousands of machines
-- Dependency scanning: `npm audit`, `pip-audit`, Dependabot / Renovate; integrate Socket, Snyk, or Aikido for PR-level supply chain monitoring** always track MFA state server-side; issue the full session token only after server-side OTP validation; use a short-lived `MFA_PENDING` intermediate token between password check and OTP check; enforce MFA for all auth paths including OAuth/password-reset; rate-limit OTP endpoints strictly (≤5 attempts per user per 15 min); encrypt TOTP secrets at rest; hash recovery codes; use `otpauth` library (not `speakeasy` — unmaintained)
+- Dependency scanning: `pnpm audit`, `pip-audit`, Dependabot / Renovate; integrate Socket, Snyk, or Aikido for PR-level supply chain monitoring** always track MFA state server-side; issue the full session token only after server-side OTP validation; use a short-lived `MFA_PENDING` intermediate token between password check and OTP check; enforce MFA for all auth paths including OAuth/password-reset; rate-limit OTP endpoints strictly (≤5 attempts per user per 15 min); encrypt TOTP secrets at rest; hash recovery codes; use `otpauth` library (not `speakeasy` — unmaintained)
 - **Supply chain attack defense:** installing (not just importing) a compromised package is enough to execute malicious code — `preinstall`/`postinstall` scripts run automatically on `npm install`, `yarn install`, and `bun install`; **migrate to pnpm v11** (scripts blocked + 1-day cooldown by default, zero config); for pnpm v10 add `minimumReleaseAge: "1440"` manually; for npm use `ignore-scripts=true`; for yarn use `enableScripts: false`; for bun use `trustedDependencies` allowlist; always commit lockfiles and install with `--frozen-lockfile` in CI
 - Enable a WAF in production (Cloudflare, AWS WAF, GCP Cloud Armor)
 - Never log sensitive values; rotate secrets regularly; add `SECURITY.md` to every project
@@ -335,17 +335,18 @@ workflow, organization, and tooling level:
 - **Environment protection rules** — require human approval before production deployments
   with environment-scoped secrets revealed only after approval
 
-→ See `references/github-security.md` for full OIDC configuration (AWS/GCP/Azure), IAM
-trust policies with sub-claim restrictions, GITHUB_TOKEN permission table, SHA pinning
-automation, script injection patterns to avoid, CodeQL workflow setup, dependency review,
-organization-level security baseline, and the complete GitHub security checklist.
+- **Repository governance and GHAS products** — GHAS 2025 split (Secret Protection vs Code Security), GitHub Security Lab (CodeQL bounty program, variants analysis), CodeQL custom queries, Private Vulnerability Reporting, `SECURITY.md` authoring, Security Advisories, branch protection and rulesets, CODEOWNERS, 2FA enforcement, GPG/SSH commit signing, Dependabot full configuration, Audit Log and SIEM streaming, OpenSSF Scorecard
+- **GitHub Advanced Security for Azure DevOps (GHAzDO)** — brings GHAS scanning (secret scanning, dependency scanning, CodeQL) to Azure Repos; available for Azure DevOps Services only (not Server), Git repos only; pipeline tasks `AdvancedSecurity-Codeql-Init@1`, `AdvancedSecurity-Dependency-Scanning@1`, `AdvancedSecurity-Codeql-Analyze@1`; PR status checks (`AdvancedSecurity/NewHighAndCritical`); key differences vs GitHub GHAS
+
+→ See `references/github-security.md` for CI/CD pipeline hardening (OIDC, GITHUB_TOKEN, SHA pinning, script injection, CodeQL workflow, org baseline, CI/CD checklist).
+→ See `references/github-repository-security.md` for GHAS products (2025 split), GitHub Security Lab, CodeQL in depth, Copilot Autofix, Security Campaigns, SECURITY.md, Private Vulnerability Reporting, branch protection, commit signing, Dependabot config, Audit Log, OpenSSF Scorecard, full repository checklist, and GHAzDO (Azure DevOps integration with full pipeline YAML, PR status checks, differences vs GitHub GHAS).
 
 ### Code Quality & Version Control
 
 **Code quality tooling:**
 - Linting: ESLint with `@t3-oss/eslint-config` (T3), `eslint-config-airbnb` or `@antfu/eslint-config` (general); Ruff (Python)
 - Formatting: Prettier (JS/TS), Ruff format (Python) — auto-format on save and in CI
-- Type safety: TypeScript strict mode everywhere; Python type hints + `mypy` or `pyright`
+- Type safety: TypeScript strict mode everywhere (TS 7 native compiler + `@typescript/typescript6` for tooling until 7.1; see `references/scaffolding.md`); **pnpm is the only package manager** (never npm/yarn in new projects); Python type hints + `mypy` or `pyright`
 - Pre-commit hooks: `husky` + `lint-staged` (JS/TS), `pre-commit` framework (Python)
 - PR reviews: enforce via branch protection rules; require at least 1 approval; require CI to pass
 
@@ -401,6 +402,15 @@ Always explain *why* a choice was made, not just *what* to do — especially for
 
 ## Reference Files
 
+- `references/github-repository-security.md` — GHAS products (2025 split: Secret Protection
+  vs Code Security), GitHub Security Lab (mission, CodeQL bounty program, variants analysis),
+  CodeQL in depth (semantic analysis, default vs advanced setup, Copilot Autofix, Security
+  Campaigns), SECURITY.md template, Private Vulnerability Reporting, Security Advisories,
+  branch protection and rulesets, CODEOWNERS, account security (2FA, GPG/SSH signing, PAT
+  hygiene), Dependabot full configuration (cooldown, grouping), Audit Log and SIEM streaming,
+  OpenSSF Scorecard, repository security checklist; **GHAzDO** (GitHub Advanced Security for
+  Azure DevOps — Azure DevOps Services only, Git repos only, Secret Protection + Code Security
+  products, pipeline YAML tasks, PR status checks, key differences vs GitHub GHAS, GHAzDO checklist)
 - `references/github-security.md` — OIDC for cloud auth (AWS/GCP/Azure, eliminates static
   credentials), GITHUB_TOKEN minimal permissions, SHA pinning with Renovate/Dependabot,
   script injection prevention, GHAS Secret Protection (push protection, custom patterns),

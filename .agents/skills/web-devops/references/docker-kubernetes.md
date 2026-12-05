@@ -118,9 +118,9 @@ across builds — far more efficient than relying on layer cache alone for packa
 # syntax=docker/dockerfile:1
 # ↑ Required for BuildKit features
 
-# Node.js — cache the npm/pnpm store across builds
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci --prefer-offline
+# Node.js — cache the pnpm store across builds (pnpm is the standard; see security.md)
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --prefer-offline
 
 # Python — cache pip's download cache across builds
 RUN --mount=type=cache,target=/root/.cache/pip \
@@ -159,15 +159,16 @@ cross-runner caching.
 # syntax=docker/dockerfile:1
 FROM node:20-alpine AS base
 WORKDIR /app
-COPY package*.json ./
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
 
 FROM base AS deps
-RUN npm ci --only=production
+RUN pnpm install --frozen-lockfile --prod
 
 FROM base AS builder
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -526,9 +527,9 @@ COPY package*.json ./
 
 # Secret available only during this RUN — not baked into the image
 RUN --mount=type=secret,id=npm_token \
-    npm config set //registry.npmjs.org/:_authToken=$(cat /run/secrets/npm_token) && \
-    npm ci --only=production && \
-    npm config delete //registry.npmjs.org/:_authToken
+    pnpm config set //registry.npmjs.org/:_authToken=$(cat /run/secrets/npm_token) && \
+    pnpm install --frozen-lockfile --prod && \
+    pnpm config delete //registry.npmjs.org/:_authToken
 ```
 
 ```yaml
