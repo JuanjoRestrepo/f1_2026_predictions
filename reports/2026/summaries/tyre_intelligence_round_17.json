@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "22.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Singapore Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Exploiting the heavy 22.5-second pit loss time and an 80% track position bias on the street circuit, Verstappen and Norris executed a superior Soft-Medium one-stop strategy by managing high mechanical tyre wear to retain crucial track position. Conversely, the aggressive Soft-Medium-Soft two-stop gambits of Leclerc, Antonelli, and Piastri were negated by the severe 80% overtake difficulty, which prevented their late-race compound deltas from converting into on-track passes despite the high baseline Safety Car probability.",
   "drivers": [
     {
       "driver": "VER",

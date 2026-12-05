@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "19.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Hungarian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "High thermal degradation combined with a low 19.5-second pit loss penalty incentivized contrasting pit-window logics, where VER (M-H-S) and ANT (M-H-H) prioritized track position through disciplined two-stop strategies to counter the 65% overtake difficulty. Conversely, NOR (M-H-H-S) alongside LEC and HAM (both S-H-H-S) exploited the minimal pit time loss via aggressive three-stop models, utilizing late-race Soft compound grip deltas to carve through traffic without relying on a low 40% Safety Car probability for tactical neutralization.",
   "drivers": [
     {
       "driver": "NOR",

@@ -5,7 +5,7 @@
   "winning_strategy": "S\u2192M (1-stop)",
   "avg_pit_stop": "18.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Austrian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Leveraging a low 18.5-second pit loss time and managing high thermal degradation, Russell led Verstappen, Antonelli, and Piastri on a converging Medium-Hard-Hard two-stop strategy that effectively capitalized on the circuit's 35 percent overtaking difficulty to lock in track position. Conversely, Hamilton's divergent three-stop strategy (Medium-Hard-Soft-Hard) ultimately incurred an unrecoverable pit lane delta, failing to offset compound thermal degradation despite a 45 percent Safety Car probability that never materialized to neutralize his extra stop.",
   "drivers": [
     {
       "driver": "RUS",

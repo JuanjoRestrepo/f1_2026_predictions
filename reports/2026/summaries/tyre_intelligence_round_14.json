@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.2s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Spanish Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Driven by severe thermal degradation across the hybrid circuit layout, the primary strategic meta favored one-stop executions, where the medium-to-hard stints of ANT and NOR effectively optimized track position while minimizing exposure to the 20.2-second pit loss delta. While VER leveraged early compound grip on soft-to-hard and LEC relied on late-race tyre deltas via an inverted hard-to-soft sequence to offset the 50% overtake difficulty, RUS's divergent hard-medium-hard two-stop strategy failed to yield net race-time gains due to the absence of a Safety Car deployment within the 45% statistical probability window.",
   "drivers": [
     {
       "driver": "ANT",

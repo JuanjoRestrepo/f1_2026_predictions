@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.8s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the British Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Leveraging high thermal degradation and a 20.8-second pit lane loss, Leclerc and Hamilton executed optimal Medium-Hard-Soft two-stop strategies to exploit a late-race tyre delta over Russell's Medium-Hard-Medium sequence. Conversely, Norris and Hadjar compromised their overall race time by committing to three-stop M-H-M-S strategies, failing to offset the additional pit stop penalty due to the circuit's 40% overtake difficulty index.",
   "drivers": [
     {
       "driver": "LEC",

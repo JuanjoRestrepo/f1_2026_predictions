@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Hungarian Grand Prix",
-    "generated_at_utc": "2026-12-01T22:48:13.053073+00:00",
+    "generated_at_utc": "2026-12-04T15:49:28.545001+00:00",
     "latitude": 47.5789,
     "longitude": 19.2486,
     "target_date": "2026-07-26",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Hungarian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, the optimal strategy for the Hungarian Grand Prix consolidates into a Medium-to-Hard one-stop sequence for all top five drivers\u2014NOR, BOR, ALB, ANT, and RUS\u2014to effectively manage severe thermal tyre degradation while leveraging a relatively low 19.5-second pit lane loss time. With overtaking difficulty rated at 65% on this permanent circuit, defending track position takes absolute priority through aggressive undercut timing, while strategy units must remain flexible to exploit cheap pit windows during a 40% probability Safety Car intervention.",
   "drivers": [
     {
       "driver": "NOR",
