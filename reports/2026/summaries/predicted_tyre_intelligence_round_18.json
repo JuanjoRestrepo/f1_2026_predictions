@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "United States Grand Prix",
-    "generated_at_utc": "2026-12-01T23:07:11.833946+00:00",
+    "generated_at_utc": "2026-12-04T03:55:53.422770+00:00",
     "latitude": 30.1328,
     "longitude": -97.6411,
     "target_date": "2026-10-25",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the United States Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under conservative dry-weather assumptions for the United States Grand Prix, the optimal baseline strategy for the top five drivers\u2014ANT (M-H), RUS (M-H), PIA (M-H), LEC (M-H), and HAM (M-H)\u2014is a single-stop Medium-to-Hard stint model that leverages a relatively low 20.5-second pit lane loss time. With thermal degradation acting as the primary wear mechanism on this permanent layout alongside a 40% overtake difficulty rating, execution will depend on managing thermal surface fade during the initial stint while maintaining pit-window agility to exploit a high 50% Safety Car probability.",
   "drivers": [
     {
       "driver": "ANT",

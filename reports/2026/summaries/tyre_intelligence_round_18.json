@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the United States Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Driven by severe thermal degradation across the permanent layout, the one-stop Medium-Hard strategy executed by Antonelli and Norris proved optimal by limiting total race time loss to a single 20.5-second pit lane delta. Conversely, the aggressive multi-stop approaches of Leclerc, Verstappen, and Hamilton failed to generate sufficient pace deltas on the Soft compound to offset the additional pit stop cost, despite a 40 percent overtake difficulty offering favorable conditions for field recovery.",
   "drivers": [
     {
       "driver": "ANT",

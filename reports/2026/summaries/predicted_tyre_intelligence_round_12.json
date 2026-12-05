@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Dutch Grand Prix",
-    "generated_at_utc": "2026-12-01T22:50:48.686686+00:00",
+    "generated_at_utc": "2026-12-04T15:53:15.375138+00:00",
     "latitude": 52.3888,
     "longitude": 4.5409,
     "target_date": "2026-08-23",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Dutch Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, optimal strategy for the top five drivers (ANT, HAM, LEC, VER, NOR) converges on a Medium-to-Hard one-stop model to mitigate Zandvoort's high thermal tyre wear while exploiting a low 20.0-second pit lane loss. Given an overtake difficulty of 60% and a 45% Safety Car probability on this permanent circuit, primary emphasis must be placed on track position preservation through initial stint management and strategic pit window flexibility during potential neutralisation events.",
   "drivers": [
     {
       "driver": "ANT",

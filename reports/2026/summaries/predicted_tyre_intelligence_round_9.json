@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "British Grand Prix",
-    "generated_at_utc": "2026-12-01T22:42:59.297546+00:00",
+    "generated_at_utc": "2026-12-04T15:34:00.090246+00:00",
     "latitude": 52.0786,
     "longitude": -1.0169,
     "target_date": "2026-07-05",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the British Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, high thermal degradation across the permanent layout dictates a baseline one-stop strategy, taking advantage of a competitive 20.8-second pit loss penalty. With the top five runners\u2014NOR, BOR, ALB, ANT, and RUS\u2014all projected on identical Medium-to-Hard (M-H) stint profiles, track position will dominate tactical priorities given a 40% overtake difficulty, requiring precise window management to exploit a 50% Safety Car probability.",
   "drivers": [
     {
       "driver": "NOR",

@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.2s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Barcelona Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Severe thermal degradation dictated a decisive strategic divide at Barcelona, where the conventional Medium-Hard-Hard two-stop strategy executed by Russell, Norris, and Piastri effectively minimized exposure to the 20.2-second pit loss delta. Conversely, the aggressive three-stop variants deployed by Hamilton and Verstappen suffered from premature Soft compound degradation, failing to generate sufficient track position or pace deltas to offset the additional pit stop despite a balanced 50% overtake difficulty profile.",
   "drivers": [
     {
       "driver": "HAM",

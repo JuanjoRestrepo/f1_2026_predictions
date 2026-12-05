@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Belgian Grand Prix",
-    "generated_at_utc": "2026-12-01T22:45:37.735223+00:00",
+    "generated_at_utc": "2026-12-04T15:37:54.118551+00:00",
     "latitude": 50.4372,
     "longitude": 5.9714,
     "target_date": "2026-07-19",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Belgian Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions for the Belgian Grand Prix, the optimal race model for the top five drivers\u2014NOR, RUS, ANT, LEC, and BOR\u2014dictates a single-stop Medium-to-Hard strategy to mitigate high mechanical tyre wear while absorbing a 22.0-second pit loss penalty. Factoring in a low 30% overtake difficulty rating alongside a high 55% Safety Car probability, pit walls must actively manage tyre degradation windows to exploit opportunistic track position gains under potential safety car neutralizations.",
   "drivers": [
     {
       "driver": "NOR",

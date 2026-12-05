@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Bahrain Grand Prix",
-    "generated_at_utc": "2026-12-01T23:01:38.403952+00:00",
+    "generated_at_utc": "2026-12-04T16:20:09.082183+00:00",
     "latitude": 26.0325,
     "longitude": 50.5106,
     "target_date": "2026-10-04",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Bahrain Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under dry baseline conditions on this high-thermal-degradation layout, telemetry models project a Medium-to-Hard stint sequence as optimal for the top five contenders (NOR, ANT, LEC, RUS, PIA), leveraging a low 25 percent overtake difficulty to maintain net track position. Given a minimal 19.8-second pit-loss penalty and a 35 percent Safety Car probability, execution hinges on controlling rear thermal degradation during the opening Medium stint to maximize undercut deltas before transitioning to the Hard compound.",
   "drivers": [
     {
       "driver": "NOR",

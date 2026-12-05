@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Barcelona Grand Prix",
-    "generated_at_utc": "2026-12-01T22:37:45.034156+00:00",
+    "generated_at_utc": "2026-12-04T15:26:16.629575+00:00",
     "latitude": null,
     "longitude": null,
     "target_date": "2026-06-14",
@@ -21,7 +21,7 @@
       "No circuit coordinates configured for Barcelona Grand Prix."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Barcelona Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline conditions at the Barcelona hybrid circuit, strategic modeling indicates a converged one-stop Medium-to-Hard stint profile for leading runners (NOR, ALB, BOR, ANT, PIA) to optimize the 20.2-second pit loss delta against thermal wear. With overtake difficulty rated at 50% and a 45% Safety Car probability, engineers must prioritize strict thermal degradation management in the opening stint to maintain track position while preserving window flexibility for cost-effective pit stops under potential race neutralizations.",
   "drivers": [
     {
       "driver": "NOR",
