@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Formula 1 catalog enrichment (`databricks/formula1_enrichment/`)**:
+  curated `formula1.silver.*` snapshot (circuits, drivers, constructors, races,
+  results, sprints) that deduplicates the bronze extract and normalises ids and
+  names, plus `formula1.gold.circuit_dna` with all-time and modern (2014+) era
+  metrics and `formula1.gold.circuit_dna_2026` mapping our 23-round calendar to
+  circuit history. The SQL is versioned and executable through an idempotent
+  runner; a unit test fails if the hard-coded calendar drifts from
+  `reports/2026/calendar.json`.
+
 ### Fixed
 - **A completed race no longer takes the pre-race path when the round drifts
   (`scripts/master_pipeline.py`)**: FastF1 resolves sessions by round from the
