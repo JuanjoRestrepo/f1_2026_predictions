@@ -1,0 +1,29 @@
+-- Silver: curated drivers snapshot.
+--
+-- Bronze mixes casing (``Cannoc`` vs ``abate``) and keeps the name as a struct.
+-- The curated table normalises the id for joins, title-cases the name parts, and
+-- exposes a single ``full_name`` for narratives and dashboard labels.
+CREATE OR REPLACE TABLE formula1.silver.drivers AS
+WITH deduped AS (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (
+      PARTITION BY lower(trim(driverId))
+      ORDER BY ingestion_timestamp DESC
+    ) AS rn
+  FROM formula1.bronze.drivers
+)
+SELECT
+  lower(trim(driverId)) AS driver_id,
+  initcap(trim(name.givenName)) AS given_name,
+  initcap(trim(name.familyName)) AS family_name,
+  concat_ws(
+    ' ',
+    initcap(trim(name.givenName)),
+    initcap(trim(name.familyName))
+  ) AS full_name,
+  initcap(trim(nationality)) AS nationality,
+  dateOfBirth AS date_of_birth,
+  ingestion_timestamp AS source_ingested_at
+FROM deduped
+WHERE rn = 1;
