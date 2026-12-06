@@ -1,8 +1,8 @@
 """Jolpica F1 API client for championship standings data.
 
-Jolpica (https://jolpica.com) is the maintained drop-in replacement for the
+Jolpica (https://jolpi.ca) is the maintained drop-in replacement for the
 deprecated Ergast F1 API, exposing the same JSON schema at:
-``https://api.jolpica.com/ergast/v1/f1/``
+``https://api.jolpi.ca/ergast/f1/``
 
 No authentication is required.  The API is free and returns cumulative
 championship standings as of a specific round, making it ideal for the
@@ -39,7 +39,7 @@ from f1_predictions.utils.logging_setup import get_logger
 
 logger: logging.Logger = get_logger(__name__)
 
-_BASE_URL = "https://api.jolpica.com/ergast/v1/f1"
+_BASE_URL = "https://api.jolpi.ca/ergast/f1"
 _TIMEOUT = 15.0  # seconds
 
 # Team-name aliases: Jolpica uses 2024-era names; map to our 2026 palette.
