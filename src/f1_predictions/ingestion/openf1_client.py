@@ -111,33 +111,77 @@ def _get(endpoint: str, params: dict[str, Any]) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def get_session_key(year: int, round_number: int) -> int | None:
+def get_session_key(
+    year: int,
+    round_number: int,
+    event_name: str | None = None,
+) -> int | None:
     """Resolve the OpenF1 session_key for a race session.
+
+    OpenF1's ``/sessions`` endpoint does not support ``round_number`` as a
+    query parameter.  Instead, we fetch all Race sessions for ``year``, filter
+    out cancelled meetings (``is_cancelled=True``), sort chronologically by
+    ``date_start``, and match either by ``event_name`` keywords (matching
+    ``country_name``, ``location``, or ``circuit_short_name``) or by 1-based
+    ``round_number`` index.
 
     Args:
         year: Championship season, e.g. ``2026``.
         round_number: Round number within the season (1-indexed).
+        event_name: Optional GP name (e.g. ``"Qatar Grand Prix"``) for exact
+            location/country matching when cancelled rounds shift indices.
 
     Returns:
         Integer ``session_key`` if the session is found, otherwise ``None``.
     """
-    logger.info("OpenF1: resolving session_key for %d R%02d", year, round_number)
+    logger.info(
+        "OpenF1: resolving session_key for %d R%02d (%s)",
+        year,
+        round_number,
+        event_name or "by index",
+    )
     try:
         rows = _get(
             "/sessions",
-            {"year": year, "round_number": round_number, "session_name": "Race"},
+            {"year": year, "session_name": "Race"},
         )
     except Exception as exc:
         logger.warning("OpenF1 session_key lookup failed: %s", exc)
         return None
 
-    if not rows:
-        logger.warning("OpenF1: no Race session found for %d R%02d", year, round_number)
+    active_rows = sorted(
+        [r for r in rows if not r.get("is_cancelled", False)],
+        key=lambda r: str(r.get("date_start", "")),
+    )
+    if not active_rows:
+        logger.warning("OpenF1: no active Race sessions found for %d", year)
         return None
 
-    session_key: int = int(rows[0]["session_key"])
-    event_name: str = rows[0].get("meeting_name", "Unknown")
-    logger.info("OpenF1: session_key=%d (%s)", session_key, event_name)
+    matched: dict[str, Any] | None = None
+    if event_name:
+        ev_lower = event_name.lower()
+        for row in active_rows:
+            candidates = (
+                str(row.get("country_name", "")).lower(),
+                str(row.get("location", "")).lower(),
+                str(row.get("circuit_short_name", "")).lower(),
+            )
+            if any(c and c in ev_lower for c in candidates):
+                matched = row
+                break
+
+    if matched is None and 1 <= round_number <= len(active_rows):
+        matched = active_rows[round_number - 1]
+
+    if matched is None:
+        logger.warning(
+            "OpenF1: no Race session matched for %d R%02d", year, round_number
+        )
+        return None
+
+    session_key = int(matched["session_key"])
+    resolved_loc = str(matched.get("location", matched.get("country_name", "Unknown")))
+    logger.info("OpenF1: session_key=%d (%s)", session_key, resolved_loc)
     return session_key
 
 

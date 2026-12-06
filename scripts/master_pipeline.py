@@ -1488,7 +1488,9 @@ def main() -> None:
             logger.info(
                 "Fetching OpenF1 session_key for %d R%02d", args.year, args.round
             )
-            session_key = get_session_key(args.year, args.round)
+            session_key = get_session_key(
+                args.year, args.round, event_name=race_info["name"]
+            )
             if session_key is not None:
                 # Fetch all three OpenF1 endpoints in sequence; each is
                 # individually non-fatal inside the client functions.

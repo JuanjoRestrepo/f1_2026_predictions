@@ -19,9 +19,39 @@ def test_get_session_key_returns_none_on_empty_response() -> None:
 
 def test_get_session_key_returns_int_when_found() -> None:
     """Valid OpenF1 /sessions row should resolve to integer session_key."""
-    sample = [{"session_key": 9912, "meeting_name": "Qatar Grand Prix"}]
+    sample = [
+        {
+            "session_key": 9912,
+            "country_name": "Qatar",
+            "location": "Lusail",
+            "date_start": "2026-11-29T16:00:00+00:00",
+            "is_cancelled": False,
+        }
+    ]
     with patch("f1_predictions.ingestion.openf1_client._get", return_value=sample):
-        assert get_session_key(2026, 22) == 9912
+        assert get_session_key(2026, 22, event_name="Qatar Grand Prix") == 9912
+
+
+def test_get_session_key_skips_cancelled_and_matches_by_event() -> None:
+    """Cancelled sessions should be ignored when resolving by event_name."""
+    sample = [
+        {
+            "session_key": 1001,
+            "country_name": "Bahrain",
+            "location": "Sakhir",
+            "date_start": "2026-04-12T15:00:00+00:00",
+            "is_cancelled": True,
+        },
+        {
+            "session_key": 11428,
+            "country_name": "Qatar",
+            "location": "Lusail",
+            "date_start": "2026-11-29T16:00:00+00:00",
+            "is_cancelled": False,
+        },
+    ]
+    with patch("f1_predictions.ingestion.openf1_client._get", return_value=sample):
+        assert get_session_key(2026, 22, event_name="Qatar Grand Prix") == 11428
 
 
 def test_build_gap_to_leader_maps_sc_and_drivers() -> None:
