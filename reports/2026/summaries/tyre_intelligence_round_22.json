@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "19.5s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Capitalizing on a low 19.5-second pit loss penalty amid severe thermal degradation, the entire top five committed to two-stop strategies from Medium starters, with the M-H-H compound sequence executed by Antonelli, Russell, and Verstappen demonstrating superior thermal endurance compared to the M-H-M variant favored by Piastri and Norris. Given the 45% overtaking difficulty, this dual-Hard allocation provided the necessary degradation buffer through the high-speed lateral sections, enabling the top three to effectively protect track position without suffering the late-stint thermal breakdown that limited the final Medium stints.",
+  "proven_strategy_insight": "With Qatar's severe thermal degradation and low 19.5-second pit lane delta driving a mandatory two-stop meta, top finishers ANT, RUS, and VER neutralized the circuit's 45% overtake difficulty by deploying a durable Medium-Hard-Hard compound allocation. Conversely, PIA and NOR's aggressive late-game Medium-Hard-Medium split lacked the thermal headroom required to attack late in the stint, proving that compound stint longevity under a 50% Safety Car probability profile was the decisive strategic differentiator.",
   "drivers": [
     {
       "driver": "ANT",

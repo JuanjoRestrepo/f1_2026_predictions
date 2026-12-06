@@ -97,8 +97,27 @@ export default function Home({ availableRaces, fullCalendar }: HomeProps) {
       ? availableRaces.reduce((prev, cur) => (cur.round > prev.round ? cur : prev))
       : null;
 
-  // Target race for the Hero card CTA: prioritize nextRace if available; fallback to latestAvailableRace
-  const heroTargetRace = isNextRaceAvailable ? nextRace : latestAvailableRace;
+  // Latest *completed* race that has data. The fallback label must never name a
+  // race older than the most recent Grand Prix that already happened (e.g. say
+  // "Qatar" rather than "Las Vegas" once Qatar is in the past and published).
+  const latestCompletedAvailable =
+    fullCalendar
+      .filter((r) => {
+        const raceEnd = r.isoDate
+          ? new Date(r.isoDate + "T23:59:59Z").getTime()
+          : new Date(r.date).setHours(23, 59, 59, 999);
+        return raceEnd < startOfToday.getTime();
+      })
+      .filter((r) => availableRaces.some((a) => a.round === r.round))
+      .reduce<RaceInfo | null>(
+        (prev, cur) => (prev === null || cur.round > prev.round ? cur : prev),
+        null
+      );
+
+  const fallbackRace = latestCompletedAvailable ?? latestAvailableRace;
+
+  // Target race for the Hero card CTA: prioritize nextRace if available; fallback to the latest completed round
+  const heroTargetRace = isNextRaceAvailable ? nextRace : fallbackRace;
 
   return (
     <div className="min-h-screen bg-f1darker text-gray-200 selection:bg-f1red selection:text-white pb-20">
@@ -160,9 +179,9 @@ export default function Home({ availableRaces, fullCalendar }: HomeProps) {
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       AI Intelligence Report Ready
                     </p>
-                  ) : latestAvailableRace ? (
+                  ) : fallbackRace ? (
                     <p className="text-gray-500 text-xs mt-1 font-mono">
-                      Latest analysis: <span className="text-f1red">{latestAvailableRace.name}</span>
+                      Latest analysis: <span className="text-f1red">{fallbackRace.name}</span>
                     </p>
                   ) : null}
                 </div>
@@ -182,7 +201,7 @@ export default function Home({ availableRaces, fullCalendar }: HomeProps) {
                 >
                   {isNextRaceAvailable 
                     ? `View ${nextRace?.name ?? "Race"} Predictions`
-                    : `View Latest Report (${latestAvailableRace?.name ?? "Analysis"})`}
+                    : `View Latest Report (${fallbackRace?.name ?? "Analysis"})`}
                   <ChevronRight size={18} />
                 </Link>
               ) : (

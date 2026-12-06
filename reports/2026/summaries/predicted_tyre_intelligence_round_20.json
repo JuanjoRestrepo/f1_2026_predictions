@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "S\u00e3o Paulo Grand Prix",
-    "generated_at_utc": "2026-12-04T16:31:22.349765+00:00",
+    "generated_at_utc": "2026-12-06T02:36:27.188988+00:00",
     "latitude": null,
     "longitude": null,
     "target_date": "2026-11-08",
@@ -21,7 +21,7 @@
       "No circuit coordinates configured for S\u00e3o Paulo Grand Prix."
     ]
   },
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the S\u00e3o Paulo Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, strategy simulations project a single-stop Medium-to-Hard baseline as optimal for the top five grid positions\u2014ANT, LEC, VER, HAM, and RUS\u2014to effectively limit exposure to thermal tyre degradation across a short 20.0-second pit loss time. Given the low 30% overtake difficulty rendering track position vital, engineers must prioritize early stint thermal management while maintaining flex-windows to exploit the high 65% Safety Car deployment probability at this permanent circuit.",
   "drivers": [
     {
       "driver": "ANT",
