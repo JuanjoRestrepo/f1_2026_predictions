@@ -30,16 +30,12 @@ class _FakeCatalog:
 
 
 class _FakeFrame:
-    """Minimal DataFrame double exposing ``toJSON().collect()``."""
+    """Minimal DataFrame double exposing ``collect()``."""
 
-    def __init__(self, rows: list[str]) -> None:
+    def __init__(self, rows: list[tuple[str]]) -> None:
         self._rows = rows
 
-    def toJSON(self) -> _FakeFrame:  # noqa: N802
-        """Return self so the chain mirrors the Spark API."""
-        return self
-
-    def collect(self) -> list[str]:
+    def collect(self) -> list[tuple[str]]:
         """Return the configured JSON rows."""
         return self._rows
 
@@ -47,11 +43,11 @@ class _FakeFrame:
 class _FakeSpark:
     """Minimal SparkSession double."""
 
-    def __init__(self, *, exists: bool, rows: list[str]) -> None:
+    def __init__(self, *, exists: bool, rows: list[tuple[str]]) -> None:
         self.catalog = _FakeCatalog(exists=exists)
         self._rows = rows
 
-    def table(self, name: str) -> _FakeFrame:
+    def sql(self, statement: str) -> _FakeFrame:
         """Return a frame with the configured rows."""
         return _FakeFrame(self._rows)
 
@@ -79,8 +75,8 @@ def test_export_writes_valid_json(
 ) -> None:
     """Two rows become a valid JSON array at the season root."""
     rows = [
-        '{"round":1,"event_name":"Australian Grand Prix"}',
-        '{"round":2,"event_name":"Chinese Grand Prix"}',
+        ('{"round":1,"event_name":"Australian Grand Prix"}',),
+        ('{"round":2,"event_name":"Chinese Grand Prix"}',),
     ]
     _install_fake_spark(monkeypatch, _FakeSpark(exists=True, rows=rows))
 
