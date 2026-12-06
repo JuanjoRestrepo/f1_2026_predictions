@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Circuit DNA panel on every race page**: the export task writes
+  `circuit_dna_<season>.json` from `formula1.gold.circuit_dna_2026` into the
+  published bundle, and the race page renders the circuit's hybrid-era
+  signature, pole-to-win rate, places gained, DNF rate and top winners. The
+  panel hides when the artifact is absent, so an older bundle still renders.
 - **Formula 1 catalog enrichment (`databricks/formula1_enrichment/`)**:
   curated `formula1.silver.*` snapshot (circuits, drivers, constructors, races,
   results, sprints) that deduplicates the bronze extract and normalises ids and

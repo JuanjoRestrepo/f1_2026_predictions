@@ -704,3 +704,58 @@ export function getTelemetryTrack(
     return null;
   }
 }
+
+export interface CircuitDnaRow {
+  round: number;
+  event_name: string;
+  race_date: string;
+  circuit_id: string | null;
+  circuit_name: string | null;
+  country: string | null;
+  locality: string | null;
+  has_coordinates: boolean | null;
+  all_time_races_held: number | null;
+  modern_races_held: number | null;
+  modern_seasons_hosted: number | null;
+  modern_first_season: number | null;
+  modern_last_season: number | null;
+  modern_distinct_winners: number | null;
+  modern_distinct_poles: number | null;
+  modern_avg_winner_grid: number | null;
+  modern_pole_win_rate: number | null;
+  modern_dnf_rate: number | null;
+  modern_avg_finish_position: number | null;
+  modern_avg_positions_gained: number | null;
+  modern_top_winner_driver_id: string | null;
+  modern_top_winner_driver_wins: number | null;
+  modern_top_winner_constructor_id: string | null;
+  modern_top_winner_constructor_wins: number | null;
+  modern_last_winner_driver_id: string | null;
+  modern_last_winner_constructor_id: string | null;
+  modern_dna_signature: string | null;
+  has_history: boolean | null;
+}
+
+/**
+ * Reads the curated Circuit DNA snapshot exported from Databricks.
+ *
+ * The file is written at the season root (`circuit_dna_2026.json`) by the
+ * export task. It is optional: when absent the race page simply omits the
+ * panel, so an older bundle still renders.
+ */
+export function getCircuitDna(year: number): CircuitDnaRow[] | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      `circuit_dna_${year}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CircuitDnaRow[]) : null;
+  } catch (error) {
+    console.error("Failed to read circuit DNA:", error);
+    return null;
+  }
+}
