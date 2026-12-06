@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **A completed race no longer takes the pre-race path when the round drifts
+  (`scripts/master_pipeline.py`)**: FastF1 resolves sessions by round from the
+  upstream schedule, but the curated 2026 calendar can place an event on a
+  different round. The round lookup then returned no laps, so R16/R19/R21 kept
+  the “currently being synchronized” actual insight and geometry-only telemetry
+  behind green jobs. `_load_by_event_name_fallback` now retries the session by
+  event name; genuinely upcoming races still resolve to no laps and stay
+  pre-race. Runbook §4.14 documents the diagnosis and the artifact check.
 - **A Gemini failure no longer overwrites a real strategy insight
   (`scripts/master_pipeline.py`)**: when `call_ai_with_retry` returned `None`
   the pipeline kept the documented placeholder and saved it over a previously

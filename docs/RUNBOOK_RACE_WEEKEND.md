@@ -606,6 +606,44 @@ the affected round in a fresh run; no code change is needed.
 warnings and the artifact keeps the placeholder text; the job still reports
 `SUCCESS`. Always verify the artifact after a rotation.
 
+### 4.14 A completed race looks pre-race (round drift)
+
+**Symptom.** A round that already happened keeps the
+“currently being synchronized” actual insight and its telemetry page shows
+`TUM Racetrack DB` + “Circuit geometry loaded” instead of `FastF1 GPS` traces.
+The job log contains `Post-race data not yet available (expected on Friday)` for
+that round, even though the race date is in the past.
+
+**Cause.** The curated 2026 calendar can place an event on a different round
+than the upstream FastF1 schedule. FastF1 resolves sessions by round from its own
+schedule, so `get_session(year, our_round, "R")` can return an empty session.
+The pipeline then takes the pre-race path: placeholder actual insight and
+geometry-only telemetry.
+
+**Diagnose.** Load the same event by name and check for laps:
+
+```bash
+python - <<'PY'
+import fastf1
+fastf1.Cache.enable_cache(".cache/fastf1")
+s = fastf1.get_session(2026, "Bahrain Grand Prix", "R")
+s.load(laps=True, telemetry=False, weather=False)
+print(len(s.laps), s.event["EventDate"])
+PY
+```
+
+A non-zero lap count with the expected date confirms round drift rather than
+missing upstream data.
+
+**Fix.** `_load_by_event_name_fallback` in `scripts/master_pipeline.py` retries
+the session by event name whenever the round lookup has no laps. A genuinely
+upcoming race still has no laps, so it stays on the pre-race path. Re-run the
+affected rounds with `skip_ai=false`; the actual insight and FastF1 telemetry are
+regenerated in the same pass.
+
+**Verify.** The actual artifact's `proven_strategy_insight` is real, and the
+telemetry artifact reports `FastF1` traces with at least one driver.
+
 ---
 
 ## 5. Rollback
