@@ -20,7 +20,8 @@
 8. [Star Schema vs. Snowflake Schema](#schemas)
 9. [Data Catalogs](#data-catalogs)
 10. [Business Metrics Governance](#metrics-governance)
-11. [References](#references)
+11. [UUID Surrogate Keys vs. Integer Sequences](#uuid)
+12. [References](#references)
 
 ---
 
@@ -1065,4 +1066,181 @@ authorized teams.
 
 **Practitioner references:**
 - Fishtown Analytics (2016). The dbt Viewpoint. https://www.getdbt.com/analytics-engineering/viewpoint
+
+---
+
+## 11. UUID Surrogate Keys vs. Integer Sequences {#uuid}
+
+> **References**: Kimball, R., & Ross, M. (2013). *The Data Warehouse Toolkit* (3rd ed.).
+> Wiley, pp. 100–104 (surrogate keys). · dbt Labs. *generate_surrogate_key macro*.
+> https://docs.getdbt.com/blog/sql-surrogate-keys · RFC 9562 (2024). *UUID URN Namespace*. IETF.
+
+Surrogate key selection is one of the most consequential schema decisions in dimensional modeling. The choice between UUID and integer sequences affects index performance, cross-system joins, pipeline idempotency, and schema evolution across an entire warehouse.
+
+### Decision Matrix
+
+| Factor | UUID v5 (deterministic) | UUID v4 (random) | BIGINT IDENTITY / SEQUENCE |
+|--------|------------------------|-----------------|---------------------------|
+| Idempotent loads | Yes — same key every run | No — new key each run | No — sequence increments |
+| Multi-source merges | Yes — namespace isolates sources | Yes | No — collisions across systems |
+| Index performance | Moderate (random distribution) | Poor (full fragmentation) | Excellent (sequential) |
+| Row size | 16 bytes (UUID type) / 36 bytes (VARCHAR) | 16 bytes | 8 bytes |
+| Guessable / enumerable | No | No | Yes — security consideration |
+| Warehouse support | Universal | Universal | Universal |
+| dbt integration | `dbt_utils.generate_surrogate_key()` (MD5 hash — conceptually similar) | Manual `uuid.uuid4()` | `dbt_utils.surrogate_key()` or DB IDENTITY |
+
+**Kimball's canonical advice**: integer surrogate keys are preferred for performance in classic single-source warehouses. UUIDs become the correct choice when records originate from multiple source systems and must be merged without coordination, or when surrogate keys must be assigned before the record reaches the warehouse (e.g., in a microservices architecture or a Kafka-first pipeline).
+
+### dbt `generate_surrogate_key` — MD5 Hash as Surrogate Key
+
+dbt's built-in surrogate key macro uses MD5 hashing, not UUID, but achieves the same determinism guarantee. It is functionally equivalent to UUID v5 for warehouse use cases.
+
+```sql
+-- models/marts/dim_customer.sql
+-- Uses dbt_utils.generate_surrogate_key to build a deterministic surrogate key
+-- from the natural key columns (source_system, customer_id)
+
+{{ config(materialized='table') }}
+
+WITH source AS (
+    SELECT
+        source_system,
+        customer_id,
+        customer_name,
+        email,
+        country_code,
+        created_at
+    FROM {{ ref('stg_customers') }}
+),
+
+with_surrogate AS (
+    SELECT
+        -- Deterministic surrogate key: same (source_system, customer_id) → same hash
+        {{ dbt_utils.generate_surrogate_key(['source_system', 'customer_id']) }}
+            AS customer_key,
+        source_system,
+        customer_id,
+        customer_name,
+        email,
+        country_code,
+        created_at,
+        CURRENT_TIMESTAMP AS dbt_updated_at
+    FROM source
+)
+
+SELECT * FROM with_surrogate
+```
+
+The macro concatenates the listed columns (coalescing NULLs to empty string) and applies an MD5 hash, producing a 32-character hex string. This is not a UUID but is deterministic, compact, and collision-resistant for warehouse row counts.
+
+### UUID Surrogate Keys in dbt (When MD5 Is Insufficient)
+
+MD5 is not cryptographically collision-resistant at scale (birthday bound ~2^64 for 32-byte output). For extremely high-cardinality dimensions or security-sensitive use cases, use an explicit UUID v5 via a custom macro.
+
+```sql
+-- macros/generate_uuid5_key.sql
+-- Custom dbt macro for deterministic UUID v5 surrogate keys
+-- Requires: Python model or an extension like pgcrypto / dbt-utils extension
+
+{% macro generate_uuid5_key(namespace_uuid, columns) %}
+    -- PostgreSQL with uuid-ossp extension:
+    uuid_generate_v5(
+        '{{ namespace_uuid }}'::UUID,
+        {{ dbt_utils.concat(columns, separator="':'") }}
+    )
+{% endmacro %}
+```
+
+```sql
+-- models/marts/dim_order.sql (PostgreSQL target)
+{{ config(materialized='table') }}
+
+WITH source AS (
+    SELECT * FROM {{ ref('stg_orders') }}
+)
+
+SELECT
+    -- UUID v5 surrogate key: deterministic, globally unique, no collision risk
+    {{ generate_uuid5_key(
+        namespace_uuid='6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        columns=['source_system', 'order_id']
+    ) }} AS order_key,
+    source_system,
+    order_id,
+    customer_id,
+    order_date,
+    total_amount
+FROM source
+```
+
+### UUID Surrogate Keys in SCD Type 2
+
+SCD Type 2 tracks historical dimension state by inserting a new row for each change. Each historical record needs its own unique key — a row-level UUID distinct from the entity-level natural key.
+
+```sql
+-- models/marts/dim_customer_scd2.sql
+-- SCD Type 2 with two distinct UUID levels:
+--   customer_key:  UUID v5 per entity (source_system + customer_id) — stable across versions
+--   row_key:       UUID v5 per row (source_system + customer_id + valid_from) — unique per version
+
+{{ config(materialized='table') }}
+
+WITH scd AS (
+    SELECT * FROM {{ ref('int_customer_scd2_prepared') }}
+)
+
+SELECT
+    -- Row-level key: unique per historical version
+    {{ generate_uuid5_key(
+        namespace_uuid='6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        columns=['source_system', 'customer_id', 'valid_from::text']
+    ) }} AS customer_row_key,
+
+    -- Entity-level key: same for all versions of the same customer
+    {{ generate_uuid5_key(
+        namespace_uuid='6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        columns=['source_system', 'customer_id']
+    ) }} AS customer_key,
+
+    source_system,
+    customer_id,
+    customer_name,
+    email,
+    country_code,
+    valid_from,
+    valid_to,
+    is_current
+FROM scd
+```
+
+### Practical Pattern: UUID Natural Key + Integer Warehouse Key
+
+The highest-performance pattern for most warehouses: accept UUIDs from source systems as natural keys (preserving source identity), but assign a BIGINT warehouse surrogate key as the clustered index for join performance.
+
+```sql
+-- Dimension table: UUID as business key (immutable, cross-system), BIGINT as warehouse key
+CREATE TABLE dim_customer (
+    customer_wk      BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY, -- warehouse key
+    customer_key     UUID         NOT NULL UNIQUE,   -- durable business key (UUID v5)
+    source_system    VARCHAR(50)  NOT NULL,
+    customer_id      VARCHAR(100) NOT NULL,
+    customer_name    VARCHAR(255),
+    email            VARCHAR(255),
+    dbt_updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    UNIQUE (source_system, customer_id)   -- natural key constraint
+);
+
+-- Fact table joins on BIGINT warehouse key (8 bytes, sequential B-tree)
+CREATE TABLE fact_orders (
+    order_wk         BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_wk      BIGINT       NOT NULL REFERENCES dim_customer(customer_wk),
+    order_key        UUID         NOT NULL UNIQUE,   -- UUID v5 from ETL
+    order_date       DATE         NOT NULL,
+    total_amount     NUMERIC(14,2) NOT NULL
+);
+
+CREATE INDEX idx_fact_orders_customer ON fact_orders (customer_wk, order_date);
+```
+
+This pattern eliminates UUID join fragmentation in the fact table while retaining UUIDs as durable, externally addressable identifiers. The UUID `customer_key` is used for ETL idempotency; the `customer_wk` integer is used for OLAP joins.
 - Dehghani, Z. (2019). How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh. https://martinfowler.com/articles/data-monolith-to-mesh.html

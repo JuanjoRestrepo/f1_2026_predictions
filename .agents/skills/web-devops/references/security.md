@@ -1047,7 +1047,7 @@ malicious version.
 ```bash
 # CI: always install from lockfile — never allow fresh resolution
 pnpm install --frozen-lockfile
-npm ci                           # npm equivalent
+npm ci                           # npm equivalent (legacy projects only)
 yarn install --immutable         # yarn berry equivalent
 bun install --frozen-lockfile    # bun equivalent
 ```

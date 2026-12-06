@@ -260,7 +260,26 @@ STRIPE_SECRET_KEY=
 SENDGRID_API_KEY=
 ```
 
-### tsconfig.json (strict)
+### TypeScript 7 (native Go compiler) — standard toolchain
+
+TypeScript 7.0 (GA July 2026, "Project Corsa") is the Go-native compiler: roughly 8-12x faster
+full builds, same type system, installed as the ordinary `typescript` package (`tsc` is now native).
+Speed is not a security property; the security gain comes from pnpm + lockfile discipline, not
+from the compiler. Treat TS7 as a build-speed upgrade with a staged rollout:
+
+```bash
+pnpm add -D typescript@^7 @typescript/typescript6   # tsc = native 7.x; tsc6 = JS-based 6.x
+```
+- **Keep `@typescript/typescript6` until 7.1**: 7.0 ships no stable programmatic API, so tooling
+  that imports the compiler (ts-morph, ts-patch, typedoc, type-aware typescript-eslint) needs TS6.
+- **CI gate in both compilers during migration**: `tsc --noEmit` (7) and `tsc6 --noEmit`; diagnostics
+  are not byte-identical. Any divergence is a bug to triage, not to suppress.
+- **Fix 6.0 deprecations first**: options deprecated in 6.0 are errors in 7.0; defaults also changed,
+  so declare `target`, `module`, `moduleResolution`, `strict`, `types` explicitly (below).
+- **Use `typescript@next` only in a non-blocking canary job**, never in the required pipeline.
+- Re-verify the above against the official TypeScript 7 release notes before pinning (fast-moving).
+
+### tsconfig.json (strict, explicit — no reliance on defaults)
 ```json
 {
   "compilerOptions": {

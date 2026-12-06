@@ -1,18 +1,6 @@
 ---
-name: databricks
-description: >
-  Expert-level Databricks Lakehouse skill: Lakeflow (Connect, Spark Declarative Pipelines,
-  Jobs, Designer), cluster compute (Photon, instance pools, autoscaling), Unity Catalog
-  (RBAC, row/column security, lineage, UC Metrics), Auto Loader, MLflow 3 and Feature Store,
-  Databricks SQL and AI functions, DABs CI/CD, Delta performance (liquid clustering,
-  Z-ordering, OPTIMIZE), Unity AI Gateway (budgets, smart routing, contextual policies,
-  guardrails), Genie suite (One, Agents, Code, App Builder, ZeroOps, AI/BI), Genie Ontology,
-  AgentBricks, Omnigent, Lakebase/LTAP, agent quality loop (MemAlign, GEPA). Trigger for:
-  Databricks, DLT, Lakeflow, Unity Catalog, Workflows, Auto Loader, cloudFiles, MLflow,
-  Mosaic AI, DABs, Photon, liquid clustering, OPTIMIZE, VACUUM, Unity AI Gateway, contextual
-  policies, smart routing, Omnigent, Genie, AgentBricks, Lakebase, LTAP, ai_parse_document,
-  MemAlign, GEPA, or any task involving building, deploying, governing, or optimizing on the
-  Databricks Lakehouse.
+name: "databricks"
+description: "Expert-level Databricks Lakehouse skill: Lakeflow (Connect, Spark Declarative Pipelines, Jobs, Designer), cluster compute (Photon, instance pools, autoscaling), Unity Catalog (RBAC, row/column security, lineage, UC Metrics), Auto Loader, MLflow 3 and Feature Store, Databricks SQL and AI functions, DABs CI/CD, Delta performance (liquid clustering, Z-ordering, OPTIMIZE), Unity AI Gateway (budgets, smart routing, contextual policies, guardrails), Genie suite (One, Agents, Code, App Builder, ZeroOps, AI/BI), Genie Ontology, AgentBricks, Omnigent, Lakebase/LTAP, agent quality loop (MemAlign, GEPA). Trigger for: Databricks, DLT, Lakeflow, Unity Catalog, Workflows, Auto Loader, cloudFiles, MLflow, Mosaic AI, DABs, Photon, liquid clustering, OPTIMIZE, VACUUM, Unity AI Gateway, contextual policies, smart routing, Omnigent, Genie, AgentBricks, Lakebase, LTAP, ai_parse_document, MemAlign, GEPA, or any task involving building, deploying, governing, or optimizing on the Databricks Lakehouse."
 ---
 
 # Databricks Platform Skill
@@ -297,3 +285,6 @@ monitoring), MLflow 3 integration, Genie MCP access points.
 **Agentic AI**
 - `references/agentic-platform.md` — Unity AI Gateway, Model vs Harness, budgets, smart routing, contextual policies, Omnigent, Lakebase
 - `references/genie-ontology.md` — Genie Ontology, Genie suite (ONE/Agents/Code/App Builder/ZeroOps/AI/BI), AgentBricks, quality loop detail
+
+**Security**
+- `references/databricks-security.md` — Databricks platform security: Unity Catalog ROW FILTER and COLUMN MASK functions, secrets decision tree (AKV-backed scopes vs direct AKV vs Vault), network isolation with Terraform no_public_ip, audit anomaly detection queries on system.access.audit, security checklist (20 items)

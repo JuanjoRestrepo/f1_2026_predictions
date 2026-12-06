@@ -16,6 +16,7 @@
 4. [dbt Model Pattern](#dbt)
 5. [Airflow DAG Template](#airflow)
 6. [Data Validation with Pandera / Great Expectations](#validation)
+7. [UUID for Pipeline Idempotency and Row Identity](#uuid)
 
 ---
 
@@ -444,4 +445,277 @@ def validate_dataframe(df: pd.DataFrame, schema: pa.DataFrameSchema) -> pd.DataF
         return validated
     except pa.errors.SchemaErrors as e:
         raise ValueError(f"Schema validation failed:\n{e.failure_cases}") from e
+
+---
+
+## 7. UUID for Pipeline Idempotency and Row Identity {#uuid}
+
+> **References**: Kleppmann, M. (2017). *Designing Data-Intensive Applications*. O'Reilly,
+> pp. 478–491 (idempotency and exactly-once semantics). · RFC 9562 (2024).
+> *A Universally Unique IDentifier (UUID) URN Namespace*. IETF.
+> · Python `uuid` module documentation. https://docs.python.org/3/library/uuid.html
+
+UUID solves two distinct ETL problems: **run identity** (which pipeline execution produced this record?) and **row identity** (is this the same logical record as one we already loaded?). The UUID version chosen determines whether the solution is idempotent.
+
+### UUID Versions for ETL
+
+| Version | Deterministic? | ETL Use |
+|---------|---------------|---------|
+| v4 | No (random) | Pipeline run IDs, audit log entries, one-off surrogate keys |
+| v5 | Yes (SHA-1 hash) | Idempotent row surrogate keys derived from source composite keys |
+
+Use v4 when uniqueness is the only requirement. Use v5 when the same source record must always produce the same surrogate key across re-runs.
+
+### Pipeline Run Identity (UUID v4)
+
+Every pipeline execution gets a run-level UUID stamped onto every output row. This enables lineage, re-processing, and audit.
+
+```python
+from __future__ import annotations
+
+import uuid
+import logging
+from datetime import datetime, timezone
+from typing import Any
+
+import pandas as pd
+import polars as pl
+
+logger = logging.getLogger(__name__)
+
+
+def create_pipeline_run_id() -> str:
+    """Generate a UUID v4 string to identify this pipeline execution.
+
+    Returns:
+        Lowercase hyphenated UUID string, e.g.
+        'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'.
+    """
+    return str(uuid.uuid4())
+
+
+def stamp_run_metadata(
+    df: pd.DataFrame,
+    run_id: str,
+    source_system: str,
+) -> pd.DataFrame:
+    """Attach pipeline run metadata columns to every row.
+
+    Args:
+        df: Input DataFrame to stamp.
+        run_id: UUID v4 string identifying this pipeline execution.
+        source_system: Logical name of the upstream source (e.g. 'salesforce_crm').
+
+    Returns:
+        DataFrame with added columns: _run_id, _source_system, _loaded_at.
+    """
+    return df.assign(
+        _run_id=run_id,
+        _source_system=source_system,
+        _loaded_at=datetime.now(tz=timezone.utc),
+    )
+
+
+# Usage in a pipeline:
+def run_pipeline(source_df: pd.DataFrame) -> pd.DataFrame:
+    """Example pipeline stamping every row with run identity."""
+    run_id = create_pipeline_run_id()
+    logger.info("Pipeline run started", extra={"run_id": run_id})
+
+    result = (
+        source_df
+        .pipe(stamp_run_metadata, run_id=run_id, source_system="erp_orders")
+    )
+    logger.info("Pipeline run complete", extra={"run_id": run_id, "rows": len(result)})
+    return result
+```
+
+### Idempotent Row Keys (UUID v5)
+
+UUID v5 produces the same output for the same (namespace, name) input. This makes it the correct tool for idempotent surrogate key generation: re-running the pipeline against the same source data produces identical UUIDs, enabling safe upserts with no phantom duplicates.
+
+```python
+import uuid
+from typing import Sequence
+
+import pandas as pd
+import polars as pl
+
+# Fixed namespace UUID for this pipeline/domain.
+# Generate once with uuid.uuid4() and hardcode — it is a constant, not a secret.
+ORDERS_NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+
+
+def make_surrogate_key(namespace: uuid.UUID, *parts: str) -> str:
+    """Generate a deterministic UUID v5 from a namespace and composite key parts.
+
+    Args:
+        namespace: Fixed UUID namespace for this domain/pipeline.
+        *parts: String components of the natural/composite key.
+
+    Returns:
+        Lowercase hyphenated UUID v5 string.
+
+    Example:
+        >>> make_surrogate_key(ORDERS_NAMESPACE, "salesforce", "ORD-00123", "2024-01-15")
+        '...'  # always the same string for the same inputs
+    """
+    composite = ":".join(parts)
+    return str(uuid.uuid5(namespace, composite))
+
+
+def assign_surrogate_keys_pandas(
+    df: pd.DataFrame,
+    namespace: uuid.UUID,
+    key_columns: Sequence[str],
+    output_col: str = "surrogate_key",
+) -> pd.DataFrame:
+    """Add a deterministic UUID v5 surrogate key column to a Pandas DataFrame.
+
+    Args:
+        df: Input DataFrame.
+        namespace: Fixed UUID namespace for this domain.
+        key_columns: Column names whose concatenated values form the natural key.
+        output_col: Name for the new surrogate key column.
+
+    Returns:
+        DataFrame with surrogate key column prepended.
+    """
+    df = df.copy()
+    df[output_col] = df[key_columns].apply(
+        lambda row: make_surrogate_key(namespace, *row.astype(str).tolist()),
+        axis=1,
+    )
+    return df
+
+
+def assign_surrogate_keys_polars(
+    df: pl.DataFrame,
+    namespace: uuid.UUID,
+    key_columns: Sequence[str],
+    output_col: str = "surrogate_key",
+) -> pl.DataFrame:
+    """Add a deterministic UUID v5 surrogate key column to a Polars DataFrame.
+
+    Args:
+        df: Input Polars DataFrame.
+        namespace: Fixed UUID namespace for this domain.
+        key_columns: Column names whose concatenated values form the natural key.
+        output_col: Name for the new surrogate key column.
+
+    Returns:
+        DataFrame with surrogate key column.
+    """
+    surrogate_keys = [
+        make_surrogate_key(namespace, *[str(row[col]) for col in key_columns])
+        for row in df.iter_rows(named=True)
+    ]
+    return df.with_columns(pl.Series(name=output_col, values=surrogate_keys))
+
+
+# Example: orders ETL with idempotent surrogate keys
+def transform_orders(raw_df: pd.DataFrame) -> pd.DataFrame:
+    """Transform raw orders, assigning idempotent surrogate keys.
+
+    The surrogate key is derived from (source_system, order_id, order_date),
+    ensuring the same source record always maps to the same warehouse key.
+    """
+    return assign_surrogate_keys_pandas(
+        df=raw_df,
+        namespace=ORDERS_NAMESPACE,
+        key_columns=["source_system", "order_id", "order_date"],
+        output_col="order_surrogate_key",
+    )
+```
+
+### Deduplication Using UUID v5
+
+Because v5 UUIDs are deterministic, duplicate source records produce the same UUID. Drop on the surrogate key column to deduplicate idempotently.
+
+```python
+import pandas as pd
+import polars as pl
+
+
+def deduplicate_by_surrogate_key_pandas(
+    df: pd.DataFrame,
+    key_col: str = "surrogate_key",
+    keep: str = "last",
+) -> pd.DataFrame:
+    """Deduplicate a DataFrame by its surrogate key, keeping the most recent row.
+
+    Args:
+        df: DataFrame with a surrogate_key column assigned via UUID v5.
+        key_col: Name of the surrogate key column.
+        keep: 'first' or 'last' — which duplicate to retain.
+
+    Returns:
+        Deduplicated DataFrame.
+    """
+    before = len(df)
+    df = df.drop_duplicates(subset=[key_col], keep=keep)
+    dropped = before - len(df)
+    if dropped:
+        import logging
+        logging.getLogger(__name__).warning(
+            "Dropped %d duplicate rows on surrogate key '%s'", dropped, key_col
+        )
+    return df
+
+
+def deduplicate_by_surrogate_key_polars(
+    df: pl.DataFrame,
+    key_col: str = "surrogate_key",
+) -> pl.DataFrame:
+    """Deduplicate a Polars DataFrame by its surrogate key (keeps last occurrence)."""
+    return df.unique(subset=[key_col], keep="last", maintain_order=True)
+```
+
+### UUID in Upsert Patterns (Pandas → SQL)
+
+```python
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+
+def upsert_orders(engine: Engine, df: pd.DataFrame) -> None:
+    """Upsert orders DataFrame into PostgreSQL using UUID surrogate key.
+
+    Uses INSERT ... ON CONFLICT (surrogate_key) DO UPDATE to safely
+    re-run the pipeline without creating duplicate rows.
+
+    Args:
+        engine: SQLAlchemy engine connected to the target database.
+        df: DataFrame with surrogate_key (UUID v5), order data columns.
+    """
+    records = df.to_dict(orient="records")
+    upsert_sql = text("""
+        INSERT INTO orders_fact (
+            order_surrogate_key,
+            source_system,
+            order_id,
+            order_date,
+            customer_id,
+            total_amount,
+            _run_id,
+            _loaded_at
+        ) VALUES (
+            :order_surrogate_key,
+            :source_system,
+            :order_id,
+            :order_date,
+            :customer_id,
+            :total_amount,
+            :_run_id,
+            :_loaded_at
+        )
+        ON CONFLICT (order_surrogate_key)
+        DO UPDATE SET
+            total_amount  = EXCLUDED.total_amount,
+            _run_id       = EXCLUDED._run_id,
+            _loaded_at    = EXCLUDED._loaded_at
+    """)
+    with engine.begin() as conn:
+        conn.execute(upsert_sql, records)
+```
 ```

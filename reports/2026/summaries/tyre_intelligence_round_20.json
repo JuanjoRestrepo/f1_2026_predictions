@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "20.0s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Exploiting Interlagos' low 20.0-second pit loss delta and 30% overtake difficulty, the majority of the top five executed a reactive four-stint I-S-S-I strategy to optimize wet-to-dry crossover windows while mitigating severe thermal degradation on the soft compound. Conversely, while Russell gambled on a consolidated three-stint I-S-I alternative to preserve track position, the high 65% Safety Car deployment probability and manageable pit loss time ultimately rewarded drivers who took an extra stop for fresh slick rubber prior to the late-race deluge.",
+  "proven_strategy_insight": "Exploiting a minimal 20.0-second pit loss window and high thermal degradation on the Soft compound during dynamic track transitions, the majority of the top five\u2014including Norris, Verstappen, Hadjar, and Antonelli\u2014converged on an aggressive four-stint I-S-S-I strategy to optimize pace deltas across wet-to-dry-to-wet conditions. Conversely, Russell executed a consolidated three-stint I-S-I variation, but the prevailing I-S-S-I framework proved superior on this permanent layout, as a low 30% overtake difficulty rating combined with a 65% Safety Car probability allowed drivers to refresh thermally compromised slick tyres without sustaining critical track position penalties.",
   "drivers": [
     {
       "driver": "NOR",
