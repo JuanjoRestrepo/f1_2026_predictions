@@ -5,7 +5,7 @@
   "winning_strategy": "M\u2192H (1-stop)",
   "avg_pit_stop": "21.0s",
   "weather_intelligence": null,
-  "proven_strategy_insight": "Strategic Intelligence Report: Telemetry analysis of stint-loading and compound degradation for the Las Vegas Grand Prix is currently being synchronized with AI predictive models. Full strategic narrative will be available shortly.",
+  "proven_strategy_insight": "Driven by a low 30 percent overtaking probability and high track-position sensitivity, four of the top five finishers\u2014including Verstappen, Norris, and Piastri\u2014converged on an aggressive Soft-Medium stint strategy to secure early circuit control while managing mechanical tyre wear across a compact 21.0-second pit loss window. Conversely, Antonelli executed an offset Medium-Soft profile, effectively hedging against the 60 percent Safety Car likelihood to leverage superior late-race compound performance during the final stint phase.",
   "drivers": [
     {
       "driver": "VER",
