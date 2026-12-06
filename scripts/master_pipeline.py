@@ -55,6 +55,42 @@ DEFAULT_GEMINI_DELAY_SECONDS = 10
 
 logger = get_logger(__name__)
 
+
+def _load_by_event_name_fallback(
+    year: int, event_name: str, session: Any
+) -> tuple[Any, bool]:
+    """Retry a race load by event name when the round lookup has no laps.
+
+    Our curated 2026 calendar can place an event on a different round than the
+    upstream FastF1 schedule (for example, Bahrain is round 16 here but a
+    different round upstream). In that case a completed race looks like a
+    pre-race one: the actual insight stays a placeholder and telemetry degrades
+    to geometry only. FastF1 resolves event names independently of the round,
+    so a best-effort second lookup keeps the post-race path working.
+    """
+    if not event_name:
+        return session, False
+
+    try:
+        fallback_session = fastf1.get_session(year, event_name, "R")
+        fallback_session.load(laps=True, telemetry=False, weather=False)
+        if not fallback_session.laps.empty:
+            logger.info(
+                "Round lookup returned no laps for %s; loaded the completed "
+                "session by event name instead.",
+                event_name,
+            )
+            return fallback_session, True
+    except Exception as exc:
+        logger.info(
+            "Event-name fallback for %s did not return a completed session: %s",
+            event_name,
+            exc,
+        )
+
+    return session, False
+
+
 # Professional F1 2026 Color Palette
 TEAM_COLORS = {
     "Mercedes": "#27F4D2",
@@ -773,6 +809,13 @@ def main() -> None:
         logger.info("Post-race data not yet available (expected on Friday): %s", e)
         session.load(laps=False, telemetry=False, weather=False)
         is_post_race = False
+
+    # Calendar-drift safety: retry by event name when the round lookup found no
+    # laps. See _load_by_event_name_fallback for the full rationale.
+    if not is_post_race:
+        session, is_post_race = _load_by_event_name_fallback(
+            args.year, race_info["name"], session
+        )
 
     # ── External weather override (pre-race forecast mode) ────────────────────
     # When running pre-race (Friday forecast), FastF1 has no historical weather
