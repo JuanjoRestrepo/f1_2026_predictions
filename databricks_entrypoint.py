@@ -1124,7 +1124,15 @@ def _export_circuit_dna(season_dir: pathlib.Path) -> pathlib.Path | None:
                 "%s not found; skipping Circuit DNA export.", _CIRCUIT_DNA_TABLE
             )
             return None
-        rows = spark.table(_CIRCUIT_DNA_TABLE).toJSON().collect()
+        # Serverless Spark Connect does not implement DataFrame.toJSON(), so
+        # serialise in SQL and collect one JSON string per row.
+        rows = [
+            row[0]
+            for row in spark.sql(
+                # Table name is a module constant, never user input.
+                f"SELECT to_json(struct(*)) AS row_json FROM {_CIRCUIT_DNA_TABLE}"  # noqa: S608
+            ).collect()
+        ]
     except Exception as exc:
         logger.info("Circuit DNA export skipped: %s", exc)
         return None
