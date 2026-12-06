@@ -1096,6 +1096,50 @@ def run_report(
     logger.info("=" * 60)
 
 
+#: Curated circuit-history table exported for the dashboard's Circuit DNA panel.
+_CIRCUIT_DNA_TABLE = "formula1.gold.circuit_dna_2026"
+
+
+def _export_circuit_dna(season_dir: pathlib.Path) -> pathlib.Path | None:
+    """Write the curated Circuit DNA table into the dashboard bundle as JSON.
+
+    The export task runs as a Spark Python task, so a session exists in
+    production. The function is deliberately best-effort: a missing table, a
+    permission error or a local run without pyspark logs and returns ``None``
+    instead of failing the publish. The dashboard panel simply hides when the
+    artifact is absent.
+
+    Args:
+        season_dir: Bundle season directory (``.../dashboard_bundle/<season>``).
+
+    Returns:
+        The written path, or ``None`` when the export was skipped.
+    """
+    try:
+        from pyspark.sql import SparkSession
+
+        spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+        if not spark.catalog.tableExists(_CIRCUIT_DNA_TABLE):
+            logger.info(
+                "%s not found; skipping Circuit DNA export.", _CIRCUIT_DNA_TABLE
+            )
+            return None
+        rows = spark.table(_CIRCUIT_DNA_TABLE).toJSON().collect()
+    except Exception as exc:
+        logger.info("Circuit DNA export skipped: %s", exc)
+        return None
+
+    if not rows:
+        logger.info("Circuit DNA table is empty; skipping export.")
+        return None
+
+    season_dir.mkdir(parents=True, exist_ok=True)
+    target = season_dir / f"circuit_dna_{season_dir.name}.json"
+    target.write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
+    logger.info("Exported %d Circuit DNA rows to %s", len(rows), target)
+    return target
+
+
 def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> None:
     """Publish the season's dashboard artifacts to S3-compatible storage.
 
@@ -1129,6 +1173,11 @@ def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> Non
     bundle = volume_bundle_root(catalog, schema)
     source = bundle if (bundle / str(season)).exists() else PROJECT_ROOT / "reports"
     logger.info("Publishing dashboard bundle from %s", source)
+
+    if source == bundle:
+        # Refresh the curated circuit-history artifact on every publish so the
+        # dashboard never serves a DNA snapshot that predates the bundle.
+        _export_circuit_dna(bundle / str(season))
 
     try:
         summary = publish_dashboard_data(source, season)

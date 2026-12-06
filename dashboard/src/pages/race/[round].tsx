@@ -11,6 +11,7 @@ import { GapToLeaderChart } from "../../components/GapToLeaderChart";
 import { PitStopEfficiency } from "../../components/PitStopEfficiency";
 import { ChampionshipProgression } from "../../components/ChampionshipProgression";
 import { TelemetryAndTrackMap } from "../../components/TelemetryAndTrackMap";
+import { CircuitDNA } from "../../components/CircuitDNA";
 import { RaceSelector } from "../../components/RaceSelector";
 import {
   getRaceSummary,
@@ -25,6 +26,7 @@ import {
   getPitStopEfficiency,
   getChampionshipStandings,
   getTelemetryTrack,
+  getCircuitDna,
   getAvailableRaces,
   getFullCalendar,
   type PredictionRow,
@@ -35,6 +37,7 @@ import {
   type PitStopEfficiencyData,
   type ChampionshipStandingsData,
   type TelemetryTrackData,
+  type CircuitDnaRow,
   type RaceInfo
 } from "../../utils/fileReader";
 
@@ -61,6 +64,7 @@ interface RacePageProps {
   pitStopEfficiency: PitStopEfficiencyData | null;
   championshipStandings: ChampionshipStandingsData | null;
   telemetryTrack: TelemetryTrackData | null;
+  circuitDna: CircuitDnaRow | null;
 }
 
 export async function getStaticPaths() {
@@ -100,9 +104,11 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
   const pitStopEfficiency = getPitStopEfficiency(year, roundNum);
   const championshipStandings = getChampionshipStandings(year, roundNum);
   const telemetryTrack = getTelemetryTrack(year, roundNum);
+  const circuitDna =
+    getCircuitDna(year)?.find((row) => row.round === roundNum) ?? null;
 
   return {
-    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack },
+    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack, circuitDna },
     revalidate: 3600,
   };
 }
@@ -124,7 +130,8 @@ export default function RacePage({
   gapToLeader,
   pitStopEfficiency,
   championshipStandings,
-  telemetryTrack
+  telemetryTrack,
+  circuitDna
 }: RacePageProps) {
   const hasActualData = actualResults && actualResults.length > 0;
   const defaultView = hasActualData ? "actual" : "predicted";
@@ -344,6 +351,18 @@ export default function RacePage({
               </h3>
               <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
                 <TelemetryAndTrackMap data={telemetryTrack} />
+              </div>
+            </div>
+          )}
+
+          {/* ── Circuit DNA (curated formula1 catalog, hybrid era) ───────────── */}
+          {circuitDna && circuitDna.has_history && (
+            <div>
+              <h3 className="text-sm md:text-base font-bold uppercase tracking-widest text-f1red mb-4">
+                Circuit DNA
+              </h3>
+              <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
+                <CircuitDNA data={circuitDna} />
               </div>
             </div>
           )}
