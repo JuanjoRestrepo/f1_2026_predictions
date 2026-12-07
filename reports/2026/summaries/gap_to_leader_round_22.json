@@ -1,0 +1,13 @@
+{
+  "event": "Qatar Grand Prix",
+  "year": 2026,
+  "total_laps": 0,
+  "safety_car_laps": [
+    {
+      "start_lap": 57,
+      "end_lap": 57,
+      "type": "RED"
+    }
+  ],
+  "drivers": []
+}
