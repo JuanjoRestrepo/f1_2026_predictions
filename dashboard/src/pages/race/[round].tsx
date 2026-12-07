@@ -12,6 +12,7 @@ import { PitStopEfficiency } from "../../components/PitStopEfficiency";
 import { ChampionshipProgression } from "../../components/ChampionshipProgression";
 import { TelemetryAndTrackMap } from "../../components/TelemetryAndTrackMap";
 import { CircuitDNA } from "../../components/CircuitDNA";
+import { ConstructorsBattle } from "../../components/ConstructorsBattle";
 import { RaceSelector } from "../../components/RaceSelector";
 import {
   getRaceSummary,
@@ -315,6 +316,27 @@ export default function RacePage({
               </h3>
               <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
                 <ChampionshipProgression data={championshipStandings} />
+              </div>
+            </div>
+          )}
+
+          {/* ── The Battle for the Constructors (Lap-by-Lap Points Gap) ───────── */}
+          {(lapPositions || predictedLapPositions) && (
+            <div>
+              <h3 className="text-sm md:text-base font-bold uppercase tracking-widest text-f1red mb-4">
+                Constructors&apos; Battle
+              </h3>
+              <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
+                <ConstructorsBattle
+                  eventName={race.name}
+                  year={race.year}
+                  lapPositions={lapPositions}
+                  predictedLapPositions={predictedLapPositions}
+                  actualResults={actualResults}
+                  predictions={predictions}
+                  championshipStandings={championshipStandings}
+                  safetyCarWindows={gapToLeader?.safety_car_laps ?? []}
+                />
               </div>
             </div>
           )}

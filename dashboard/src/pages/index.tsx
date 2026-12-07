@@ -1,12 +1,19 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Calendar, ChevronRight, Activity, MapPin, Clock } from "lucide-react";
-import { getAvailableRaces, getFullCalendar, type RaceInfo } from "../utils/fileReader";
+import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy } from "lucide-react";
+import {
+  getAvailableRaces,
+  getFullCalendar,
+  getChampionshipStandings,
+  type RaceInfo,
+  type ChampionshipStandingsData,
+} from "../utils/fileReader";
 
 interface HomeProps {
   availableRaces: RaceInfo[];
   fullCalendar: RaceInfo[];
+  latestStandings: ChampionshipStandingsData | null;
 }
 
 export async function getStaticProps() {
@@ -14,10 +21,22 @@ export async function getStaticProps() {
   const availableRaces = getAvailableRaces(year);
   const fullCalendar = getFullCalendar(year);
 
+  let latestStandings: ChampionshipStandingsData | null = null;
+  for (let i = availableRaces.length - 1; i >= 0; i--) {
+    const r = availableRaces[i];
+    if (!r) continue;
+    const s = getChampionshipStandings(year, r.round);
+    if (s && s.constructors.length > 0) {
+      latestStandings = s;
+      break;
+    }
+  }
+
   return {
     props: {
       availableRaces,
       fullCalendar,
+      latestStandings,
     },
     revalidate: 3600, // revalidate every hour
   };
@@ -71,7 +90,11 @@ function CountdownTimer({ targetDate }: { targetDate: string }) {
   );
 }
 
-export default function Home({ availableRaces, fullCalendar }: HomeProps) {
+export default function Home({
+  availableRaces,
+  fullCalendar,
+  latestStandings,
+}: HomeProps) {
   // Find current or next upcoming race dynamically: compare race day end to start of today.
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -238,6 +261,72 @@ export default function Home({ availableRaces, fullCalendar }: HomeProps) {
       </section>
 
       {/* Calendar Grid */}
+      {/* Constructors Championship Table */}
+      {latestStandings && latestStandings.constructors.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-12">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <Trophy className="text-yellow-400" size={24} />
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight text-white">
+                  Constructors&apos; Championship
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Standings after {latestStandings.event} (R{latestStandings.round})
+                </p>
+              </div>
+            </div>
+            <Link
+              href={`/race/${latestStandings.round}`}
+              className="inline-flex items-center text-xs font-bold uppercase tracking-wider text-f1red hover:text-red-400 transition-colors"
+            >
+              View Constructors&apos; Battle <ChevronRight size={14} className="ml-1" />
+            </Link>
+          </div>
+
+          <div className="rounded-xl bg-f1dark border border-gray-800 overflow-hidden shadow-xl">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-black/40 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-800">
+                  <tr>
+                    <th className="py-3 px-4 w-16">Pos</th>
+                    <th className="py-3 px-4">Constructor</th>
+                    <th className="py-3 px-4 text-right">Points</th>
+                    <th className="py-3 px-4 text-right">Gap to P1</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-800/60">
+                  {latestStandings.constructors.map((c) => {
+                    const leaderPts = latestStandings.constructors[0]?.points ?? c.points;
+                    const gap = leaderPts - c.points;
+                    return (
+                      <tr key={c.team} className="hover:bg-white/[0.02] transition-colors">
+                        <td className="py-3 px-4 font-bold text-gray-300">P{c.position}</td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className="w-1.5 h-5 rounded-sm"
+                              style={{ background: c.color }}
+                            />
+                            <span className="font-semibold text-white">{c.team}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-white">
+                          {c.points.toFixed(0)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-gray-400">
+                          {gap === 0 ? "—" : `-${gap.toFixed(0)}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="max-w-7xl mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-8">
           <div>
