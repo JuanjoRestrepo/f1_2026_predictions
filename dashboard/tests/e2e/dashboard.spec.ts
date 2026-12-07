@@ -8,7 +8,9 @@ test.describe("F1 2026 Dashboard E2E", () => {
     });
     page.on("pageerror", (err) => errors.push(err.message));
 
-    await page.goto("/");
+    const response = await page.goto("/");
+    expect(response?.headers()["x-frame-options"]).toBe("DENY");
+    expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     expect(errors).toEqual([]);
   });

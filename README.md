@@ -14,6 +14,8 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🔬 **Season Rollover and Features (ADR-002)**: The feasibility review of advanced telemetry features, the cross-season prior model, and the ordered enrichment roadmap are in [docs/ADR-002_SEASON_ROLLOVER_AND_FEATURES.md](docs/ADR-002_SEASON_ROLLOVER_AND_FEATURES.md). Proposed; authorizes no implementation.
 
+🔐 **Security, R2 Storage & Rotation Runbook**: End-to-end security controls, Cloudflare R2 cutover (`F1_S3_*`), Databricks Service Principal setup, and 90-day credential rotation are documented in [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
+
 ---
 
 ## 📸 Platform Interface Preview
