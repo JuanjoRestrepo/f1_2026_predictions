@@ -67,9 +67,7 @@ directional, not definitive.
 ## Run
 
 ```bash
-python databricks/formula1_enrichment/run.py
+python databricks/formula1_enrichment/run.py --profile f1_personal
 ```
 
-The runner uses the default Databricks CLI profile, starts the serverless
-warehouse if needed, executes each SQL file in order, and prints the row count
-of every target table. It is idempotent.
+The runner loads `.env` (supporting `DATABRICKS_CONFIG_PROFILE=f1_personal`), verifies that the resolved workspace matches `https://dbc-10b40c30-2dab.cloud.databricks.com` before executing any SQL, starts the serverless warehouse if needed, executes each SQL file in order, and prints the row count of every target table. It is idempotent.
