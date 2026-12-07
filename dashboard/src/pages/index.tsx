@@ -261,18 +261,20 @@ export default function Home({
       </section>
 
       {/* Calendar Grid */}
-      {/* Constructors Championship Table */}
-      {latestStandings && latestStandings.constructors.length > 0 && (
+      {/* Championships Standings (Constructors + Drivers) */}
+      {latestStandings &&
+        (latestStandings.constructors.length > 0 ||
+          latestStandings.drivers.length > 0) && (
         <section className="max-w-7xl mx-auto px-4 pt-12">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-3">
               <Trophy className="text-yellow-400" size={24} />
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-white">
-                  Constructors&apos; Championship
+                  2026 Championship Standings
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Standings after {latestStandings.event} (R{latestStandings.round})
+                  Official standings after {latestStandings.event} (R{latestStandings.round})
                 </p>
               </div>
             </div>
@@ -284,45 +286,114 @@ export default function Home({
             </Link>
           </div>
 
-          <div className="rounded-xl bg-f1dark border border-gray-800 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-black/40 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-800">
-                  <tr>
-                    <th className="py-3 px-4 w-16">Pos</th>
-                    <th className="py-3 px-4">Constructor</th>
-                    <th className="py-3 px-4 text-right">Points</th>
-                    <th className="py-3 px-4 text-right">Gap to P1</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-800/60">
-                  {latestStandings.constructors.map((c) => {
-                    const leaderPts = latestStandings.constructors[0]?.points ?? c.points;
-                    const gap = leaderPts - c.points;
-                    return (
-                      <tr key={c.team} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-3 px-4 font-bold text-gray-300">P{c.position}</td>
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className="w-1.5 h-5 rounded-sm"
-                              style={{ background: c.color }}
-                            />
-                            <span className="font-semibold text-white">{c.team}</span>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-white">
-                          {c.points.toFixed(0)}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-gray-400">
-                          {gap === 0 ? "—" : `-${gap.toFixed(0)}`}
-                        </td>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Drivers' Championship Table */}
+            {latestStandings.drivers.length > 0 && (
+              <div className="rounded-xl bg-f1dark border border-gray-800 overflow-hidden shadow-xl">
+                <div className="px-4 py-3 border-b border-gray-800 bg-black/30 flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                    Drivers&apos; Championship
+                  </h3>
+                  <span className="text-[11px] font-mono text-gray-500">
+                    Top {latestStandings.drivers.length}
+                  </span>
+                </div>
+                <div className="overflow-x-auto max-h-[440px] overflow-y-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-black/40 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-800 sticky top-0">
+                      <tr>
+                        <th className="py-2.5 px-4 w-14">Pos</th>
+                        <th className="py-2.5 px-4">Driver</th>
+                        <th className="py-2.5 px-4">Team</th>
+                        <th className="py-2.5 px-4 text-right">Pts</th>
+                        <th className="py-2.5 px-4 text-right">Gap</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody className="divide-y divide-gray-800/60">
+                      {latestStandings.drivers.map((d) => {
+                        const leaderPts = latestStandings.drivers[0]?.points ?? d.points;
+                        const gap = leaderPts - d.points;
+                        return (
+                          <tr key={d.driver} className="hover:bg-white/[0.02] transition-colors">
+                            <td className="py-2.5 px-4 font-bold text-gray-300">P{d.position}</td>
+                            <td className="py-2.5 px-4">
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className="w-1.5 h-4 rounded-sm"
+                                  style={{ background: d.color }}
+                                />
+                                <span className="font-mono font-bold text-white">{d.driver}</span>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-4 text-xs text-gray-400 truncate max-w-[140px]">
+                              {d.team}
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono font-bold text-white">
+                              {d.points.toFixed(0)}
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono text-xs text-gray-400">
+                              {gap === 0 ? "—" : `-${gap.toFixed(0)}`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Constructors' Championship Table */}
+            {latestStandings.constructors.length > 0 && (
+              <div className="rounded-xl bg-f1dark border border-gray-800 overflow-hidden shadow-xl">
+                <div className="px-4 py-3 border-b border-gray-800 bg-black/30 flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                    Constructors&apos; Championship
+                  </h3>
+                  <span className="text-[11px] font-mono text-gray-500">
+                    {latestStandings.constructors.length} Teams
+                  </span>
+                </div>
+                <div className="overflow-x-auto max-h-[440px] overflow-y-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-black/40 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-800 sticky top-0">
+                      <tr>
+                        <th className="py-2.5 px-4 w-14">Pos</th>
+                        <th className="py-2.5 px-4">Constructor</th>
+                        <th className="py-2.5 px-4 text-right">Pts</th>
+                        <th className="py-2.5 px-4 text-right">Gap</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-800/60">
+                      {latestStandings.constructors.map((c) => {
+                        const leaderPts = latestStandings.constructors[0]?.points ?? c.points;
+                        const gap = leaderPts - c.points;
+                        return (
+                          <tr key={c.team} className="hover:bg-white/[0.02] transition-colors">
+                            <td className="py-2.5 px-4 font-bold text-gray-300">P{c.position}</td>
+                            <td className="py-2.5 px-4">
+                              <div className="flex items-center gap-3">
+                                <span
+                                  className="w-1.5 h-5 rounded-sm"
+                                  style={{ background: c.color }}
+                                />
+                                <span className="font-semibold text-white">{c.team}</span>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono font-bold text-white">
+                              {c.points.toFixed(0)}
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono text-xs text-gray-400">
+                              {gap === 0 ? "—" : `-${gap.toFixed(0)}`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
