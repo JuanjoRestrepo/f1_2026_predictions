@@ -62,21 +62,30 @@ def _get_s3_client() -> "botocore.client.S3":  # type: ignore[name-defined]  # n
 
     import os
 
-    endpoint_url = os.environ.get("SUPABASE_S3_ENDPOINT_URL")
-    access_key = os.environ.get("SUPABASE_S3_ACCESS_KEY")
-    secret_key = os.environ.get("SUPABASE_S3_SECRET_KEY")
+    endpoint_url = os.environ.get("F1_S3_ENDPOINT_URL") or os.environ.get(
+        "SUPABASE_S3_ENDPOINT_URL"
+    )
+    access_key = os.environ.get("F1_S3_ACCESS_KEY") or os.environ.get(
+        "SUPABASE_S3_ACCESS_KEY"
+    )
+    secret_key = os.environ.get("F1_S3_SECRET_KEY") or os.environ.get(
+        "SUPABASE_S3_SECRET_KEY"
+    )
     # Signing region. AWS defaults are fine for AWS and for most S3-compatible
     # providers, but Cloudflare R2 documents ``auto`` as its region and rejects
-    # some presigned requests otherwise. Optional so existing deployments do not
-    # need to change anything.
-    region_name = os.environ.get("SUPABASE_S3_REGION") or "us-east-1"
+    # some presigned requests otherwise.
+    region_name = (
+        os.environ.get("F1_S3_REGION")
+        or os.environ.get("SUPABASE_S3_REGION")
+        or "us-east-1"
+    )
 
     missing = [
         name
         for name, val in [
-            ("SUPABASE_S3_ENDPOINT_URL", endpoint_url),
-            ("SUPABASE_S3_ACCESS_KEY", access_key),
-            ("SUPABASE_S3_SECRET_KEY", secret_key),
+            ("F1_S3_ENDPOINT_URL / SUPABASE_S3_ENDPOINT_URL", endpoint_url),
+            ("F1_S3_ACCESS_KEY / SUPABASE_S3_ACCESS_KEY", access_key),
+            ("F1_S3_SECRET_KEY / SUPABASE_S3_SECRET_KEY", secret_key),
         ]
         if not val
     ]
@@ -88,16 +97,27 @@ def _get_s3_client() -> "botocore.client.S3":  # type: ignore[name-defined]  # n
         )
         raise ValueError(msg)
 
-    return boto3.client(
+    client = boto3.client(
         "s3",
         endpoint_url=endpoint_url,
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
-        # region_name is required by boto3 even for non-AWS endpoints.
-        # "us-east-1" is the default placeholder for S3-compatible APIs; set
-        # SUPABASE_S3_REGION=auto for Cloudflare R2.
         region_name=region_name,
     )
+    # Strip Expect: 100-continue which stalls PUTs on S3-compatible gateways
+    # such as Supabase Storage and Cloudflare R2.
+    client.meta.events.register(
+        "before-send.s3.*",
+        lambda request, **kwargs: _strip_expect_header(request),
+    )
+    return client
+
+
+def _strip_expect_header(request: object) -> None:
+    """Remove Expect header in-place without returning a value."""
+    headers = getattr(request, "headers", None)
+    if headers is not None and hasattr(headers, "pop"):
+        headers.pop("Expect", None)
 
 
 def get_s3_client() -> "botocore.client.S3":  # type: ignore[name-defined]  # noqa: F821

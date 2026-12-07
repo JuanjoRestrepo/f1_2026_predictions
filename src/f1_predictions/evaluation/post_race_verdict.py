@@ -51,6 +51,7 @@ class RaceVerdict:
     winner_correct: bool
     podium_accuracy_pct: float
     top10_accuracy_pct: float
+    spearman_rho: float = 0.0
     key_misses: list[str] = field(default_factory=list)
     # Accuracy classification. Left as "unknown" it is derived from MAE in
     # __post_init__; an explicit value ("preview", "unavailable", …) is
@@ -83,6 +84,7 @@ class RaceVerdict:
             "winner_correct": self.winner_correct,
             "podium_accuracy_pct": round(self.podium_accuracy_pct, 1),
             "top10_accuracy_pct": round(self.top10_accuracy_pct, 1),
+            "spearman_rho": round(self.spearman_rho, 4),
             "key_misses": self.key_misses,
             "status": self.status,
         }
@@ -283,10 +285,21 @@ def compute_verdict(
     actual_top10 = set(merged.nsmallest(10, "Position")["Abbreviation"].tolist())
     top10_accuracy = len(pred_top10 & actual_top10) / 10.0 * 100.0
 
+    # Spearman rank correlation between predicted and actual finishing order.
+    if len(merged) >= 2:
+        rho_raw = merged["Predicted_Position"].corr(
+            merged["Position"], method="spearman"
+        )
+        spearman_rho = float(rho_raw) if pd.notna(rho_raw) else 0.0
+    else:
+        spearman_rho = 0.0
+
     logger.info(
-        "Verdict: MAE=%.4fs | MAPE=%.2f%% | Winner=%s | Podium=%.0f%% | status=%s",
+        "Verdict: MAE=%.4fs | MAPE=%.2f%% | rho=%.3f | Winner=%s | "
+        "Podium=%.0f%% | status=%s",
         mae,
         mape,
+        spearman_rho,
         "✓" if winner_correct else "✗",
         podium_accuracy,
         verdict_status,
@@ -300,6 +313,52 @@ def compute_verdict(
         winner_correct=winner_correct,
         podium_accuracy_pct=podium_accuracy,
         top10_accuracy_pct=top10_accuracy,
+        spearman_rho=spearman_rho,
         key_misses=key_misses,
         status=verdict_status,
     )
+
+
+def log_verdict_to_mlflow(verdict: RaceVerdict, season: int) -> bool:
+    """Log post-race calibration metrics to MLflow (non-fatal).
+
+    Args:
+        verdict: Computed ``RaceVerdict`` for the completed round.
+        season: Championship year (e.g. ``2026``).
+
+    Returns:
+        ``True`` if metrics were logged, ``False`` if MLflow is unavailable or
+        logging failed.
+    """
+    try:
+        import math
+
+        import mlflow
+
+        mlflow.set_experiment(f"/Shared/f1_{season}_verdicts")
+        run_name = f"{season}_R{verdict.round:02d}_{verdict.gp_name}"
+        with mlflow.start_run(run_name=run_name):
+            metrics: dict[str, float] = {
+                "spearman_rho": verdict.spearman_rho,
+                "podium_accuracy_pct": verdict.podium_accuracy_pct,
+                "top10_accuracy_pct": verdict.top10_accuracy_pct,
+                "winner_correct": 1.0 if verdict.winner_correct else 0.0,
+            }
+            if not math.isnan(verdict.mae_lap_time_s):
+                metrics["mae_lap_time_s"] = verdict.mae_lap_time_s
+            if not math.isnan(verdict.mape_pct):
+                metrics["mape_pct"] = verdict.mape_pct
+            mlflow.log_metrics(metrics)
+            mlflow.set_tags(
+                {
+                    "season": str(season),
+                    "round": str(verdict.round),
+                    "gp_name": verdict.gp_name,
+                    "status": verdict.status,
+                }
+            )
+    except Exception as exc:
+        logger.warning("MLflow verdict logging skipped (non-fatal): %s", exc)
+        return False
+    else:
+        return True

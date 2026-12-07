@@ -17,9 +17,10 @@ resources:
         Race weekend orchestration: runs on race weekends (Fri-Mon) to ingest FastF1 telemetry,
         refresh Gold features, train the XGBoost champion model, and dispatch post-race verdicts.
 
-      # Quartz cron: Friday through Monday at 06:00 UTC (race weekend + post-race Monday)
+      # Quartz cron: Sunday and Monday at 06:00 UTC (post-race ingest & Monday verdict;
+      # Fri/Sat pre-race forecasts are handled by f1_2026_prerace_predictions_job).
       schedule:
-        quartz_cron_expression: "0 0 6 ? * FRI-MON"
+        quartz_cron_expression: "0 0 6 ? * SUN-MON"
         timezone_id: UTC
         pause_status: ${var.schedule_pause_status}
 
