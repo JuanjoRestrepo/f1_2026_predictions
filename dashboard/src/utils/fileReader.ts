@@ -759,3 +759,50 @@ export function getCircuitDna(year: number): CircuitDnaRow[] | null {
     return null;
   }
 }
+
+// ── Model Accuracy History ────────────────────────────────────────────────────
+
+export interface ModelAccuracyRound {
+  round: number;
+  event: string;
+  spearman_rho: number;
+  podium_accuracy_pct: number;
+  top10_accuracy_pct: number;
+  winner_correct: boolean;
+}
+
+export interface ModelAccuracySummary {
+  rounds_evaluated?: number;
+  avg_spearman_rho?: number;
+  avg_podium_accuracy_pct?: number;
+  avg_top10_accuracy_pct?: number;
+  winner_hit_rate_pct?: number;
+}
+
+export interface ModelAccuracyHistoryData {
+  year: number;
+  rounds: ModelAccuracyRound[];
+  summary: ModelAccuracySummary;
+}
+
+/**
+ * Reads ``model_accuracy_history.json`` for the seasonal calibration trend.
+ */
+export function getModelAccuracyHistory(
+  year: number
+): ModelAccuracyHistoryData | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      "summaries",
+      "model_accuracy_history.json"
+    );
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    return JSON.parse(raw) as ModelAccuracyHistoryData;
+  } catch (error) {
+    console.error("Failed to read model accuracy history:", error);
+    return null;
+  }
+}

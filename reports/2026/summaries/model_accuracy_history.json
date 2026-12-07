@@ -1,0 +1,188 @@
+{
+  "year": 2026,
+  "rounds": [
+    {
+      "round": 1,
+      "event": "Australian Grand Prix",
+      "spearman_rho": 0.7798,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 0.0,
+      "winner_correct": false
+    },
+    {
+      "round": 2,
+      "event": "Chinese Grand Prix",
+      "spearman_rho": 0.7129,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 10.0,
+      "winner_correct": true
+    },
+    {
+      "round": 3,
+      "event": "Japanese Grand Prix",
+      "spearman_rho": 0.7287,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 10.0,
+      "winner_correct": true
+    },
+    {
+      "round": 4,
+      "event": "Miami Grand Prix",
+      "spearman_rho": 0.8795,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 10.0,
+      "winner_correct": false
+    },
+    {
+      "round": 5,
+      "event": "Canadian Grand Prix",
+      "spearman_rho": 0.3247,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 50.0,
+      "winner_correct": false
+    },
+    {
+      "round": 6,
+      "event": "Monaco Grand Prix",
+      "spearman_rho": 0.2332,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 50.0,
+      "winner_correct": false
+    },
+    {
+      "round": 7,
+      "event": "Barcelona Grand Prix",
+      "spearman_rho": 0.4997,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 60.0,
+      "winner_correct": false
+    },
+    {
+      "round": 8,
+      "event": "Austrian Grand Prix",
+      "spearman_rho": 0.6386,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 70.0,
+      "winner_correct": false
+    },
+    {
+      "round": 9,
+      "event": "British Grand Prix",
+      "spearman_rho": 0.3936,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 60.0,
+      "winner_correct": false
+    },
+    {
+      "round": 10,
+      "event": "Belgian Grand Prix",
+      "spearman_rho": 0.4241,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 70.0,
+      "winner_correct": false
+    },
+    {
+      "round": 11,
+      "event": "Hungarian Grand Prix",
+      "spearman_rho": 0.45,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 60.0,
+      "winner_correct": true
+    },
+    {
+      "round": 12,
+      "event": "Dutch Grand Prix",
+      "spearman_rho": 0.6894,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 90.0,
+      "winner_correct": false
+    },
+    {
+      "round": 13,
+      "event": "Italian Grand Prix",
+      "spearman_rho": 0.7086,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 80.0,
+      "winner_correct": true
+    },
+    {
+      "round": 14,
+      "event": "Spanish Grand Prix",
+      "spearman_rho": 0.6635,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 70.0,
+      "winner_correct": true
+    },
+    {
+      "round": 15,
+      "event": "Azerbaijan Grand Prix",
+      "spearman_rho": 0.3224,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 50.0,
+      "winner_correct": false
+    },
+    {
+      "round": 16,
+      "event": "Bahrain Grand Prix",
+      "spearman_rho": 0.31,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 60.0,
+      "winner_correct": false
+    },
+    {
+      "round": 17,
+      "event": "Singapore Grand Prix",
+      "spearman_rho": 0.3924,
+      "podium_accuracy_pct": 0.0,
+      "top10_accuracy_pct": 70.0,
+      "winner_correct": false
+    },
+    {
+      "round": 18,
+      "event": "United States Grand Prix",
+      "spearman_rho": 0.7956,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 80.0,
+      "winner_correct": true
+    },
+    {
+      "round": 19,
+      "event": "Mexico City Grand Prix",
+      "spearman_rho": 0.8385,
+      "podium_accuracy_pct": 100.0,
+      "top10_accuracy_pct": 80.0,
+      "winner_correct": false
+    },
+    {
+      "round": 20,
+      "event": "S\u00e3o Paulo Grand Prix",
+      "spearman_rho": 0.8295,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 90.0,
+      "winner_correct": false
+    },
+    {
+      "round": 21,
+      "event": "Las Vegas Grand Prix",
+      "spearman_rho": 0.7211,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 80.0,
+      "winner_correct": false
+    },
+    {
+      "round": 22,
+      "event": "Qatar Grand Prix",
+      "spearman_rho": 0.8972,
+      "podium_accuracy_pct": 33.3,
+      "top10_accuracy_pct": 90.0,
+      "winner_correct": true
+    }
+  ],
+  "summary": {
+    "rounds_evaluated": 22,
+    "avg_spearman_rho": 0.6015,
+    "avg_podium_accuracy_pct": 27.2,
+    "avg_top10_accuracy_pct": 58.6,
+    "winner_hit_rate_pct": 31.8
+  }
+}

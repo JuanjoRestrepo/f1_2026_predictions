@@ -2,24 +2,29 @@ import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy } from "lucide-react";
+import { ModelAccuracyChart } from "../components/ModelAccuracyChart";
 import {
   getAvailableRaces,
   getFullCalendar,
   getChampionshipStandings,
+  getModelAccuracyHistory,
   type RaceInfo,
   type ChampionshipStandingsData,
+  type ModelAccuracyHistoryData,
 } from "../utils/fileReader";
 
 interface HomeProps {
   availableRaces: RaceInfo[];
   fullCalendar: RaceInfo[];
   latestStandings: ChampionshipStandingsData | null;
+  accuracyHistory: ModelAccuracyHistoryData | null;
 }
 
 export async function getStaticProps() {
   const year = 2026;
   const availableRaces = getAvailableRaces(year);
   const fullCalendar = getFullCalendar(year);
+  const accuracyHistory = getModelAccuracyHistory(year);
 
   let latestStandings: ChampionshipStandingsData | null = null;
   for (let i = availableRaces.length - 1; i >= 0; i--) {
@@ -37,6 +42,7 @@ export async function getStaticProps() {
       availableRaces,
       fullCalendar,
       latestStandings,
+      accuracyHistory,
     },
     revalidate: 3600, // revalidate every hour
   };
@@ -94,6 +100,7 @@ export default function Home({
   availableRaces,
   fullCalendar,
   latestStandings,
+  accuracyHistory,
 }: HomeProps) {
   // Find current or next upcoming race dynamically: compare race day end to start of today.
   const startOfToday = new Date();
@@ -395,6 +402,13 @@ export default function Home({
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {/* Model Calibration & Accuracy Trend */}
+      {accuracyHistory && accuracyHistory.rounds.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <ModelAccuracyChart data={accuracyHistory} />
         </section>
       )}
 

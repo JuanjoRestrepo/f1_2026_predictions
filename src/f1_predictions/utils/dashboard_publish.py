@@ -300,6 +300,20 @@ def publish_dashboard_data(
         ValueError: If no bucket can be resolved and there is data to publish.
     """
     season_dir = season_directory(reports_dir, season)
+    # Refresh seasonal model accuracy history before collecting artifacts.
+    try:
+        from f1_predictions.evaluation.accuracy_history import (
+            build_accuracy_history,
+            write_accuracy_history,
+        )
+
+        if (season_dir / "summaries").exists():
+            history = build_accuracy_history(reports_dir, season)
+            if history.get("rounds"):
+                write_accuracy_history(reports_dir, season)
+    except Exception as exc:
+        logger.warning("Failed to refresh model_accuracy_history.json: %s", exc)
+
     files = collect_dashboard_files(reports_dir, season)
     if not files:
         logger.warning(
@@ -307,10 +321,22 @@ def publish_dashboard_data(
         )
         return {"published": 0, "season": season, "files": []}
 
-    resolved_bucket = bucket_name or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    resolved_bucket = (
+        bucket_name
+        or os.environ.get("F1_S3_BUCKET_NAME")
+        or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    )
     if not resolved_bucket:
-        msg = "bucket_name must be provided or SUPABASE_S3_BUCKET_NAME must be set."
+        msg = (
+            "bucket_name must be provided or F1_S3_BUCKET_NAME / "
+            "SUPABASE_S3_BUCKET_NAME must be set."
+        )
         raise ValueError(msg)
+
+    from f1_predictions.utils.artifact_schemas import validate_artifact_file
+
+    for path in files:
+        validate_artifact_file(path)
 
     s3 = client if client is not None else get_s3_client()
 

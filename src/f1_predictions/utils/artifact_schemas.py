@@ -1,0 +1,160 @@
+"""Schema validation contracts for exported dashboard artifacts.
+
+Combines **Pandera** (for tabular CSV files such as ``predictions.csv``) and
+**Pydantic v2** (for nested JSON artifacts) to prevent malformed payloads from
+being uploaded to object storage and breaking Next.js ``next build``.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import pandera.pandas as pa
+from pydantic import BaseModel, Field
+
+from f1_predictions.utils.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
+# ── Pandera tabular schema for predictions.csv ────────────────────────────────
+
+PREDICTIONS_CSV_SCHEMA = pa.DataFrameSchema(
+    columns={
+        "Driver": pa.Column(str, pa.Check.str_length(min_value=2, max_value=5)),
+        "Team": pa.Column(str, pa.Check.str_length(min_value=1), required=False),
+        "predicted_laptime_xgb_s": pa.Column(
+            float, pa.Check.greater_than(0.0), coerce=True, required=False
+        ),
+    },
+    strict=False,
+)
+
+
+# ── Pydantic v2 contracts for published JSON artifacts ────────────────────────
+
+
+class ActualResultRow(BaseModel):
+    """Single classified driver row in ``actual_results_round_N.json``."""
+
+    driver: str = Field(min_length=1)
+    position: int | None = None
+    team: str = ""
+
+
+class ActualResultsPayload(BaseModel):
+    """Contract for ``actual_results_round_N.json``."""
+
+    results: list[ActualResultRow] = Field(min_length=1)
+
+
+class GapDriverPayload(BaseModel):
+    """Single driver gap series in ``gap_to_leader_round_N.json``."""
+
+    driver: str = Field(min_length=1)
+    gaps_s: dict[str, float]
+
+
+class GapToLeaderPayload(BaseModel):
+    """Contract for ``gap_to_leader_round_N.json``."""
+
+    event: str
+    year: int
+    total_laps: int = Field(ge=0)
+    drivers: list[GapDriverPayload]
+
+
+class PitStopTeamPayload(BaseModel):
+    """Team pit-stop summary in ``pit_stops_round_N.json``."""
+
+    team: str
+    stops: list[dict[str, Any]]
+
+
+class PitStopsPayload(BaseModel):
+    """Contract for ``pit_stops_round_N.json``."""
+
+    event: str
+    year: int
+    teams: list[PitStopTeamPayload]
+
+
+class ChampionshipStandingsPayload(BaseModel):
+    """Contract for ``championship_standings_round_N.json``."""
+
+    event: str
+    year: int
+    round: int = Field(ge=1)
+    drivers: list[dict[str, Any]]
+    constructors: list[dict[str, Any]]
+
+
+class TelemetryTrackPayload(BaseModel):
+    """Contract for ``telemetry_track_round_N.json``."""
+
+    event: str
+    year: int
+    round: int = Field(ge=1)
+    track_source: str
+    track_points: list[dict[str, Any]]
+    drivers: list[dict[str, Any]]
+
+
+class AccuracyRoundRow(BaseModel):
+    """Single round entry in ``model_accuracy_history.json``."""
+
+    round: int = Field(ge=1)
+    event: str
+    spearman_rho: float = Field(ge=-1.0, le=1.0)
+    podium_accuracy_pct: float = Field(ge=0.0, le=100.0)
+    top10_accuracy_pct: float = Field(ge=0.0, le=100.0)
+    winner_correct: bool
+
+
+class ModelAccuracyHistoryPayload(BaseModel):
+    """Contract for ``model_accuracy_history.json``."""
+
+    year: int
+    rounds: list[AccuracyRoundRow]
+    summary: dict[str, Any] = Field(default_factory=dict)
+
+
+def validate_artifact_file(path: Path) -> None:
+    """Validate a dashboard artifact file before uploading to S3/R2.
+
+    Args:
+        path: Local path to the artifact file.
+
+    Raises:
+        ValueError: If the file fails JSON/CSV parsing or schema validation.
+    """
+    name = path.name
+    if name == "predictions.csv":
+        df = pd.read_csv(path)
+        PREDICTIONS_CSV_SCHEMA.validate(df)
+        return
+
+    if not name.endswith(".json"):
+        return
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        msg = f"Invalid JSON in {path}: {exc}"
+        raise ValueError(msg) from exc
+
+    if name.startswith("actual_results_round_"):
+        normalized = {"results": payload} if isinstance(payload, list) else payload
+        ActualResultsPayload.model_validate(normalized)
+    elif name.startswith("gap_to_leader_round_"):
+        GapToLeaderPayload.model_validate(payload)
+    elif name.startswith("pit_stops_round_"):
+        PitStopsPayload.model_validate(payload)
+    elif name.startswith("championship_standings_round_"):
+        ChampionshipStandingsPayload.model_validate(payload)
+    elif name.startswith("telemetry_track_round_"):
+        TelemetryTrackPayload.model_validate(payload)
+    elif name == "model_accuracy_history.json":
+        ModelAccuracyHistoryPayload.model_validate(payload)
