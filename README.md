@@ -6,6 +6,8 @@
 
 A production-grade, end-to-end MLOps platform designed to predict Formula 1 race dynamics for the 2026 regulation era. This system combines state-of-the-art Gradient Boosting (XGBoost/LightGBM) with a high-fidelity interactive dashboard inspired by F1 TV telemetry.
 
+🌐 **Live Production Dashboard**: [https://f1-2026-predictions-beta.vercel.app/](https://f1-2026-predictions-beta.vercel.app/)
+
 📖 **Detailed System Architecture**: For a comprehensive technical deep-dive into the Databricks Lakehouse, DLT Medallion layers, Quantile Regressors, LLM Fallback Chain, and Next.js ISR architecture, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 📋 **Cloud-Native Serving Plan**: The Phase 22 work to remove the local prediction producer from the serving path, harden the schedule, and fix notifications is tracked in [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md).
