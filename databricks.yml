@@ -5,15 +5,22 @@
 # into resources/*.yml and included here per the DABs best-practice guide.
 #
 # Deploy:
-#   databricks bundle validate --target dev
-#   databricks bundle deploy  --target dev
-#   databricks bundle run     --target dev f1_2026_race_predictions_job
+#   databricks bundle validate --target dev --profile f1_personal
+#   databricks bundle deploy  --target dev --profile f1_personal
+#   databricks bundle run     --target dev --profile f1_personal f1_2026_race_predictions_job
 #
 # Reference: .agents/skills/databricks/references/cicd-dabs.md
 # =============================================================================
 
 bundle:
   name: f1_2026_predictions
+
+# Pin the personal Databricks workspace host so local DABs commands can never
+# accidentally deploy to another CLI profile's default workspace. Profile
+# selection stays external (--profile f1_personal or DATABRICKS_CONFIG_PROFILE
+# locally; DATABRICKS_HOST/TOKEN in CI) per DABs CI/CD best practices.
+workspace:
+  host: https://dbc-10b40c30-2dab.cloud.databricks.com
 
 # Split resource definitions (pipelines, jobs) into resources/ subdirectory
 include:
@@ -32,9 +39,6 @@ variables:
   schedule_pause_status:
     description: PAUSED for non-prod targets; UNPAUSED for prod.
     default: PAUSED
-  pipeline_development:
-    description: Development mode for DLT pipeline (false in production).
-    default: true
 
 # ---------------------------------------------------------------------------
 # Deployment Targets
@@ -50,7 +54,6 @@ targets:
       catalog: main
       schema: race_pace
       schedule_pause_status: PAUSED
-      pipeline_development: true
 
   # The workspace metastore has no default storage root, so the CLI cannot
   # create standalone catalogs. Both environments therefore live as dedicated
@@ -62,7 +65,6 @@ targets:
       catalog: main
       schema: f1_2026_staging
       schedule_pause_status: PAUSED
-      pipeline_development: true
 
   prod:
     mode: production
@@ -72,5 +74,4 @@ targets:
       catalog: main
       schema: f1_2026_prod
       schedule_pause_status: UNPAUSED
-      pipeline_development: false
 
