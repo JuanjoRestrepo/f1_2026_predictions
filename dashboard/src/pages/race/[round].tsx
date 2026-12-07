@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trophy, Medal, Timer, ArrowLeft } from "lucide-react";
 import { RaceReport } from "../../components/RaceReport";
 import { PredictionsTable } from "../../components/PredictionsTable";
@@ -142,6 +142,17 @@ export default function RacePage({
   const [chartView, setChartView] = useState<"predicted" | "actual">(defaultView);
   const [tyreView, setTyreView] = useState<"predicted" | "actual">(defaultView);
   const [reportView, setReportView] = useState<"predicted" | "actual">(defaultView);
+
+  // Reset all section toggles when navigating between rounds in Next.js SPA
+  // transitions, otherwise a round without actual data inherits "actual" from
+  // the previous round and renders empty placeholders.
+  useEffect(() => {
+    setHeaderView(defaultView);
+    setTableView(defaultView);
+    setChartView(defaultView);
+    setTyreView(defaultView);
+    setReportView(defaultView);
+  }, [race.round, defaultView]);
 
   const currentTableData = tableView === "predicted" ? (predictions ?? []) : (actualResults ?? []);
   const currentTyreData = tyreView === "predicted" ? (predictedTyreData ?? null) : (tyreData ?? null);

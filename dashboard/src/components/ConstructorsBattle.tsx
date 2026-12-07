@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Swords } from "lucide-react";
 import { ViewToggle } from "./ViewToggle";
 import type {
@@ -82,6 +82,11 @@ export function ConstructorsBattle({
     hasActual ? "actual" : "predicted"
   );
   const [hoverLap, setHoverLap] = useState<number | null>(null);
+
+  useEffect(() => {
+    setView(hasActual ? "actual" : "predicted");
+    setHoverLap(null);
+  }, [eventName, hasActual]);
 
   const activeLapData =
     view === "actual" ? lapPositions : predictedLapPositions;
