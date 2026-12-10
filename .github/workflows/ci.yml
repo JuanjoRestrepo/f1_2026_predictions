@@ -33,6 +33,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   UV_HTTP_TIMEOUT: 120
 
@@ -46,6 +50,7 @@ jobs:
   lint:
     name: Lint (Ruff)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -77,6 +82,7 @@ jobs:
   type-check:
     name: Type Check (mypy --strict)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: lint
 
     steps:
@@ -115,6 +121,7 @@ jobs:
   test:
     name: Tests (pytest + coverage)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: lint
 
     steps:
@@ -176,6 +183,7 @@ jobs:
   validate-bundle:
     name: Validate DABs Bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [lint, test]
     steps:
       - name: Checkout repository
@@ -220,6 +228,7 @@ jobs:
   security:
     name: Security (Bandit + pip-audit)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: lint
 
     steps:
@@ -260,34 +269,49 @@ jobs:
   e2e-dashboard:
     name: Dashboard E2E (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: lint
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # Version is intentionally omitted so pnpm/action-setup reads the single
+      # source of truth from root package.json ("packageManager": "pnpm@10.5.2").
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: dashboard/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
-      - name: Install dashboard dependencies
-        run: pnpm --dir dashboard install --frozen-lockfile
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check dashboard (tsc)
+        run: pnpm --filter dashboard exec tsc --noEmit
 
       - name: Build Next.js production bundle
-        run: pnpm --dir dashboard run build
+        run: pnpm --filter dashboard run build
 
       - name: Install Playwright Chromium
-        run: pnpm --dir dashboard exec playwright install chromium --with-deps
+        run: pnpm --filter dashboard exec playwright install chromium --with-deps
 
       - name: Run Playwright E2E suite
-        run: pnpm --dir dashboard exec playwright test
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: pnpm --filter dashboard exec playwright test
+
+      - name: Upload Playwright report on failure
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: dashboard/playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
 
 
