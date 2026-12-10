@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from f1_predictions.utils.dashboard_publish import (
+    DASHBOARD_CACHE_CONTROL,
     build_dashboard_manifest,
     collect_dashboard_files,
     discover_rounds,
@@ -298,3 +299,17 @@ def test_download_handles_empty_bundle(tmp_path: Path) -> None:
 
     assert summary["downloaded"] == 0
     assert not (tmp_path / "2026").exists()
+
+
+def test_publish_sets_no_cache_control_on_all_objects(tmp_path: Path) -> None:
+    """Every uploaded artifact and manifest disables edge CDN caching."""
+    _seed_season(tmp_path)
+    client = _FakeS3()
+
+    publish_dashboard_data(tmp_path, 2026, bucket_name="b", client=client)
+
+    assert len(client.puts) >= 2
+    assert all(
+        payload.get("CacheControl") == DASHBOARD_CACHE_CONTROL
+        for payload in client.puts
+    )

@@ -50,6 +50,10 @@ DASHBOARD_OBJECT_PREFIX = "dashboard"
 # Name of the completeness-signal manifest.
 MANIFEST_FILENAME = "manifest.json"
 
+# Prevent public object-storage CDNs (e.g. Supabase Storage / Cloudflare) from
+# serving 1-hour stale artifacts to Vercel builds immediately after publish.
+DASHBOARD_CACHE_CONTROL = "no-cache, max-age=0, must-revalidate"
+
 # Only these artifact types are published — the exact set the dashboard's
 # fileReader consumes. An allowlist keeps unrelated/large build artifacts out.
 ALLOWED_SUFFIXES: frozenset[str] = frozenset(
@@ -349,6 +353,7 @@ def publish_dashboard_data(
             Key=key,
             Body=path.read_bytes(),
             ContentType=_content_type(relative),
+            CacheControl=DASHBOARD_CACHE_CONTROL,
         )
         published += 1
 
@@ -365,6 +370,7 @@ def publish_dashboard_data(
         Key=manifest_key,
         Body=json.dumps(manifest, indent=2).encode("utf-8"),
         ContentType="application/json",
+        CacheControl=DASHBOARD_CACHE_CONTROL,
     )
 
     logger.info(
