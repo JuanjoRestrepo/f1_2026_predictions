@@ -1,30 +1,61 @@
 # GitHub Dependabot Configuration
 # Automatically scans and creates pull requests for vulnerable dependencies.
+#
+# Noise control (2026-12 audit): version updates are grouped into one PR per
+# ecosystem for minor/patch bumps, and semver-major bumps are ignored because
+# they need a deliberate migration (e.g. zod 3 → 4, katex 0.17 → 0.19). Security
+# updates are not affected by `ignore` and still open individually.
 version: 2
 updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     labels:
       - "dependencies"
       - "security"
+    groups:
+      python-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     labels:
       - "ci/cd"
       - "security"
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
+  # pnpm workspace: the lockfile and pnpm-workspace.yaml live at the repo root
+  # and dashboard/ is the only workspace package. Dependabot must run from "/"
+  # so it updates pnpm-lock.yaml together with dashboard/package.json; pointing
+  # it at "/dashboard" produced PRs whose lockfile was stale, so every CI job
+  # failed with ERR_PNPM_OUTDATED_LOCKFILE.
   - package-ecosystem: "npm"
-    directory: "/dashboard"
+    directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     labels:
       - "dependencies"
       - "security"
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

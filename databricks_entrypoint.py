@@ -1201,6 +1201,45 @@ def _export_gold_history_artifacts(season_dir: pathlib.Path) -> list[pathlib.Pat
     return written
 
 
+def _assert_public_publish_target() -> str | None:
+    """Refuse to publish the dashboard bundle into the private cache bucket.
+
+    ``publish_dashboard_data`` resolves its target as
+    ``F1_S3_BUCKET_NAME`` → ``SUPABASE_S3_BUCKET_NAME``. When the public secret
+    is absent, that fallback quietly wrote the dashboard into the private
+    FastF1 cache bucket: the job stayed green and the site kept serving a stale
+    bundle. This guard turns that silent failure into a failed task.
+
+    A local run with no storage configured is still allowed through so the
+    existing best-effort behaviour (and its tests) is unchanged.
+
+    Returns:
+        The public bucket name, or ``None`` when no storage is configured.
+
+    Raises:
+        RuntimeError: If the private bucket is the only target, or if both
+            variables resolve to the same bucket.
+    """
+    public_bucket = os.environ.get("F1_S3_BUCKET_NAME")
+    private_bucket = os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    if private_bucket and not public_bucket:
+        msg = (
+            "F1_S3_BUCKET_NAME is not set. The dashboard bundle must be "
+            "published to the public bucket (e.g. f1-dashboard); refusing to "
+            "fall back to the private FastF1 cache bucket "
+            f"({private_bucket!r})."
+        )
+        raise RuntimeError(msg)
+    if private_bucket and public_bucket == private_bucket:
+        msg = (
+            "F1_S3_BUCKET_NAME and SUPABASE_S3_BUCKET_NAME both point to "
+            f"{public_bucket!r}. The dashboard cannot read the private cache "
+            "bucket; point F1_S3_BUCKET_NAME at the public bucket."
+        )
+        raise RuntimeError(msg)
+    return public_bucket
+
+
 def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> None:
     """Publish the season's dashboard artifacts to S3-compatible storage.
 
@@ -1213,9 +1252,11 @@ def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> Non
     The committed ``reports/`` tree is only a fallback for a workspace that has
     not built a bundle yet.
 
-    Publishing is best-effort and non-fatal: a missing bucket, missing
-    credentials, or an empty season logs a warning and returns rather than
-    failing the job (the notification task has already done its work).
+    Publishing failures (missing bucket, missing credentials, empty season) log
+    a warning and return rather than failing the job. One exception is a
+    misconfigured *target*: if only the private FastF1 cache bucket is set, the
+    task fails loudly instead of silently publishing where the dashboard cannot
+    read (see ``_assert_public_publish_target``).
 
     Args:
         season: F1 season year to publish.
@@ -1230,6 +1271,10 @@ def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> Non
     from f1_predictions.utils.dashboard_publish import publish_dashboard_data
 
     _load_s3_secrets_from_databricks()
+
+    public_bucket = _assert_public_publish_target()
+    if public_bucket:
+        logger.info("Dashboard publish target: s3://%s", public_bucket)
 
     bundle = volume_bundle_root(catalog, schema)
     source = bundle if (bundle / str(season)).exists() else PROJECT_ROOT / "reports"
