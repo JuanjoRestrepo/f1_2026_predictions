@@ -467,6 +467,29 @@ That is a deleted project, not a credential rotation: DNS never reached the stor
 
 All four passed on 2026-11-17. Do not "repair" a publishing outage by committing the bundle to git — that reintroduces the coupling the cloud-native plan removes. If a future project is deleted rather than paused, point `SUPABASE_S3_*` at a live S3-compatible bucket (R2 needs `SUPABASE_S3_REGION=auto`) and update `F1_DASHBOARD_DATA_BASE_URL` in Vercel.
 
+**Dashboard publishing — green export, stale site (fixed 2026-12-11).**
+
+Symptom: the export task reports `SUCCESS` and publishes a plausible file count, but `manifest.json` is unchanged and the round page keeps the previous race.
+
+Cause: the publish target resolves as `F1_S3_BUCKET_NAME` → `SUPABASE_S3_BUCKET_NAME`. The R23 run on 2026-12-07 had no `F1_S3_BUCKET_NAME` in `f1_secrets`, so 491 artifacts (including `actual_results_round_23.json`) were uploaded into the **private** `f1-cache` bucket. The job was green because publishing is best-effort; the site was stale because Vercel can only read the public bucket.
+
+Check the bucket before blaming the data:
+
+```bash
+curl -fsS "https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json?t=$(date +%s)" \
+  | jq '{generated_at, rounds: [.files[]?] | length}'
+```
+
+If the manifest is old while the export run is green, the artifacts went to the wrong place. Confirm in the task log:
+
+```text
+Published N dashboard artifact(s) + manifest for season 2026 → s3://<bucket>/dashboard/2026
+```
+
+`<bucket>` must be the public bucket (`f1-dashboard`), never `f1-cache`.
+
+Guard: `databricks_entrypoint.py::_assert_public_publish_target` now fails the export task when `F1_S3_BUCKET_NAME` is missing or equals `SUPABASE_S3_BUCKET_NAME`, so this misconfiguration can no longer pass as a green run. Repair by setting `F1_S3_BUCKET_NAME` in `f1_secrets` to the public bucket and re-running `--run-mode export`.
+
 ### 4.11 Deterministic chart/telemetry rebuild (no Gemini)
 
 Use this when only derived artifacts need refreshing — corrected chart rosters,
