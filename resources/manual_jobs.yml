@@ -197,6 +197,7 @@ resources:
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
+              - "numpy>=1.26.0,<2.0"
               - "pandas>=2.2.0"
               - "pandera>=0.20.0"
               - "boto3>=1.35.0"
@@ -257,6 +258,7 @@ resources:
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
+              - "numpy>=1.26.0,<2.0"
       tasks:
         - task_key: optimize_and_vacuum_delta
           description: "Run OPTIMIZE, VACUUM (168h), and DESCRIBE HISTORY audit"

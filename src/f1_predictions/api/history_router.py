@@ -14,10 +14,9 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Any, Literal
-from urllib.error import URLError
-from urllib.request import Request, urlopen
+from typing import Annotated, Any, Final, Literal
 
+import httpx
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -140,12 +139,24 @@ class ConstructorReliabilityResponse(BaseModel):
 # ── Artifact Repository Adapter ───────────────────────────────────────────────
 
 
+_ALLOWED_ARTIFACTS: Final[dict[str, str]] = {
+    "circuit_dna": "circuit_dna",
+    "driver_circuit_history": "driver_circuit_history",
+    "sprint_vs_race": "sprint_vs_race",
+    "constructor_reliability": "constructor_reliability",
+}
+
+_ALLOWED_SEASONS: Final[dict[int, str]] = {
+    year: str(year) for year in range(2024, 2036)
+}
+
+
 def _resolve_reports_dir() -> Path:
     """Resolve the local reports directory from settings or environment override."""
     override = os.environ.get("F1_API_REPORTS_DIR")
     if override:
-        return Path(override)
-    return get_settings().reports_dir
+        return Path(override).resolve()
+    return get_settings().reports_dir.resolve()
 
 
 @lru_cache(maxsize=32)
@@ -158,36 +169,54 @@ def _load_gold_json(
     """Load a published Gold JSON list artifact from cloud storage or local disk.
 
     Args:
-        artifact_prefix: Filename prefix (e.g., ``circuit_dna``).
-        season: Season year (e.g., ``2026``).
-        base_url: Optional ``F1_DASHBOARD_DATA_BASE_URL`` for cloud reads.
+        artifact_prefix: Allowlisted filename prefix (e.g., ``circuit_dna``).
+        season: Allowlisted season year (``2024``..``2035``).
+        base_url: Optional HTTPS ``F1_DASHBOARD_DATA_BASE_URL`` for cloud reads.
         reports_dir: Local fallback reports directory path.
 
     Returns:
         List of JSON row dictionaries (empty list when artifact is unavailable).
     """
-    filename = f"{artifact_prefix}_{season}.json"
+    safe_prefix = _ALLOWED_ARTIFACTS.get(artifact_prefix)
+    safe_season = _ALLOWED_SEASONS.get(season)
+    if safe_prefix is None or safe_season is None:
+        return []
 
-    if base_url:
+    filename = f"{safe_prefix}_{safe_season}.json"
+
+    if base_url.startswith("https://"):
         url = f"{base_url.rstrip('/')}/{filename}"
         try:
-            req = Request(url, headers={"Cache-Control": "no-cache"})  # noqa: S310
-            with urlopen(req, timeout=10) as resp:  # noqa: S310
-                parsed = json.loads(resp.read().decode("utf-8"))
-                if isinstance(parsed, list):
-                    return [row for row in parsed if isinstance(row, dict)]
-        except (URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-            logger.warning("Cloud Gold artifact fetch failed (%s): %s", url, exc)
+            resp = httpx.get(
+                url,
+                headers={"Cache-Control": "no-cache"},
+                timeout=10.0,
+            )
+            resp.raise_for_status()
+            parsed = resp.json()
+            if isinstance(parsed, list):
+                return [row for row in parsed if isinstance(row, dict)]
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning(
+                "Cloud Gold artifact fetch failed for %s: %s",
+                safe_prefix,
+                type(exc).__name__,
+            )
 
-    local_path = Path(reports_dir) / str(season) / filename
-    if not local_path.is_file():
+    base_dir = Path(reports_dir).resolve()
+    local_path = (base_dir / safe_season / filename).resolve()
+    if not local_path.is_relative_to(base_dir) or not local_path.is_file():
         return []
     try:
         parsed = json.loads(local_path.read_text(encoding="utf-8"))
         if isinstance(parsed, list):
             return [row for row in parsed if isinstance(row, dict)]
     except (OSError, json.JSONDecodeError) as exc:
-        logger.warning("Local Gold artifact read failed (%s): %s", local_path, exc)
+        logger.warning(
+            "Local Gold artifact read failed for %s: %s",
+            safe_prefix,
+            type(exc).__name__,
+        )
     return []
 
 
