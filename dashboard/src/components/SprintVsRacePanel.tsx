@@ -8,6 +8,10 @@ interface SprintVsRacePanelProps {
   rows: SprintVsRaceRow[];
 }
 
+function formatEntityName(name: string): string {
+  return name.replace(/\bMclaren\b/g, "McLaren");
+}
+
 export function SprintVsRacePanel({ rows }: SprintVsRacePanelProps) {
   const [entityType, setEntityType] = useState<"driver" | "constructor">("driver");
 
@@ -69,7 +73,7 @@ export function SprintVsRacePanel({ rows }: SprintVsRacePanelProps) {
                     #{idx + 1}
                   </span>
                   <span className="font-bold text-white truncate">
-                    {row.entity_name}
+                    {formatEntityName(row.entity_name)}
                   </span>
                   {row.sprint_wins > 0 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">

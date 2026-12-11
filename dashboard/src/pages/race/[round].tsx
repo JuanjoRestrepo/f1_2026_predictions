@@ -116,7 +116,18 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
     const cid = circuitDna.circuit_id.toLowerCase();
     for (const entry of allDriverHistory) {
       if (entry.circuit_id.toLowerCase() === cid) {
-        driverCircuitHistory[entry.driver_code.toUpperCase()] = entry;
+        const code = entry.driver_code.toUpperCase();
+        const prev = driverCircuitHistory[code];
+        // When an older driver shares a 3-letter prefix (e.g., 2014 Vergne vs
+        // 2025 Verstappen both mapping to VER), keep the most recent season.
+        if (
+          !prev ||
+          (entry.last_season ?? 0) > (prev.last_season ?? 0) ||
+          ((entry.last_season ?? 0) === (prev.last_season ?? 0) &&
+            entry.starts > prev.starts)
+        ) {
+          driverCircuitHistory[code] = entry;
+        }
       }
     }
   }
