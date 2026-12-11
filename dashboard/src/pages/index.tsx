@@ -3,14 +3,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy } from "lucide-react";
 import { ModelAccuracyChart } from "../components/ModelAccuracyChart";
+import { WorldCalendarMap } from "../components/WorldCalendarMap";
+import { SprintVsRacePanel } from "../components/SprintVsRacePanel";
 import {
   getAvailableRaces,
   getFullCalendar,
   getChampionshipStandings,
   getModelAccuracyHistory,
+  getCircuitDna,
+  getSprintVsRaceSummary,
   type RaceInfo,
   type ChampionshipStandingsData,
   type ModelAccuracyHistoryData,
+  type CircuitDnaRow,
+  type SprintVsRaceRow,
 } from "../utils/fileReader";
 
 interface HomeProps {
@@ -18,6 +24,8 @@ interface HomeProps {
   fullCalendar: RaceInfo[];
   latestStandings: ChampionshipStandingsData | null;
   accuracyHistory: ModelAccuracyHistoryData | null;
+  circuitDna: CircuitDnaRow[];
+  sprintVsRace: SprintVsRaceRow[];
 }
 
 export async function getStaticProps() {
@@ -25,6 +33,8 @@ export async function getStaticProps() {
   const availableRaces = getAvailableRaces(year);
   const fullCalendar = getFullCalendar(year);
   const accuracyHistory = getModelAccuracyHistory(year);
+  const circuitDna = getCircuitDna(year) ?? [];
+  const sprintVsRace = getSprintVsRaceSummary(year) ?? [];
 
   let latestStandings: ChampionshipStandingsData | null = null;
   for (let i = availableRaces.length - 1; i >= 0; i--) {
@@ -43,6 +53,8 @@ export async function getStaticProps() {
       fullCalendar,
       latestStandings,
       accuracyHistory,
+      circuitDna,
+      sprintVsRace,
     },
     revalidate: 3600, // revalidate every hour
   };
@@ -101,6 +113,8 @@ export default function Home({
   fullCalendar,
   latestStandings,
   accuracyHistory,
+  circuitDna,
+  sprintVsRace,
 }: HomeProps) {
   // Find current or next upcoming race dynamically: compare race day end to start of today.
   const startOfToday = new Date();
@@ -459,6 +473,20 @@ export default function Home({
       {accuracyHistory && accuracyHistory.rounds.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 pt-10">
           <ModelAccuracyChart data={accuracyHistory} />
+        </section>
+      )}
+
+      {/* Sprint vs Grand Prix Efficiency (2021+ Star Schema Gold) */}
+      {sprintVsRace.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <SprintVsRacePanel rows={sprintVsRace} />
+        </section>
+      )}
+
+      {/* Interactive World Calendar Circuit DNA Geo Map */}
+      {circuitDna.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <WorldCalendarMap circuits={circuitDna} />
         </section>
       )}
 
