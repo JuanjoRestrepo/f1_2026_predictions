@@ -302,6 +302,10 @@ node_modules/
 .tmp_tests/
 dashboard/test-results/
 dashboard/playwright-report/
+
+# Generated dependency export; uv.lock is the single source of truth.
+requirements.txt
+
 # =============================================================================
 # 13. External reference projects (vendored / downloaded, not part of codebase)
 # =============================================================================

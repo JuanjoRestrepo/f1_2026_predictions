@@ -1,5 +1,13 @@
 # Phase 22 Plan — Cloud-Native Serving, Race-Weekend Reliability, and Free-Tier Operations
 
+> **Historic document — snapshot 2026-10-25.** The figures below (194 artifacts,
+> rounds 1–18, `f1-cache` as the dashboard bundle) describe the state at the time
+> of the audit and are **not current**. The serving path is now cloud-native: the
+> public bundle lives in `f1-dashboard` (504 artifacts, rounds 1–23) and R23 was
+> published from Databricks. For current state and operations use
+> [README.md](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
+> [RUNBOOK_RACE_WEEKEND.md](RUNBOOK_RACE_WEEKEND.md).
+
 | Field | Value |
 |---|---|
 | Status | **Partially approved** — post-race report generation in Databricks was approved and implemented 2026-11-24 (§2.5). Every other task remains proposed. |
