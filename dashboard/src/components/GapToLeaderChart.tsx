@@ -69,6 +69,9 @@ export function GapToLeaderChart({ data }: GapToLeaderChartProps) {
   const chartH = SVG_H - MARGIN.top - MARGIN.bottom;
 
   const totalLaps = data.total_laps || 1;
+  const hasIntervalTelemetry =
+    data.total_laps > 1 &&
+    data.drivers.some((d) => Object.keys(d.gaps_s ?? {}).length >= 2);
 
   // Max gap across all visible drivers, capped
   const maxGap = useMemo(() => {
@@ -82,6 +85,29 @@ export function GapToLeaderChart({ data }: GapToLeaderChartProps) {
     }
     return m > 0 ? m : 10;
   }, [data.drivers, hiddenDrivers]);
+
+  if (!hasIntervalTelemetry) {
+    return (
+      <div className="w-full space-y-3">
+        <div className="flex items-center gap-2">
+          <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
+            <Activity size={18} className="text-blue-400" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-white tracking-wide">
+              Gap to Leader
+            </h3>
+            <p className="text-xs text-gray-500">
+              {data.event} · {data.year}
+            </p>
+          </div>
+        </div>
+        <div className="rounded-xl border border-white/5 bg-black/30 px-5 py-8 text-center text-sm text-gray-400">
+          Lap-by-lap OpenF1 interval telemetry is not published for this session.
+        </div>
+      </div>
+    );
+  }
 
   const xScale = (lap: number) => (lap / totalLaps) * chartW;
   const yScale = (gap: number) => chartH - (Math.min(gap, GAP_RENDER_CAP) / maxGap) * chartH;
