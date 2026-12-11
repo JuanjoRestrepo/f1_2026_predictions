@@ -176,3 +176,161 @@ resources:
               - "${var.schema}"
               - "--force"
               - "{{job.parameters.force}}"
+
+    f1_2026_history_enrichment_job:
+      name: "[${bundle.target}] F1 History Star Schema Enrichment"
+      description: >
+        Materialize the isolated main.f1_history Medallion Star Schema
+        (Silver + Gold dimensions, Race+Sprint fact, Circuit DNA, and driver
+        circuit track records) and export updated Gold JSON marts.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure:
+          - restrepojuanjo@gmail.com
+      environments:
+        - environment_key: serverless_py312
+          spec:
+            client: "2"
+            dependencies:
+              - "pydantic>=2.7.0,<3"
+              - "pydantic-settings>=2.3.0,<3"
+              - "pandas>=2.2.0"
+              - "pandera>=0.20.0"
+              - "boto3>=1.35.0"
+              - "requests>=2.31.0"
+      tasks:
+        - task_key: build_history_star_schema
+          description: "Execute databricks/formula1_enrichment/*.sql into main.f1_history"
+          environment_key: serverless_py312
+          spark_python_task:
+            python_file: ../databricks_entrypoint.py
+            parameters:
+              - "--run-mode"
+              - "enrich"
+              - "--force"
+              - "true"
+          retry_on_timeout: true
+          max_retries: 1
+          min_retry_interval_millis: 60000
+        - task_key: export_dashboard_data
+          description: "Export refreshed Gold marts and Circuit DNA to Supabase + Vercel"
+          depends_on:
+            - task_key: build_history_star_schema
+          environment_key: serverless_py312
+          spark_python_task:
+            python_file: ../databricks_entrypoint.py
+            parameters:
+              - "--season"
+              - "2026"
+              - "--run-mode"
+              - "export"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--force"
+              - "true"
+
+    f1_2026_delta_maintenance_job:
+      name: "[${bundle.target}] F1 Delta Lake Maintenance (OPTIMIZE + VACUUM)"
+      description: >
+        Monthly Delta Lake compaction, vacuum (168h retention), and transaction
+        log audit across main.<schema> and main.f1_history.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 4 1 * ?"
+        timezone_id: UTC
+        pause_status: ${var.schedule_pause_status}
+      email_notifications:
+        on_failure:
+          - restrepojuanjo@gmail.com
+      environments:
+        - environment_key: serverless_py312
+          spec:
+            client: "2"
+            dependencies:
+              - "pydantic>=2.7.0,<3"
+              - "pydantic-settings>=2.3.0,<3"
+      tasks:
+        - task_key: optimize_and_vacuum_delta
+          description: "Run OPTIMIZE, VACUUM (168h), and DESCRIBE HISTORY audit"
+          environment_key: serverless_py312
+          spark_python_task:
+            python_file: ../databricks_entrypoint.py
+            parameters:
+              - "--run-mode"
+              - "maintain"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--force"
+              - "true"
+          retry_on_timeout: true
+          max_retries: 1
+          min_retry_interval_millis: 60000
+
+    f1_2026_event_driven_ingest_job:
+      name: "[${bundle.target}] F1 Event-Driven Telemetry Pipeline (file_arrival)"
+      description: >
+        Event-driven Lakeflow Job triggered immediately when new raw FastF1
+        Parquet telemetry arrives in /Volumes/<catalog>/<schema>/raw_telemetry/.
+        Paused during off-season via schedule_pause_status; ready for 2027.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+      max_concurrent_runs: 1
+      trigger:
+        pause_status: ${var.schedule_pause_status}
+        file_arrival:
+          url: /Volumes/${var.catalog}/${var.schema}/raw_telemetry/
+          min_time_between_triggers_seconds: 300
+          wait_after_last_change_seconds: 60
+      email_notifications:
+        on_failure:
+          - restrepojuanjo@gmail.com
+      environments:
+        - environment_key: serverless_py312
+          spec:
+            client: "2"
+            dependencies:
+              - "pydantic>=2.7.0,<3"
+              - "pydantic-settings>=2.3.0,<3"
+              - "numpy>=1.26.0,<2.0"
+              - "pandas>=2.2.0"
+              - "scikit-learn>=1.5.0"
+              - "xgboost>=2.1.0"
+              - "mlflow>=2.14.0"
+      tasks:
+        - task_key: run_medallion_pipeline
+          description: "Incremental Bronze -> Silver -> Gold DLT refresh"
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.f1_2026_medallion_pipeline.id}
+            full_refresh: false
+        - task_key: train_and_register_champion
+          description: "Retrain XGBoost champion on newly arrived telemetry"
+          depends_on:
+            - task_key: run_medallion_pipeline
+          environment_key: serverless_py312
+          spark_python_task:
+            python_file: ../databricks_entrypoint.py
+            parameters:
+              - "--season"
+              - "2026"
+              - "--run-mode"
+              - "train"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--force"
+              - "true"
+          retry_on_timeout: true
+          max_retries: 1
+          min_retry_interval_millis: 60000

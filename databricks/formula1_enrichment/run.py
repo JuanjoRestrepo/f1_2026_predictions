@@ -1,13 +1,19 @@
-"""Build the curated ``formula1`` snapshot and Circuit DNA on Databricks.
+"""Build the curated ``main.f1_history`` Star Schema and Circuit DNA on Databricks.
 
-The SQL files in this directory are the source of truth; this runner only
-executes them in order and verifies that every target table has rows. It is
-idempotent: each file uses ``CREATE OR REPLACE TABLE``.
+The SQL files in this directory are the single source of truth; this runner
+executes them in dependency order, verifies non-empty row counts, runs data
+quality assertions (zero null PKs and zero duplicate keys), and optionally
+runs Delta ``OPTIMIZE`` + transaction log audits.
+
+Isolation guarantee:
+    Reads read-only from ``formula1.bronze.*`` and materializes all Silver and
+    Gold tables exclusively inside ``main.f1_history``, preventing any schema
+    collision with standalone Databricks course notebooks.
 
 Usage::
 
-    python databricks/formula1_enrichment/run.py
     python databricks/formula1_enrichment/run.py --profile f1_personal
+    python databricks/formula1_enrichment/run.py --profile f1_personal --optimize
     python databricks/formula1_enrichment/run.py --dry-run
 """
 
@@ -28,17 +34,62 @@ SQL_DIR = Path(__file__).resolve().parent
 WAREHOUSE_NAME = "Serverless Starter Warehouse"
 DEFAULT_EXPECTED_HOST = "https://dbc-10b40c30-2dab.cloud.databricks.com"
 
+# Schema-creation DDL executed before table steps (has no row count).
+SETUP_STEP = "00_setup_schema.sql"
+
 # Ordered list of (sql_file, table) pairs. Order matters: gold depends on silver.
 STEPS: tuple[tuple[str, str], ...] = (
-    ("01_silver_circuits.sql", "formula1.silver.circuits"),
-    ("02_silver_drivers.sql", "formula1.silver.drivers"),
-    ("03_silver_constructors.sql", "formula1.silver.constructors"),
-    ("04_silver_races.sql", "formula1.silver.races"),
-    ("05_silver_results.sql", "formula1.silver.results"),
-    ("06_silver_sprints.sql", "formula1.silver.sprints"),
-    ("10_gold_circuit_dna.sql", "formula1.gold.circuit_dna"),
-    ("11_gold_circuit_dna_2026.sql", "formula1.gold.circuit_dna_2026"),
+    ("01_silver_circuits.sql", "main.f1_history.silver_circuits"),
+    ("02_silver_drivers.sql", "main.f1_history.silver_drivers"),
+    ("03_silver_constructors.sql", "main.f1_history.silver_constructors"),
+    ("04_silver_races.sql", "main.f1_history.silver_races"),
+    ("05_silver_results.sql", "main.f1_history.silver_results"),
+    ("06_silver_sprints.sql", "main.f1_history.silver_sprints"),
+    ("10_gold_circuit_dna.sql", "main.f1_history.gold_circuit_dna"),
+    ("11_gold_circuit_dna_2026.sql", "main.f1_history.gold_circuit_dna_2026"),
+    (
+        "12_gold_ref_nationality_region.sql",
+        "main.f1_history.gold_ref_nationality_region",
+    ),
+    ("13_gold_dim_races.sql", "main.f1_history.gold_dim_races"),
+    ("14_gold_dim_drivers.sql", "main.f1_history.gold_dim_drivers"),
+    ("15_gold_dim_constructors.sql", "main.f1_history.gold_dim_constructors"),
+    (
+        "16_gold_fact_session_results.sql",
+        "main.f1_history.gold_fact_session_results",
+    ),
+    (
+        "17_gold_driver_circuit_history.sql",
+        "main.f1_history.gold_driver_circuit_history",
+    ),
+    (
+        "18_gold_sprint_vs_race_summary.sql",
+        "main.f1_history.gold_sprint_vs_race_summary",
+    ),
 )
+
+# Primary key columns enforced by post-run DQ assertions (0 nulls, 0 duplicates).
+TABLE_PRIMARY_KEYS: dict[str, tuple[str, ...]] = {
+    "main.f1_history.silver_drivers": ("driver_id",),
+    "main.f1_history.silver_constructors": ("constructor_id",),
+    "main.f1_history.silver_races": ("season", "round"),
+    "main.f1_history.gold_circuit_dna": ("era", "circuit_id"),
+    "main.f1_history.gold_circuit_dna_2026": ("round",),
+    "main.f1_history.gold_ref_nationality_region": ("nationality",),
+    "main.f1_history.gold_dim_races": ("season", "round"),
+    "main.f1_history.gold_dim_drivers": ("driver_id",),
+    "main.f1_history.gold_dim_constructors": ("constructor_id",),
+    "main.f1_history.gold_fact_session_results": (
+        "season",
+        "round",
+        "session_type",
+        "driver_id",
+    ),
+    "main.f1_history.gold_driver_circuit_history": ("circuit_id", "driver_id"),
+    "main.f1_history.gold_sprint_vs_race_summary": ("entity_type", "entity_id"),
+}
+
+ALLOWED_TABLES: frozenset[str] = frozenset(table for _, table in STEPS)
 
 
 def _normalize_host(raw_host: str | None) -> str:
@@ -133,8 +184,8 @@ def _ensure_running(client: WorkspaceClient, warehouse_id: str) -> None:
 
 def _execute(
     client: WorkspaceClient, warehouse_id: str, statement: str, timeout_s: int = 300
-) -> None:
-    """Execute one SQL statement and wait for it to finish."""
+) -> list[list[str | None]]:
+    """Execute one SQL statement, wait for completion, and return result rows."""
     response = client.statement_execution.execute_statement(
         warehouse_id=warehouse_id,
         statement=statement,
@@ -157,8 +208,7 @@ def _execute(
         message = error.message if error else "statement failed"
         raise RuntimeError(message)
 
-
-ALLOWED_TABLES: frozenset[str] = frozenset(table for _, table in STEPS)
+    return (response.result and response.result.data_array) or []
 
 
 def _count(client: WorkspaceClient, warehouse_id: str, table: str) -> int:
@@ -177,17 +227,76 @@ def _count(client: WorkspaceClient, warehouse_id: str, table: str) -> int:
     """
     if table not in ALLOWED_TABLES:
         raise ValueError(f"Unexpected table identifier: {table!r}")
-    response = client.statement_execution.execute_statement(
-        warehouse_id=warehouse_id,
-        statement=f"SELECT COUNT(*) FROM {table}",  # noqa: S608
-        wait_timeout="50s",
+    data = _execute(
+        client,
+        warehouse_id,
+        f"SELECT COUNT(*) FROM {table}",  # noqa: S608
     )
-    data = (response.result and response.result.data_array) or []
-    return int(data[0][0]) if data else 0
+    return int(data[0][0]) if data and data[0][0] is not None else 0
+
+
+def _assert_table_quality(
+    client: WorkspaceClient,
+    warehouse_id: str,
+    table: str,
+    pk_columns: tuple[str, ...],
+) -> None:
+    """Verify zero null primary-key values and zero duplicate composite keys.
+
+    Args:
+        client: Authenticated Databricks ``WorkspaceClient``.
+        warehouse_id: Target SQL Warehouse ID.
+        table: Allowlisted Unity Catalog table name.
+        pk_columns: Non-empty tuple of primary key column names.
+
+    Raises:
+        ValueError: If ``table`` is not in ``ALLOWED_TABLES``.
+        RuntimeError: If null PK rows or duplicate composite keys are detected.
+    """
+    if table not in ALLOWED_TABLES:
+        raise ValueError(f"Unexpected table identifier: {table!r}")
+    null_pred = " OR ".join(f"{col} IS NULL" for col in pk_columns)
+    key_cols = ", ".join(pk_columns)
+    statement = (
+        f"SELECT "  # noqa: S608
+        f"SUM(CASE WHEN {null_pred} THEN 1 ELSE 0 END) AS null_pks, "
+        f"COUNT(*) - COUNT(DISTINCT struct({key_cols})) AS dup_pks "
+        f"FROM {table}"
+    )
+    rows = _execute(client, warehouse_id, statement)
+    if not rows:
+        raise RuntimeError(f"DQ check returned no rows for {table}")
+    null_pks = int(rows[0][0] or 0)
+    dup_pks = int(rows[0][1] or 0)
+    if null_pks > 0 or dup_pks > 0:
+        raise RuntimeError(
+            f"DQ assertion failed for {table} (PK={pk_columns}): "
+            f"null_pks={null_pks}, duplicate_pks={dup_pks}"
+        )
+
+
+def _optimize_and_audit(
+    client: WorkspaceClient,
+    warehouse_id: str,
+    tables: tuple[str, ...],
+) -> None:
+    """Run Delta ``OPTIMIZE`` and print the latest transaction log version."""
+    for table in tables:
+        if table not in ALLOWED_TABLES:
+            raise ValueError(f"Unexpected table identifier: {table!r}")
+        _execute(client, warehouse_id, f"OPTIMIZE {table}")
+        history = _execute(
+            client,
+            warehouse_id,
+            f"DESCRIBE HISTORY {table} LIMIT 1",
+        )
+        version = history[0][0] if history else "?"
+        operation = history[0][4] if history and len(history[0]) > 4 else "?"
+        print(f"  OPTIMIZE {table}: delta_version={version} ({operation})")
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Build every curated table and report its row count.
+    """Build every curated table, run DQ checks, and report row counts.
 
     Args:
         argv: Optional CLI argument list; defaults to ``sys.argv[1:]``.
@@ -204,6 +313,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Print the steps without executing them.",
     )
     parser.add_argument(
+        "--optimize",
+        action="store_true",
+        help="Run Delta OPTIMIZE and DESCRIBE HISTORY audit on Gold tables.",
+    )
+    parser.add_argument(
         "--profile",
         default=None,
         help=(
@@ -218,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    setup_path = SQL_DIR / SETUP_STEP
+    if not setup_path.exists():
+        raise SystemExit(f"Missing SQL file: {setup_path}")
+    print(f"{SETUP_STEP} -> main.f1_history (schema)")
+
     for filename, table in STEPS:
         path = SQL_DIR / filename
         if not path.exists():
@@ -231,11 +350,25 @@ def main(argv: list[str] | None = None) -> int:
     warehouse_id = _warehouse_id(client)
     _ensure_running(client, warehouse_id)
 
+    print(f"Running {SETUP_STEP} ...")
+    _execute(client, warehouse_id, setup_path.read_text(encoding="utf-8").strip())
+
     for filename, table in STEPS:
         statement = (SQL_DIR / filename).read_text(encoding="utf-8").strip()
         print(f"Running {filename} ...")
         _execute(client, warehouse_id, statement)
-        print(f"  {table}: {_count(client, warehouse_id, table):,} rows")
+        row_count = _count(client, warehouse_id, table)
+        if row_count <= 0:
+            raise RuntimeError(f"DQ assertion failed: {table} has 0 rows")
+        if table in TABLE_PRIMARY_KEYS:
+            _assert_table_quality(
+                client, warehouse_id, table, TABLE_PRIMARY_KEYS[table]
+            )
+        print(f"  {table}: {row_count:,} rows (DQ OK)")
+
+    if args.optimize:
+        gold_tables = tuple(t for _, t in STEPS if ".gold_" in t)
+        _optimize_and_audit(client, warehouse_id, gold_tables)
 
     return 0
 

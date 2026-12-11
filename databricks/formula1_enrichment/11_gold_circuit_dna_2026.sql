@@ -1,14 +1,12 @@
 -- Gold: Circuit DNA mapped onto our 23-round 2026 calendar.
 --
--- The catalog's own 2026 schedule is stale (24 rounds, different order, includes
--- Saudi Arabia and Madrid). Our calendar is the authoritative one for the
--- dashboard, so we map each event name to a circuit explicitly instead of
--- joining by round. Never join the two calendars by round: the offset is not
--- constant.
---
--- Primary metrics come from the modern (2014+) era; ``all_time_races_held`` is
--- kept as context.
-CREATE OR REPLACE TABLE formula1.gold.circuit_dna_2026 AS
+-- The bronze catalog's own 2026 schedule is stale (24 rounds, different order).
+-- Our dashboard calendar is authoritative, so we map each event name to a
+-- circuit explicitly instead of joining by round. Exposes ``latitude`` and
+-- ``longitude`` for the interactive World Calendar Geo Map plus clean display
+-- driver names.
+CREATE OR REPLACE TABLE main.f1_history.gold_circuit_dna_2026
+CLUSTER BY (round) AS
 WITH calendar_2026 (round, event_name, race_date) AS (
   VALUES
     (1, 'Australian Grand Prix', DATE '2026-03-08'),
@@ -69,6 +67,8 @@ SELECT
   d.circuit_name,
   d.country,
   d.locality,
+  d.latitude,
+  d.longitude,
   d.has_coordinates,
   a.races_held AS all_time_races_held,
   d.races_held AS modern_races_held,
@@ -83,18 +83,20 @@ SELECT
   d.avg_finish_position AS modern_avg_finish_position,
   d.avg_positions_gained AS modern_avg_positions_gained,
   d.top_winner_driver_id AS modern_top_winner_driver_id,
+  d.top_winner_driver_name AS modern_top_winner_driver_name,
   d.top_winner_driver_wins AS modern_top_winner_driver_wins,
   d.top_winner_constructor_id AS modern_top_winner_constructor_id,
   d.top_winner_constructor_wins AS modern_top_winner_constructor_wins,
   d.last_winner_driver_id AS modern_last_winner_driver_id,
+  d.last_winner_driver_name AS modern_last_winner_driver_name,
   d.last_winner_constructor_id AS modern_last_winner_constructor_id,
   d.dna_signature AS modern_dna_signature,
   d.circuit_id IS NOT NULL AS has_history
 FROM calendar_2026 AS cal
 LEFT JOIN event_circuit AS ec
   ON ec.event_name = cal.event_name
-LEFT JOIN formula1.gold.circuit_dna AS d
+LEFT JOIN main.f1_history.gold_circuit_dna AS d
   ON d.circuit_id = ec.circuit_id AND d.era = 'modern'
-LEFT JOIN formula1.gold.circuit_dna AS a
+LEFT JOIN main.f1_history.gold_circuit_dna AS a
   ON a.circuit_id = ec.circuit_id AND a.era = 'all_time'
 ORDER BY cal.round;
