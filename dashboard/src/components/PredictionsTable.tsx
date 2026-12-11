@@ -1,9 +1,14 @@
-import type { PredictionRow, ActualResult } from "../utils/fileReader";
+import type {
+  PredictionRow,
+  ActualResult,
+  DriverCircuitHistoryRow,
+} from "../utils/fileReader";
 import { TeamLogo } from "./TeamLogo";
 
 interface PredictionsTableProps {
   data: (PredictionRow | ActualResult)[];
   view: "predicted" | "actual";
+  circuitHistory?: Record<string, DriverCircuitHistoryRow>;
 }
 
 const TEAM_COLORS: Record<string, string> = {
@@ -30,7 +35,11 @@ function getTeamColor(team: string) {
   return TEAM_COLORS[team] ?? "bg-gray-500";
 }
 
-export function PredictionsTable({ data, view }: PredictionsTableProps) {
+export function PredictionsTable({
+  data,
+  view,
+  circuitHistory,
+}: PredictionsTableProps) {
   return (
     <div className="w-full">
       <table className="w-full text-left text-sm">
@@ -88,9 +97,36 @@ export function PredictionsTable({ data, view }: PredictionsTableProps) {
                 <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2.5">
                     <TeamLogo team={team} size={20} />
-                    <span className="text-sm md:text-base font-bold text-white group-hover:text-red-400 transition-colors">
-                      {driver}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm md:text-base font-bold text-white group-hover:text-red-400 transition-colors">
+                        {driver}
+                      </span>
+                      {(() => {
+                        const hist = circuitHistory?.[driver.toUpperCase()];
+                        if (!hist || hist.starts <= 0) return null;
+                        if (hist.wins > 0) {
+                          return (
+                            <span
+                              title={`${hist.driver_name} at this circuit (2014+): ${hist.wins}W, ${hist.podiums}P in ${hist.starts} starts`}
+                              className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                            >
+                              {hist.wins}W{hist.podiums > hist.wins ? `·${hist.podiums}P` : ""}
+                            </span>
+                          );
+                        }
+                        if (hist.podiums > 0) {
+                          return (
+                            <span
+                              title={`${hist.driver_name} at this circuit (2014+): ${hist.podiums} podiums in ${hist.starts} starts`}
+                              className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30"
+                            >
+                              {hist.podiums}P
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
                   </div>
                 </td>
 

@@ -1,16 +1,18 @@
-# Security, Cloudflare R2 Migration & Least-Privilege Runbook
+# Security, Storage Isolation & Least-Privilege Runbook
 
-## 1. Storage Migration: Supabase S3 → Cloudflare R2 (Zero Egress)
+**Production Dashboard URL:** [https://f1-2026-predictions-beta.vercel.app/](https://f1-2026-predictions-beta.vercel.app/)
+
+## 1. Storage Architecture: Supabase S3 Bucket Isolation (or Cloudflare R2)
 
 Both `cloud_cache.py` and `dashboard_publish.py` resolve credentials in this order:
 1. `F1_S3_*` (`F1_S3_ENDPOINT_URL`, `F1_S3_ACCESS_KEY`, `F1_S3_SECRET_KEY`, `F1_S3_BUCKET_NAME`, `F1_S3_REGION=auto`)
 2. Fallback: `SUPABASE_S3_*`
 
-### Prefix / Bucket Separation Policy
-- **`dashboard/` prefix (or dedicated `f1-dashboard-public` bucket):** Public read-only via `r2.dev` or custom CDN domain (`F1_DASHBOARD_DATA_BASE_URL` in Vercel). Contains only sanitized JSON/CSV/MD artifacts validated by `artifact_schemas.py`.
-- **`cache/` prefix (or dedicated private `f1-fastf1-cache` bucket):** Strictly private (`fastf1_cache.zip`). Never exposed over public HTTP.
+### Active Production Bucket Separation (Supabase Storage)
+- **`f1-dashboard` (Public read-only bucket):** Configured via `F1_S3_BUCKET_NAME=f1-dashboard` and served to Vercel `prebuild` via `F1_DASHBOARD_DATA_BASE_URL` (`https://<project>.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026`). Contains only sanitized JSON/CSV/MD artifacts validated by `artifact_schemas.py`.
+- **`f1-cache` (Strictly private bucket):** Configured via `SUPABASE_S3_BUCKET_NAME=f1-cache`. Holds `fastf1_cache.zip` and is never exposed over public HTTP.
 
-### Cutover Steps
+### Optional Future Cutover to Cloudflare R2 (Zero Egress)
 1. In Cloudflare Dashboard → **R2 Object Storage**, create bucket `f1-2026-prod` (enable public access only via a Worker/Bucket policy restricted to `GET /dashboard/*`, or use two separate buckets).
 2. Create an R2 API Token with **Object Read & Write** scoped strictly to that bucket.
 3. Update secrets in Databricks (`f1_secrets`), GitHub Secrets, and Vercel (`F1_DASHBOARD_DATA_BASE_URL`):

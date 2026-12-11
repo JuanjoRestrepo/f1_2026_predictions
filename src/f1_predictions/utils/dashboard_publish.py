@@ -50,6 +50,10 @@ DASHBOARD_OBJECT_PREFIX = "dashboard"
 # Name of the completeness-signal manifest.
 MANIFEST_FILENAME = "manifest.json"
 
+# Prevent public object-storage CDNs (e.g. Supabase Storage / Cloudflare) from
+# serving 1-hour stale artifacts to Vercel builds immediately after publish.
+DASHBOARD_CACHE_CONTROL = "no-cache, max-age=0, must-revalidate"
+
 # Only these artifact types are published — the exact set the dashboard's
 # fileReader consumes. An allowlist keeps unrelated/large build artifacts out.
 ALLOWED_SUFFIXES: frozenset[str] = frozenset(
@@ -228,9 +232,16 @@ def download_dashboard_bundle(
     Raises:
         ValueError: If no bucket can be resolved.
     """
-    resolved_bucket = bucket_name or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    resolved_bucket = (
+        bucket_name
+        or os.environ.get("F1_S3_BUCKET_NAME")
+        or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    )
     if not resolved_bucket:
-        msg = "bucket_name must be provided or SUPABASE_S3_BUCKET_NAME must be set."
+        msg = (
+            "bucket_name must be provided or F1_S3_BUCKET_NAME / "
+            "SUPABASE_S3_BUCKET_NAME must be set."
+        )
         raise ValueError(msg)
 
     s3: Any = client if client is not None else get_s3_client()
@@ -349,6 +360,7 @@ def publish_dashboard_data(
             Key=key,
             Body=path.read_bytes(),
             ContentType=_content_type(relative),
+            CacheControl=DASHBOARD_CACHE_CONTROL,
         )
         published += 1
 
@@ -365,6 +377,7 @@ def publish_dashboard_data(
         Key=manifest_key,
         Body=json.dumps(manifest, indent=2).encode("utf-8"),
         ContentType="application/json",
+        CacheControl=DASHBOARD_CACHE_CONTROL,
     )
 
     logger.info(
