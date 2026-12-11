@@ -232,9 +232,16 @@ def download_dashboard_bundle(
     Raises:
         ValueError: If no bucket can be resolved.
     """
-    resolved_bucket = bucket_name or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    resolved_bucket = (
+        bucket_name
+        or os.environ.get("F1_S3_BUCKET_NAME")
+        or os.environ.get("SUPABASE_S3_BUCKET_NAME")
+    )
     if not resolved_bucket:
-        msg = "bucket_name must be provided or SUPABASE_S3_BUCKET_NAME must be set."
+        msg = (
+            "bucket_name must be provided or F1_S3_BUCKET_NAME / "
+            "SUPABASE_S3_BUCKET_NAME must be set."
+        )
         raise ValueError(msg)
 
     s3: Any = client if client is not None else get_s3_client()
