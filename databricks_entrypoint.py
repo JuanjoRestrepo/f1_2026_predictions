@@ -923,7 +923,14 @@ def run_notify(
 
 # S3 configuration values the dashboard publisher needs, resolved from the
 # Databricks secret scope when they are not already present in the environment.
+# ``F1_S3_BUCKET_NAME`` isolates the public dashboard bucket (``f1-dashboard``)
+# from the private FastF1 cache bucket (``SUPABASE_S3_BUCKET_NAME=f1-cache``).
 _S3_CONFIG_ENV_VARS = (
+    "F1_S3_ENDPOINT_URL",
+    "F1_S3_ACCESS_KEY",
+    "F1_S3_SECRET_KEY",
+    "F1_S3_BUCKET_NAME",
+    "F1_S3_REGION",
     "SUPABASE_S3_ENDPOINT_URL",
     "SUPABASE_S3_ACCESS_KEY",
     "SUPABASE_S3_SECRET_KEY",
