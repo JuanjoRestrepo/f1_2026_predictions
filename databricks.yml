@@ -26,6 +26,29 @@ workspace:
 include:
   - resources/*.yml
 
+# Exclude local caches, build outputs, and transient scratch trees from DABs
+# workspace sync so validate/deploy stay fast and resilient on every OS.
+sync:
+  exclude:
+    - .pytest_runtime
+    - .pytest_tmp
+    - .pytest_work
+    - .pytest_cache
+    - .tmp_tests
+    - .mypy_cache
+    - .ruff_cache
+    - .venv
+    - node_modules
+    - dashboard/node_modules
+    - dashboard/.next
+    - scratch
+    - mlflow.db
+    - fastf1_cache
+    - .fastf1_cache
+    - data/raw
+    - data/processed
+    - data/outputs
+
 # ---------------------------------------------------------------------------
 # Variables — overridden per target below
 # ---------------------------------------------------------------------------
@@ -73,5 +96,7 @@ targets:
     variables:
       catalog: main
       schema: f1_2026_prod
-      schedule_pause_status: UNPAUSED
+      # 2026 F1 season completed (23/23 rounds synced). Keep schedules PAUSED
+      # during off-season and switch back to UNPAUSED for 2027 Round 1.
+      schedule_pause_status: PAUSED
 
