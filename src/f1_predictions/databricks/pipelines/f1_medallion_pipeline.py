@@ -105,8 +105,9 @@ def telemetry_bronze() -> object:  # return type is SparkDataFrame at runtime
         .select(
             *[SF.col(column) for column in _BRONZE_COLUMNS],
             # Unity Catalog rejects `input_file_name()`; `_metadata.file_path`
-            # is the supported equivalent on cloudFiles reads.
+            # and `_metadata.file_modification_time` provide full file lineage.
             SF.col("_metadata.file_path").alias("_source_file"),
+            SF.col("_metadata.file_modification_time").alias("_source_modified_at"),
             SF.current_timestamp().alias("_ingested_at"),
         )
     )

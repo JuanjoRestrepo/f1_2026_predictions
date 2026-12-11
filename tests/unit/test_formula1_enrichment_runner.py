@@ -112,3 +112,49 @@ def test_repository_bundle_pins_personal_workspace_host() -> None:
     for target_cfg in (bundle.get("targets") or {}).values():
         target_ws = (target_cfg or {}).get("workspace") or {}
         assert "profile" not in target_ws
+
+
+@pytest.mark.unit
+def test_enrichment_targets_isolated_main_f1_history_schema() -> None:
+    """All enrichment outputs live in main.f1_history to prevent course collisions."""
+    assert len(_RUNNER.STEPS) == 15
+    for filename, table in _RUNNER.STEPS:
+        assert table.startswith("main.f1_history."), table
+        sql_path = _RUNNER.SQL_DIR / filename
+        assert sql_path.exists(), filename
+        sql = sql_path.read_text(encoding="utf-8")
+        assert "CREATE OR REPLACE TABLE formula1." not in sql, filename
+        assert f"CREATE OR REPLACE TABLE {table}" in sql, filename
+
+
+@pytest.mark.unit
+def test_dq_assertion_raises_on_null_or_duplicate_pk() -> None:
+    fake_client = MagicMock()
+    fake_client.statement_execution.execute_statement.return_value = SimpleNamespace(
+        status=SimpleNamespace(state=_RUNNER.StatementState.SUCCEEDED, error=None),
+        result=SimpleNamespace(data_array=[["1", "0"]]),
+        statement_id="stmt-1",
+    )
+    with pytest.raises(RuntimeError, match="DQ assertion failed"):
+        _RUNNER._assert_table_quality(
+            fake_client,
+            "wh-1",
+            "main.f1_history.gold_dim_drivers",
+            ("driver_id",),
+        )
+
+
+@pytest.mark.unit
+def test_dq_assertion_passes_when_zero_nulls_and_duplicates() -> None:
+    fake_client = MagicMock()
+    fake_client.statement_execution.execute_statement.return_value = SimpleNamespace(
+        status=SimpleNamespace(state=_RUNNER.StatementState.SUCCEEDED, error=None),
+        result=SimpleNamespace(data_array=[["0", "0"]]),
+        statement_id="stmt-2",
+    )
+    _RUNNER._assert_table_quality(
+        fake_client,
+        "wh-1",
+        "main.f1_history.gold_dim_drivers",
+        ("driver_id",),
+    )
