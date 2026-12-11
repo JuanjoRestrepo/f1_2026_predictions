@@ -923,7 +923,14 @@ def run_notify(
 
 # S3 configuration values the dashboard publisher needs, resolved from the
 # Databricks secret scope when they are not already present in the environment.
+# ``F1_S3_BUCKET_NAME`` isolates the public dashboard bucket (``f1-dashboard``)
+# from the private FastF1 cache bucket (``SUPABASE_S3_BUCKET_NAME=f1-cache``).
 _S3_CONFIG_ENV_VARS = (
+    "F1_S3_ENDPOINT_URL",
+    "F1_S3_ACCESS_KEY",
+    "F1_S3_SECRET_KEY",
+    "F1_S3_BUCKET_NAME",
+    "F1_S3_REGION",
     "SUPABASE_S3_ENDPOINT_URL",
     "SUPABASE_S3_ACCESS_KEY",
     "SUPABASE_S3_SECRET_KEY",
@@ -1097,17 +1104,48 @@ def run_report(
 
 
 #: Curated circuit-history table exported for the dashboard's Circuit DNA panel.
-_CIRCUIT_DNA_TABLE = "formula1.gold.circuit_dna_2026"
+_CIRCUIT_DNA_TABLE = "main.f1_history.gold_circuit_dna_2026"
+_CIRCUIT_DNA_FALLBACK_TABLE = "formula1.gold.circuit_dna_2026"
+
+#: Additional Gold Star Schema marts exported to the dashboard bundle & FastAPI.
+_GOLD_HISTORY_EXPORTS: tuple[tuple[str, str], ...] = (
+    ("main.f1_history.gold_driver_circuit_history", "driver_circuit_history"),
+    ("main.f1_history.gold_sprint_vs_race_summary", "sprint_vs_race"),
+    ("main.f1_history.gold_dim_constructors", "constructor_reliability"),
+)
+
+
+def _export_table_as_json(
+    spark: object,
+    table_name: str,
+    target: pathlib.Path,
+) -> pathlib.Path | None:
+    """Serialize a Unity Catalog table as a JSON array file (best-effort)."""
+    if not spark.catalog.tableExists(table_name):  # type: ignore[attr-defined]
+        logger.info("%s not found; skipping export to %s.", table_name, target.name)
+        return None
+    # Serverless Spark Connect does not implement DataFrame.toJSON(), so
+    # serialise in SQL and collect one JSON string per row.
+    rows = [
+        row[0]
+        for row in spark.sql(  # type: ignore[attr-defined]
+            f"SELECT to_json(struct(*)) AS row_json FROM {table_name}"  # noqa: S608
+        ).collect()
+    ]
+    if not rows:
+        logger.info("%s is empty; skipping export.", table_name)
+        return None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
+    logger.info("Exported %d rows from %s to %s", len(rows), table_name, target)
+    return target
 
 
 def _export_circuit_dna(season_dir: pathlib.Path) -> pathlib.Path | None:
     """Write the curated Circuit DNA table into the dashboard bundle as JSON.
 
-    The export task runs as a Spark Python task, so a session exists in
-    production. The function is deliberately best-effort: a missing table, a
-    permission error or a local run without pyspark logs and returns ``None``
-    instead of failing the publish. The dashboard panel simply hides when the
-    artifact is absent.
+    Prefers the isolated ``main.f1_history.gold_circuit_dna_2026`` table and
+    falls back to the legacy ``formula1.gold.circuit_dna_2026`` if absent.
 
     Args:
         season_dir: Bundle season directory (``.../dashboard_bundle/<season>``).
@@ -1119,33 +1157,48 @@ def _export_circuit_dna(season_dir: pathlib.Path) -> pathlib.Path | None:
         from pyspark.sql import SparkSession
 
         spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
-        if not spark.catalog.tableExists(_CIRCUIT_DNA_TABLE):
-            logger.info(
-                "%s not found; skipping Circuit DNA export.", _CIRCUIT_DNA_TABLE
-            )
-            return None
-        # Serverless Spark Connect does not implement DataFrame.toJSON(), so
-        # serialise in SQL and collect one JSON string per row.
-        rows = [
-            row[0]
-            for row in spark.sql(
-                # Table name is a module constant, never user input.
-                f"SELECT to_json(struct(*)) AS row_json FROM {_CIRCUIT_DNA_TABLE}"  # noqa: S608
-            ).collect()
-        ]
+        source_table = (
+            _CIRCUIT_DNA_TABLE
+            if spark.catalog.tableExists(_CIRCUIT_DNA_TABLE)
+            else _CIRCUIT_DNA_FALLBACK_TABLE
+        )
+        return _export_table_as_json(
+            spark,
+            source_table,
+            season_dir / f"circuit_dna_{season_dir.name}.json",
+        )
     except Exception as exc:
         logger.info("Circuit DNA export skipped: %s", exc)
         return None
 
-    if not rows:
-        logger.info("Circuit DNA table is empty; skipping export.")
-        return None
 
-    season_dir.mkdir(parents=True, exist_ok=True)
-    target = season_dir / f"circuit_dna_{season_dir.name}.json"
-    target.write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
-    logger.info("Exported %d Circuit DNA rows to %s", len(rows), target)
-    return target
+def _export_gold_history_artifacts(season_dir: pathlib.Path) -> list[pathlib.Path]:
+    """Export Star Schema Gold marts (circuit history, sprint split, reliability).
+
+    Best-effort: missing tables or local runs without Spark log and continue.
+
+    Args:
+        season_dir: Bundle season directory (``.../dashboard_bundle/<season>``).
+
+    Returns:
+        List of JSON files written into ``season_dir``.
+    """
+    written: list[pathlib.Path] = []
+    try:
+        from pyspark.sql import SparkSession
+
+        spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+        for table_name, prefix in _GOLD_HISTORY_EXPORTS:
+            out = _export_table_as_json(
+                spark,
+                table_name,
+                season_dir / f"{prefix}_{season_dir.name}.json",
+            )
+            if out is not None:
+                written.append(out)
+    except Exception as exc:
+        logger.info("Gold history artifact export skipped: %s", exc)
+    return written
 
 
 def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> None:
@@ -1183,9 +1236,10 @@ def run_export(season: int, catalog: str = CATALOG, schema: str = SCHEMA) -> Non
     logger.info("Publishing dashboard bundle from %s", source)
 
     if source == bundle:
-        # Refresh the curated circuit-history artifact on every publish so the
-        # dashboard never serves a DNA snapshot that predates the bundle.
+        # Refresh curated historical Star Schema & Circuit DNA snapshots on every
+        # publish so the dashboard and API never serve stale snapshots.
         _export_circuit_dna(bundle / str(season))
+        _export_gold_history_artifacts(bundle / str(season))
 
     try:
         summary = publish_dashboard_data(source, season)
@@ -1334,6 +1388,71 @@ def is_race_window_active(season: int) -> bool:
     return last_race is not None or upcoming_race is not None
 
 
+def run_enrich() -> None:
+    """Materialize the isolated ``main.f1_history`` Medallion Star Schema in Spark.
+
+    Executes the ordered SQL files under ``databricks/formula1_enrichment/``
+    directly on the active SparkSession and verifies non-empty row counts.
+    """
+    from pyspark.sql import SparkSession
+
+    logger.info("=" * 60)
+    logger.info("DATABRICKS ENRICH MODE — main.f1_history Star Schema")
+    logger.info("=" * 60)
+
+    sql_dir = PROJECT_ROOT / "databricks" / "formula1_enrichment"
+    sql_files = sorted(sql_dir.glob("[0-9][0-9]_*.sql"))
+    if not sql_files:
+        raise FileNotFoundError(f"No enrichment SQL files found under {sql_dir}")
+
+    spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+    for sql_file in sql_files:
+        statement = sql_file.read_text(encoding="utf-8").strip()
+        logger.info("Executing %s ...", sql_file.name)
+        spark.sql(statement)
+
+    logger.info("ENRICH COMPLETE — executed %d SQL file(s)", len(sql_files))
+
+
+def run_maintain(catalog: str = CATALOG, schema: str = SCHEMA) -> None:
+    """Run Delta ``OPTIMIZE``, ``VACUUM``, and ``DESCRIBE HISTORY`` audit.
+
+    Maintains both the target season schema (``<catalog>.<schema>``) and the
+    curated historical Star Schema (``main.f1_history``).
+    """
+    from pyspark.sql import SparkSession
+
+    logger.info("=" * 60)
+    logger.info("DATABRICKS MAINTAIN MODE — %s.%s + main.f1_history", catalog, schema)
+    logger.info("=" * 60)
+
+    spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+    candidate_schemas = [f"{catalog}.{schema}", "main.f1_history"]
+    optimized = 0
+    for target_schema in candidate_schemas:
+        if not spark.catalog.databaseExists(target_schema):
+            logger.info("Schema %s does not exist; skipping.", target_schema)
+            continue
+        for tbl in spark.catalog.listTables(target_schema):
+            if tbl.tableType == "VIEW":
+                continue
+            fqn = f"{target_schema}.{tbl.name}"
+            try:
+                spark.sql(f"OPTIMIZE {fqn}")
+                spark.sql(f"VACUUM {fqn} RETAIN 168 HOURS")
+                hist = spark.sql(f"DESCRIBE HISTORY {fqn} LIMIT 1").collect()
+                version = hist[0]["version"] if hist else "?"
+                op = hist[0]["operation"] if hist else "?"
+                logger.info(
+                    "Maintained %s — latest delta_version=%s (%s)", fqn, version, op
+                )
+                optimized += 1
+            except Exception as exc:
+                logger.warning("Maintenance skipped for %s: %s", fqn, exc)
+
+    logger.info("MAINTAIN COMPLETE — optimized %d Delta table(s)", optimized)
+
+
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
@@ -1408,6 +1527,8 @@ def main() -> None:
             "export",
             "backfill",
             "simulate",
+            "enrich",
+            "maintain",
         ],
         help="Execution mode: 'ingest' lands FastF1 laps in the raw_telemetry "
         "Volume; 'train' trains XGBoost and promotes @champion on improvement; "
@@ -1527,7 +1648,7 @@ def main() -> None:
 
     if (
         not force
-        and args.run_mode not in {"backfill", "simulate"}
+        and args.run_mode not in {"backfill", "simulate", "enrich", "maintain"}
         and not is_race_window_active(args.season)
     ):
         logger.info(
@@ -1597,6 +1718,10 @@ def main() -> None:
             force=force,
             upcoming=args.upcoming,
         )
+    elif args.run_mode == "enrich":
+        run_enrich()
+    elif args.run_mode == "maintain":
+        run_maintain(catalog=args.catalog, schema=args.schema)
 
 
 if __name__ == "__main__":

@@ -1,20 +1,12 @@
 -- Gold: one row per circuit and era with a historical "DNA" signature.
 --
--- Two eras are materialised so the dashboard can separate all-time history from
--- the modern hybrid era, which is far more relevant to a 2026 prediction:
---   all_time  every result since 1950
---   modern    2014 onwards (hybrid era)
---
--- Built from ``silver.results`` and ``silver.circuits``. Every finish metric is
--- gated on ``is_classified`` because Ergast fills a numeric position even for
--- retirements.
---
--- ``dna_signature`` is a coarse label meant for narrative and dashboard copy:
---   position_critical   pole sitter wins often and overtaking gains are small
---   overtaking_friendly average positions gained per classified finish >= 4
---   attrition_heavy     retirement rate >= 35%
---   balanced            everything else
-CREATE OR REPLACE TABLE formula1.gold.circuit_dna AS
+-- Materialised in ``main.f1_history`` with Liquid Clustering and Delta Change
+-- Data Feed (CDF) so downstream ML training and dashboard exports stay fast
+-- and auditable. Includes display-ready driver full names alongside IDs so
+-- UI cards never render raw snake_case identifiers like ``MAX_VERSTAPPEN``.
+CREATE OR REPLACE TABLE main.f1_history.gold_circuit_dna
+CLUSTER BY (era, circuit_id)
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true') AS
 WITH eras AS (
   SELECT 'all_time' AS era, 1950 AS since_season
   UNION ALL
@@ -42,7 +34,7 @@ race_level AS (
           THEN r.grid_position - r.finish_position
       END
     ) AS avg_positions_gained
-  FROM formula1.silver.results AS r
+  FROM main.f1_history.silver_results AS r
   CROSS JOIN eras AS e
   WHERE r.circuit_id IS NOT NULL
     AND (e.era = 'all_time' OR r.season >= e.since_season)
@@ -82,7 +74,7 @@ driver_wins AS (
     ROW_NUMBER() OVER (
       PARTITION BY e.era, r.circuit_id ORDER BY COUNT(*) DESC, r.driver_id
     ) AS rn
-  FROM formula1.silver.results AS r
+  FROM main.f1_history.silver_results AS r
   CROSS JOIN eras AS e
   WHERE r.is_win
     AND r.circuit_id IS NOT NULL
@@ -99,7 +91,7 @@ constructor_wins AS (
       PARTITION BY e.era, r.circuit_id
       ORDER BY COUNT(*) DESC, r.constructor_id
     ) AS rn
-  FROM formula1.silver.results AS r
+  FROM main.f1_history.silver_results AS r
   CROSS JOIN eras AS e
   WHERE r.is_win
     AND r.circuit_id IS NOT NULL
@@ -140,19 +132,25 @@ SELECT
   ROUND(s.avg_finish_position, 2) AS avg_finish_position,
   ROUND(s.avg_positions_gained, 2) AS avg_positions_gained,
   s.last_winner_driver_id,
+  ld.full_name AS last_winner_driver_name,
   s.last_winner_constructor_id,
   dw.driver_id AS top_winner_driver_id,
+  td.full_name AS top_winner_driver_name,
   dw.wins AS top_winner_driver_wins,
   cw.constructor_id AS top_winner_constructor_id,
   cw.wins AS top_winner_constructor_wins,
   s.dna_signature
 FROM signature AS s
-LEFT JOIN formula1.silver.circuits AS c
+LEFT JOIN main.f1_history.silver_circuits AS c
   ON c.circuit_id = s.circuit_id
 LEFT JOIN driver_wins AS dw
   ON dw.era = s.era
   AND dw.circuit_id = s.circuit_id
   AND dw.rn = 1
+LEFT JOIN main.f1_history.silver_drivers AS td
+  ON td.driver_id = dw.driver_id
+LEFT JOIN main.f1_history.silver_drivers AS ld
+  ON ld.driver_id = s.last_winner_driver_id
 LEFT JOIN constructor_wins AS cw
   ON cw.era = s.era
   AND cw.circuit_id = s.circuit_id

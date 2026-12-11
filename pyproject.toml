@@ -17,14 +17,14 @@
 
 [project]
 name            = "f1-2026-predictions"
-version         = "6.6.1"
-description     = "F1 2026 race prediction pipeline: FastF1 telemetry ingestion, cleaning, EDA, and XGBoost modeling."
+version         = "7.0.0"
+description     = "F1 2026/2027 race prediction platform: Databricks Medallion Lakehouse, FastF1 telemetry, ML stacking, FastAPI v1, and Next.js dashboard."
 readme          = "README.md"
 license         = { text = "MIT" }
 requires-python = ">=3.12"
 
 authors = [
-    { name = "Your Name", email = "you@example.com" },
+    { name = "JuanjoRestrepo", email = "restrepojuanjo@gmail.com" },
 ]
 
 keywords = [

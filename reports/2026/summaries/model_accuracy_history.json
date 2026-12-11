@@ -176,13 +176,21 @@
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 90.0,
       "winner_correct": true
+    },
+    {
+      "round": 23,
+      "event": "Abu Dhabi Grand Prix",
+      "spearman_rho": 0.8577,
+      "podium_accuracy_pct": 66.7,
+      "top10_accuracy_pct": 90.0,
+      "winner_correct": false
     }
   ],
   "summary": {
-    "rounds_evaluated": 22,
-    "avg_spearman_rho": 0.6015,
-    "avg_podium_accuracy_pct": 27.2,
-    "avg_top10_accuracy_pct": 58.6,
-    "winner_hit_rate_pct": 31.8
+    "rounds_evaluated": 23,
+    "avg_spearman_rho": 0.6126,
+    "avg_podium_accuracy_pct": 29.0,
+    "avg_top10_accuracy_pct": 60.0,
+    "winner_hit_rate_pct": 30.4
   }
 }
