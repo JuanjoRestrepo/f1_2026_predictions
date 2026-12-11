@@ -32,6 +32,14 @@ test.describe("F1 2026 Dashboard E2E", () => {
       page.getByRole("heading", { name: "Qatar Grand Prix", exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Finishing Order").first()).toBeVisible();
+    // Switch all toggles (including AI Race Analysis) to Predicted and verify
+    // genuine Gemini analysis is rendered instead of fallback placeholder text.
+    const predictedButtons = page.getByRole("button", { name: /^Predicted$/i });
+    const toggleCount = await predictedButtons.count();
+    for (let i = 0; i < toggleCount; i += 1) {
+      await predictedButtons.nth(i).click();
+    }
+    await expect(page.getByText("Narrative Synthesis Underway")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
