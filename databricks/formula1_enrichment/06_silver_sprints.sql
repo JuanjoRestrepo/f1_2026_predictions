@@ -1,8 +1,10 @@
--- Silver: curated sprint results.
+-- Silver: curated Sprint results in ``main.f1_history``.
 --
--- Sprint weekends started in 2021. The shape mirrors ``silver.results`` so the
--- two can be unioned later for a combined event-level view.
-CREATE OR REPLACE TABLE formula1.silver.sprints AS
+-- Sprint weekends started in 2021. The schema mirrors ``silver_results``
+-- (including ``is_podium``) so RACE and SPRINT union cleanly into
+-- ``gold_fact_session_results``.
+CREATE OR REPLACE TABLE main.f1_history.silver_sprints
+CLUSTER BY (season, circuit_id, driver_id) AS
 WITH deduped AS (
   SELECT
     *,
@@ -23,20 +25,25 @@ SELECT
   d.grid AS grid_position,
   d.position AS finish_position,
   d.positionText AS position_text,
-  d.points AS points,
+  CAST(d.points AS DOUBLE) AS points,
   d.laps AS laps_completed,
   d.number AS car_number,
   d.status AS status,
   d.positionText <> 'R' AS is_classified,
   d.positionText = 'R' AS is_dnf,
   d.position = 1 AND d.positionText <> 'R' AS is_win,
+  d.position <= 3 AND d.positionText <> 'R' AS is_podium,
   d.grid = 1 AS is_pole,
   CASE
     WHEN d.grid > 0 AND d.positionText <> 'R' THEN d.grid - d.position
   END AS positions_gained,
   d.ingestion_timestamp AS source_ingested_at
 FROM deduped AS d
-LEFT JOIN formula1.silver.races AS r
+LEFT JOIN main.f1_history.silver_races AS r
   ON d.season = r.season
   AND d.round = r.round
-WHERE d.rn = 1;
+WHERE d.rn = 1
+  AND d.season IS NOT NULL
+  AND d.round IS NOT NULL
+  AND d.driverId IS NOT NULL
+  AND trim(d.driverId) <> '';

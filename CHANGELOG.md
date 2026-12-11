@@ -9,43 +9,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_No unreleased changes._
+
+---
+
+## [v7.0.0] - 2026-12-11
+
 ### Added
-- **Circuit DNA panel on every race page**: the export task writes
-  `circuit_dna_<season>.json` from `formula1.gold.circuit_dna_2026` into the
-  published bundle, and the race page renders the circuit's hybrid-era
-  signature, pole-to-win rate, places gained, DNF rate and top winners. The
-  panel hides when the artifact is absent, so an older bundle still renders.
-- **Formula 1 catalog enrichment (`databricks/formula1_enrichment/`)**:
-  curated `formula1.silver.*` snapshot (circuits, drivers, constructors, races,
-  results, sprints) that deduplicates the bronze extract and normalises ids and
-  names, plus `formula1.gold.circuit_dna` with all-time and modern (2014+) era
-  metrics and `formula1.gold.circuit_dna_2026` mapping our 23-round calendar to
-  circuit history. The SQL is versioned and executable through an idempotent
-  runner; a unit test fails if the hard-coded calendar drifts from
-  `reports/2026/calendar.json`.
+- **Isolated `main.f1_history` Medallion Star Schema (`databricks/formula1_enrichment/`, PR #117)**:
+  Eliminates the `formula1.silver.*` schema collision with standalone course notebooks by reading read-only from `formula1.bronze.*` and materializing 15 Delta tables exclusively in `main.f1_history` with Liquid Clustering (`CLUSTER BY`), Delta Change Data Feed, and post-build DQ assertions (0 null PKs, 0 duplicate keys, `rows > 0`):
+  - Silver: `silver_circuits` (78), `silver_drivers` (874), `silver_constructors` (214), `silver_races` (1,173), `silver_results` (25,784), `silver_sprints` (480) — filtering 18 corrupt null-PK bronze rows.
+  - Gold Star Schema & Marts: `gold_circuit_dna` (109), `gold_circuit_dna_2026` (23, with `latitude`/`longitude` and clean display driver names), `gold_ref_nationality_region` (44), `gold_dim_races` (1,173, `LEFT JOIN`), `gold_dim_drivers` (874), `gold_dim_constructors` (214), unified RACE + SPRINT `gold_fact_session_results` (26,264 rows, strictly `is_classified`-gated, `driver_age_at_race_years`, `is_home_race`, `is_home_region`), `gold_driver_circuit_history` (1,390), and `gold_sprint_vs_race_summary` (47).
+- **Lakeflow Ops & UC File Lineage (PR #117, PR #119)**:
+  - Three new DABs-governed Lakeflow Jobs in `resources/manual_jobs.yml`: `f1_2026_history_enrichment_job` (`enrich` + `export`), `f1_2026_delta_maintenance_job` (monthly `OPTIMIZE` + `VACUUM` + `DESCRIBE HISTORY`), and event-driven `f1_2026_event_driven_ingest_job` (`file_arrival` trigger on `/Volumes/<catalog>/<schema>/raw_telemetry/`, `PAUSED` during off-season).
+  - Added `_metadata.file_modification_time` (`_source_modified_at`) alongside `_metadata.file_path` in `f1_medallion_pipeline.py`.
+  - Added Pydantic v2 validation schemas in `artifact_schemas.py` for `circuit_dna_*`, `driver_circuit_history_*`, `sprint_vs_race_*`, and `constructor_reliability_*`.
+- **2027 Leakage-Free Historical Affinity ML Features (`src/f1_predictions/features/historical_affinity.py`, PR #118)**:
+  11 strictly temporal (`race_date < target_race_date`) features covering Sprint specialization, Bayesian-shrunk rookie experience & age curve, 3-year rolling constructor DNF & driver overtaking affinity, and `is_home_race`/`is_home_region` context (`build_gemini_affinity_context`), verified by strict temporal leakage unit tests.
+- **FastAPI v1 Historical Cloud Intelligence Endpoints (`src/f1_predictions/api/history_router.py`, PR #119)**:
+  - `GET /api/v1/circuits/{circuit_id}/dna`
+  - `GET /api/v1/drivers/{driver_id}/career?circuit_id=...&session_type=ALL|RACE|SPRINT`
+  - `GET /api/v1/constructors/{constructor_id}/reliability`
+  - Hardened with `httpx` (HTTPS-only) and compile-time allowlists (`0` Bandit / `0` CodeQL alerts).
+- **2027 Flagship Dashboard Visuals (PR #113, PR #120, PR #121)**:
+  - `2026 Season Complete` Championship Hero card on `/` (`23 ROUNDS`, `ANT WDC P1`, `442 PTS`, `23/23 SYNCED`).
+  - Interactive **World Calendar Geo Map** (`WorldCalendarMap.tsx`) plotting all 23 circuits by `latitude`/`longitude` with DNA signature filter pills and direct race links.
+  - **Sprint vs Grand Prix Efficiency** panel (`SprintVsRacePanel.tsx`) with Drivers / Constructors toggle (`McLaren` casing normalized).
+  - **Driver Circuit Track-Record Badges** (`PredictionsTable.tsx`) showing hybrid-era circuit wins/podiums pills (`5W·7P`) with most-recent-season disambiguation on 3-letter FIA code collisions (e.g., 2025 Verstappen vs 2014 Vergne on `VER`).
+
+### Changed
+- **Off-Season 2026 Pause & Clean DABs Sync (`databricks.yml`, PR #116)**:
+  Paused `prod` recurring schedules (`schedule_pause_status: PAUSED`) after all 23/23 rounds of 2026 completed, added `sync.exclude` patterns, and gated online CI bundle validation on both `DATABRICKS_HOST` and auth credentials (`sp-f1-2026-cicd` OAuth verified live).
+- **Personal Workspace Host Guard (PR #112)**:
+  Pinned personal workspace `https://dbc-10b40c30-2dab.cloud.databricks.com` in `databricks.yml` and enforced host validation in `databricks/formula1_enrichment/run.py`.
+- **46/46 Real Gemini Narratives**:
+  Regenerated Round 22 (Qatar pre-race) and Round 23 (Abu Dhabi) in Databricks `prod` — 100% genuine Gemini reports across all 23 rounds (0 fallbacks) published to Supabase `f1-dashboard` (504 artifacts).
 
 ### Fixed
-- **A completed race no longer takes the pre-race path when the round drifts
-  (`scripts/master_pipeline.py`)**: FastF1 resolves sessions by round from the
-  upstream schedule, but the curated 2026 calendar can place an event on a
-  different round. The round lookup then returned no laps, so R16/R19/R21 kept
-  the “currently being synchronized” actual insight and geometry-only telemetry
-  behind green jobs. `_load_by_event_name_fallback` now retries the session by
-  event name; genuinely upcoming races still resolve to no laps and stay
-  pre-race. Runbook §4.14 documents the diagnosis and the artifact check.
-- **A Gemini failure no longer overwrites a real strategy insight
-  (`scripts/master_pipeline.py`)**: when `call_ai_with_retry` returned `None`
-  the pipeline kept the documented placeholder and saved it over a previously
-  generated `proven_strategy_insight`, so a rebuild could only improve a round
-  when every call succeeded. Twelve of 22 rounds were serving placeholder copy
-  behind green jobs. The pipeline now preserves a real existing insight
-  (≥120 chars, no `currently being synchronized`) and logs a `WARNING`; the
-  `--skip-ai` path uses the same predicate instead of accepting any non-empty
-  string.
-- **Runbook §4.12/§4.13**: documents the preservation behaviour and the
-  published-artifact audit, and the key-rotation procedure with the two traps
-  measured during the December rotation (`get_settings()` caches the key per
-  process; a green job can still contain fallback copy).
+- **Public vs Private Bucket Routing (`databricks_entrypoint.py`, `dashboard_publish.py`, PR #115)**:
+  Loaded `F1_S3_BUCKET_NAME=f1-dashboard` from Databricks `f1_secrets` and made `download_dashboard_bundle` + `publish_dashboard_data` prefer `F1_S3_BUCKET_NAME` while keeping `cloud_cache.py` strictly isolated on private `f1-cache`.
+- **Supabase CDN Edge Cache Bypass (`dashboard_publish.py`, `fetch-dashboard-data.mjs`, PR #114)**:
+  Set `CacheControl="no-cache, max-age=0, must-revalidate"` on all S3 uploads and added `?t=`/`?v=<manifest.generated_at>` cache-busting + 3-attempt retries on Vercel `prebuild`.
+- **CI & Workflows Hardening (PR #113)**:
+  Fixed `Dashboard E2E (Playwright)` on `pnpm` (`pnpm-lock.yaml`, removed conflicting `version: 10`), added `concurrency`/`timeout-minutes`, and switched automated sync workflows (`sync_calendar.yml`, `update_f1_data.yml`) to branch-protection-safe PR creation (`gh pr create`) with FastF1 retries.
+- **Chrome QA Visual Polish (PR #120)**:
+  Clean full driver names in `CircuitDNA.tsx` (`Max Verstappen`), graceful notice in `GapToLeaderChart.tsx` when `< 2` interval laps exist, and `Sauber` → `Audi` + `Unknown` cleanup in `PitStopEfficiency.tsx`.
+- **Serverless PyArrow ABI Pin (PR #119)**:
+  Pinned `numpy>=1.26.0,<2.0` in new manual DABs jobs to preserve Databricks Serverless PyArrow compatibility.
+
+---
+
+## [v6.13.2] - 2026-12-07
+
+### Changed
+- Documented definitive Vercel production URL (`https://f1-2026-predictions-beta.vercel.app/`) and strict Supabase `f1-dashboard` (public) vs `f1-cache` (private) storage isolation (PR #111).
+- Committed R22–R23 actual/predicted summaries and track telemetry snapshots (PR #110).
+
+---
+
+## [v6.13.1] - 2026-12-07
+
+### Fixed
+- Applied security response headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, CSP, HSTS) across localized i18n routes and linked the security & R2 rotation runbook (PR #109).
+
+---
+
+## [v6.13.0] - 2026-12-07
+
+### Added
+- ML calibration accuracy loop (`model_accuracy_history.json` + `ModelAccuracyChart.tsx`), Pandera/Pydantic v2 artifact schema contracts (`artifact_schemas.py`), Cloudflare R2 / `F1_S3_*` storage runbook (`SECURITY_AND_STORAGE_R2.md`), and Playwright E2E suite (PR #97).
+- **Circuit DNA panel on every race page** and initial `databricks/formula1_enrichment/` SQL pipeline.
+
+### Fixed
+- Event-name fallback for round-drift sessions (`_load_by_event_name_fallback`), Gemini insight preservation guard (`proven_strategy_insight`), and section toggle reset on SPA navigation (PR #96).
+
+---
+
+## [v6.12.0] - 2026-12-07
+
+### Added
+- **Constructors' Battle** lap-by-lap points gap visualization (`ConstructorsBattle.tsx`) and homepage **2026 Championship Standings** (Drivers + Constructors) tables.
 
 ---
 
