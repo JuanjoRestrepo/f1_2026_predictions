@@ -28,6 +28,7 @@ import {
   getChampionshipStandings,
   getTelemetryTrack,
   getCircuitDna,
+  getDriverCircuitHistory,
   getAvailableRaces,
   getFullCalendar,
   type PredictionRow,
@@ -39,6 +40,7 @@ import {
   type ChampionshipStandingsData,
   type TelemetryTrackData,
   type CircuitDnaRow,
+  type DriverCircuitHistoryRow,
   type RaceInfo
 } from "../../utils/fileReader";
 
@@ -66,6 +68,7 @@ interface RacePageProps {
   championshipStandings: ChampionshipStandingsData | null;
   telemetryTrack: TelemetryTrackData | null;
   circuitDna: CircuitDnaRow | null;
+  driverCircuitHistory: Record<string, DriverCircuitHistoryRow>;
 }
 
 export async function getStaticPaths() {
@@ -107,9 +110,30 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
   const telemetryTrack = getTelemetryTrack(year, roundNum);
   const circuitDna =
     getCircuitDna(year)?.find((row) => row.round === roundNum) ?? null;
+  const allDriverHistory = getDriverCircuitHistory(year) ?? [];
+  const driverCircuitHistory: Record<string, DriverCircuitHistoryRow> = {};
+  if (circuitDna?.circuit_id) {
+    const cid = circuitDna.circuit_id.toLowerCase();
+    for (const entry of allDriverHistory) {
+      if (entry.circuit_id.toLowerCase() === cid) {
+        const code = entry.driver_code.toUpperCase();
+        const prev = driverCircuitHistory[code];
+        // When an older driver shares a 3-letter prefix (e.g., 2014 Vergne vs
+        // 2025 Verstappen both mapping to VER), keep the most recent season.
+        if (
+          !prev ||
+          (entry.last_season ?? 0) > (prev.last_season ?? 0) ||
+          ((entry.last_season ?? 0) === (prev.last_season ?? 0) &&
+            entry.starts > prev.starts)
+        ) {
+          driverCircuitHistory[code] = entry;
+        }
+      }
+    }
+  }
 
   return {
-    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack, circuitDna },
+    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack, circuitDna, driverCircuitHistory },
     revalidate: 3600,
   };
 }
@@ -132,7 +156,8 @@ export default function RacePage({
   pitStopEfficiency,
   championshipStandings,
   telemetryTrack,
-  circuitDna
+  circuitDna,
+  driverCircuitHistory
 }: RacePageProps) {
   const hasActualData = actualResults && actualResults.length > 0;
   const defaultView = hasActualData ? "actual" : "predicted";
@@ -314,7 +339,15 @@ export default function RacePage({
                 <ViewToggle activeView={tableView} onToggle={setTableView} />
               </div>
               <div className="rounded-xl bg-f1dark border border-white/5 overflow-hidden shadow-xl">
-                {currentTableData.length > 0 ? <PredictionsTable data={currentTableData} view={tableView} /> : <div className="h-64 flex items-center justify-center text-gray-500">No data.</div>}
+                {currentTableData.length > 0 ? (
+                  <PredictionsTable
+                    data={currentTableData}
+                    view={tableView}
+                    circuitHistory={driverCircuitHistory}
+                  />
+                ) : (
+                  <div className="h-64 flex items-center justify-center text-gray-500">No data.</div>
+                )}
               </div>
             </div>
           </div>
