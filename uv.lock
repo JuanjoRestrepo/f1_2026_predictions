@@ -988,7 +988,7 @@ wheels = [
 
 [[package]]
 name = "f1-2026-predictions"
-version = "6.6.1"
+version = "7.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "boto3" },

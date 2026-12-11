@@ -1,0 +1,13 @@
+{
+  "event": "Abu Dhabi Grand Prix",
+  "year": 2026,
+  "total_laps": 0,
+  "safety_car_laps": [
+    {
+      "start_lap": 58,
+      "end_lap": 58,
+      "type": "RED"
+    }
+  ],
+  "drivers": []
+}

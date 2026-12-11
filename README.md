@@ -2,17 +2,20 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/badge/Release-v7.0.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.0.0)
 [![Coverage](https://img.shields.io/badge/Coverage-84.2%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 
-A production-grade, end-to-end MLOps platform designed to predict Formula 1 race dynamics for the 2026 regulation era. This system combines state-of-the-art Gradient Boosting (XGBoost/LightGBM) with a high-fidelity interactive dashboard inspired by F1 TV telemetry.
+A production-grade, end-to-end MLOps platform designed to predict Formula 1 race dynamics across the 2026–2027 regulation era. Combines Databricks Lakehouse (Unity Catalog, Lakeflow Jobs, Medallion Star Schema, Liquid Clustering), XGBoost/LightGBM Stacking, FastAPI v1 historical endpoints, Google Gemini race narratives, and a Next.js (`pnpm`) F1 TV-inspired dashboard served 100% from cloud storage.
 
-📖 **Detailed System Architecture**: For a comprehensive technical deep-dive into the Databricks Lakehouse, DLT Medallion layers, Quantile Regressors, LLM Fallback Chain, and Next.js ISR architecture, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+🌐 **Live Production Dashboard**: [https://f1-2026-predictions-beta.vercel.app/](https://f1-2026-predictions-beta.vercel.app/)
 
-📋 **Cloud-Native Serving Plan**: The Phase 22 work to remove the local prediction producer from the serving path, harden the schedule, and fix notifications is tracked in [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md).
+📖 **Detailed System Architecture**: Databricks Lakehouse, DLT Medallion layers, `main.f1_history` Star Schema, Quantile Regressors, FastAPI v1, and Next.js ISR architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-🧭 **Race-Weekend Runbook**: Pre-race, post-race, failure, and rollback procedures are in [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md).
+🏛️ **Isolated Historical Star Schema (`main.f1_history`)**: 15 Silver/Gold Delta tables (Circuit DNA, Race + Sprint unified fact, driver circuit history, Sprint vs GP marts) with DQ assertions and Liquid Clustering in [databricks/formula1_enrichment/README.md](databricks/formula1_enrichment/README.md).
 
-🔬 **Season Rollover and Features (ADR-002)**: The feasibility review of advanced telemetry features, the cross-season prior model, and the ordered enrichment roadmap are in [docs/ADR-002_SEASON_ROLLOVER_AND_FEATURES.md](docs/ADR-002_SEASON_ROLLOVER_AND_FEATURES.md). Proposed; authorizes no implementation.
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.0.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+
+📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
 ---
 
@@ -39,160 +42,20 @@ Expert-level race reporting powered by configurable **Gemini 3.1 Pro** primary g
 
 ---
 
-## [v6.6.1] - 2026-10-18
+## 🚀 Latest Release — [v7.0.0] (2026-12-11)
 
-### 🔧 Model-Lifecycle Gaps Closed — and a Rebuild Measured Rather Than Assumed
+> For the complete chronological trace of all 48 tags (`v1.0.0` → `v7.0.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-- **Fix**: The registry champion no longer silently trains on three of its four named features. The DLT Gold table now emits `tyre_degradation_slope` (`regr_slope(LapTimeSeconds, LapNumber)`), and `run_train` raises when a named feature is absent instead of filtering the survivors and proceeding.
-- **Fix**: The FastAPI serving artifact is refreshed from the current Gold layer (2022–2025, 77,696 laps, 70 features including both traffic margins) and now ships with `xgb_pace_model.metadata.json`; `tests/unit/test_serving_artifact.py` keeps the sidecar and the binary in agreement. It remains a snapshot, and it is still not the model behind any published prediction.
-- **Fix**: The stale `metrics.json` files now carry the `stacking` entry alongside `xgboost` and `lightgbm` — 2026 season (stacking MAE 0.201 s), 2026 Japanese GP and 2024 Miami.
-- **Measured, not adopted**: A full local Gold rebuild now recovers real event names (circuit profiles), results-derived form and weather, adding 22 columns and dropping 3,022 safety-car/VSC laps. A paired 5-seed ablation on the 74,601 common laps found no robust gain: removing the four state columns *lowered* held-out MAE by 0.021/0.018/0.025 s across 2024–2026, and removing the seven circuit columns by 0.067/0.014/0.048 s; weather and form changed sign by season, and the old frame beat the rebuilt one in 2024, lost in 2025 and tied in 2026. The published Gold stays at its original schema; the corrected `scripts/rebuild_data.py` is kept for a future, feature-by-feature adoption.
-- **Recorded, not fixed**: The simulator's scenario rows were all-NaN across every encoded compound/team/event column. Correcting that skew was neutral in a controlled replay of 2025 R22 (rank correlation 0.709 → 0.728, centred MAE 0.322 → 0.320 s), so the change was reverted rather than shipped on single-round evidence.
-- **Recorded, not fixed**: `roll_laptime_3/5`, `delta_to_fastest_s`, `tyre_deg_slope` and the sector/speed columns are derived from the current lap, the whole stint or the session minimum, so the ~0.2 s MAE is a reconstruction error, not an out-of-sample race-prediction error. §2.4 and §3.4 now say so explicitly.
-- **Fix**: The simulator's backtest window now excludes the round being predicted (`_gold_files_before_round`), so a walk-forward replay cannot read the answer; a unit test pins the boundary.
+### 🏁 2026 Season Finale (23/23 Synced) & 2027 Lakehouse / ML / Dashboard Platform
 
-## [v6.6.0] - 2026-10-17
-
-### 🌬️ Traffic Exposure Measured from Every Race Lap
-
-- **Feature**: Every Gold lap now carries measured traffic-exposure labels — `traffic_ahead_s`, `traffic_nearest_s` and `in_clean_air` — reconstructed from all cars' on-track intervals (`features/traffic_exposure.py`, feature-pipeline step 7b) and backfilled across all 86 rounds. 77,659 of 77,696 laps (99.95%) are labelled, 44.0% of them clean. The two margins are model features; the flag stays in Gold as a measurement label and is excluded from every feature matrix.
-- **Feature**: The simulator serves its unraced lap as a clean-air lap, using the measured clean-air medians (5.0 s ahead, 3.0 s nearest), so scenario rows sit inside the region the trees were trained on instead of on their missing-value branch.
-- **Validated**: The estimator reproduces the dirty-air penalty it claims to measure, independently of the label definition: +0.571 s under 0.5 s behind, +0.291 s at 0.5–1.0 s, +0.092 s at 1.0–1.5 s, +0.013 s beyond 1.5 s (paired within driver-stint, tyre age matched). The penalty decays monotonically to the noise floor at the 2.0 s threshold, which is where clean air was set — measured, not assumed. A fixed 101 s reference would have misclassified 4,272 laps (5.5%), with 39 of 86 rounds above 5%; the session median moves labels by at most 0.0054 s against an independent estimator.
-- **Measured**: Ablated on three held-out seasons, paired across 10 seeds against a within-round placebo, the two margins reduce lap-time MAE in every season (2024 −0.0092 s, 2025 −0.0164 s, 2026 −0.0095 s; on clean-air laps −0.0059/−0.0121/−0.0058 s) while the placebo stays at zero. The gain is modest and concentrated on traffic-affected laps (−0.0120/−0.0195/−0.0116 s), the mechanism the labels encode. Walking the simulator forward over five completed rounds, rank agreement improved in all five against the pre-change model (mean Spearman +0.047) and centred error in four of five (+0.008 s).
-- **Refuted**: Measuring driver pace from clean-air laps only improved the average delta error (0.596 s vs 0.624 s) but degraded the ordering the product publishes (rank correlation 0.554 → 0.500, worse in 8 of 10 rounds).
-- **Why the flag is not a feature**: `in_clean_air` is exactly the two thresholds applied to the two margins, so it adds no information; ablated alongside them it made every season worse (2025: −0.0117 s with it vs −0.0164 s without).
-- **Changed**: Round 18 is regenerated with the shipped model: published spread 5.093 s against a lap-measured 4.897 s (1.04×, inside the 1.25 tripwire). The P50 path improves against both the all-lap and the clean-air references; the xgb path is unchanged against the clean-air reference (0.8859 → 0.8858) and slips slightly against the all-lap one, which is the mismatched benchmark for a clean-air lap.
-- **Verified**: Regenerating Gold through the new pipeline step reproduces the backfilled labels exactly (0 differing labels across rounds spanning 2022–2026), and the served feature set matches the trained one.
-- **Docs**: `ARCHITECTURE.md` §2.3 documents the labels, their validation and the ablation; chronological validation moves to §2.4.
-
-## [v6.5.0] - 2026-10-17
-
-### 📐 Model Dispersion Measured from Laps, and a Container That Actually Runs
-
-- **Fix**: The model no longer publishes a field spread its own laps contradict. `Sector1Time_s`–`Sector3Time_s` and `SpeedI1`–`SpeedST` reached the model as per-driver season medians pooled across a window that mixes circuits 13s apart, so their cross-driver spread mostly measured *which* circuits each driver had laps at — 12.0× the per-circuit spread for `Sector2Time_s` and 16.4× for `Sector3Time_s`, against 2.8× for lap time. Every driver-specific deviation is now re-measured per circuit, exactly as the lap-time path already does. Round 18: field spread 6.465s → 4.920s against a lap-measured 4.897s, correlation with measured pace 0.946 → 0.988, residual std 0.502s → 0.215s. Runs remain byte-for-byte reproducible.
-- **Fix**: The published container image could not start. `COPY` layers materialise their destination directories as root, so `/app` was root-owned, `f1user` could not create `/app/.cache`, and uvicorn died with `PermissionError` before binding a port — and nothing ran the image, so it went unnoticed. Runtime directories are now scaffolded and owned after every `COPY`.
-- **Fix**: Removed `clean_air_pace_delta_s` and `clean_air_confidence` from the simulation scenario. They existed in none of the 77,696 training rows, so no tree could split on them; zeroing them left predictions byte-identical. That is train/serve skew, not signal — the curated prior keeps its real job in the clean-air pace module.
-- **Added**: `check_published_dispersion()` compares the spread about to be published against the lap-measured one and warns above 1.25× (it reads 1.32× on the old behaviour, 1.00× after). The Docker workflow now smoke-tests each platform's image by digest, requiring `GET /health` to answer `200` with the model loaded.
-- **Changed**: Container images publish on version tags only. A push to `master` fired a build that the tag then duplicated — identical bytes twice per release for ~7 minutes of runner time. The dependency stage is now cross-built with `uv sync --python-platform`, taking the `arm64` leg from 528s to 232s with no emulation.
-- **Docs**: `ARCHITECTURE.md` §2.2 now states the normalisation actually implemented — the pooled-median formula it described had been superseded — with the measured inflation table, and §5.4 records what the container artifact is and that nothing automated consumes it.
+- **2026 Season Complete (100% Cloud-Synced):** All **23/23 rounds** verified live on Vercel with **46/46 genuine Gemini narratives** (0 fallbacks), a new `2026 Season Complete` Championship Hero (`WDC: ANT · WCC: Mercedes`), and off-season `PAUSED` Databricks schedules ready for 2027 Round 1.
+- **Isolated `main.f1_history` Medallion Star Schema:** 15 Delta tables (`silver_*`, `gold_dim_races`, `gold_dim_drivers`, `gold_dim_constructors`, unified Race+Sprint `gold_fact_session_results`, `gold_circuit_dna`, `gold_driver_circuit_history`, `gold_sprint_vs_race_summary`) with Liquid Clustering (`CLUSTER BY`), Delta CDF, DQ assertions (0 null PKs / 0 duplicates), `_metadata.file_modification_time` UC lineage, and 3 new DABs Lakeflow Jobs (`history_enrichment`, monthly `OPTIMIZE`/`VACUUM`, and event-driven `file_arrival`).
+- **2027 Leakage-Free ML Features (`historical_affinity.py`):** 11 strictly causal (`race_date < target_race_date`) features covering Sprint specialization, Bayesian-shrunk rookie experience & age curve, 3-year circuit attrition/affinity, and `is_home_race`/`is_home_region` context.
+- **FastAPI v1 Cloud Historical Endpoints (`history_router.py`):** `GET /api/v1/circuits/{circuit_id}/dna`, `GET /api/v1/drivers/{driver_id}/career`, and `GET /api/v1/constructors/{constructor_id}/reliability` — hardened with `httpx` + compile-time allowlists (0 Bandit / 0 CodeQL alerts).
+- **2027 Flagship Dashboard Visuals (`pnpm`):** Interactive **World Calendar Geo Map**, **Sprint vs Grand Prix Efficiency** panel, **Driver Circuit Track-Record Badges** (`5W·7P`), and Chrome QA visual polish (`Max Verstappen` clean display names, graceful `GapToLeaderChart` empty state, `Sauber` → `Audi` normalization).
+- **Cloud Storage Isolation & CI/CD Hardening (`gh-secure`):** Public `f1-dashboard` bucket (`F1_S3_BUCKET_NAME`, `Cache-Control: no-cache, max-age=0, must-revalidate`, 504 validated artifacts) cleanly isolated from private `f1-cache`; `pnpm` Playwright E2E green on every PR; live online DABs validation authenticated via personal Service Principal `sp-f1-2026-cicd`.
 
 ---
-
-## [v6.4.1] - 2026-10-17
-
-### 🎯 Pace-Normalisation Correctness, an Honest CI Gate & Credential Hygiene
-
-- **Fix**: Driver pace is now measured per circuit (`scripts/simulate_race.py`). The simulator subtracted a season median pooled across every circuit in the window, which mostly measured *which* tracks a driver had laps at — the window mixes circuits 13s apart, so 52–54% of some drivers' laps came from a short circuit and inflated them by 6–8s. Each lap is now referenced to its own round's baseline, reduced to one observation per round, and sector times follow the window-to-track ratio. Driver delta spread for round 18: 13.554s → 4.897s.
-- **Fix**: `Validate DABs Bundle` now validates. It exited 0 whenever `DATABRICKS_HOST` was unset, and since the secret was never configured it had validated nothing since it was added, leaving the bundle checked only at `bundle deploy` time. `scripts/validate_bundle.py` now decides everything that needs no workspace (YAML validity, include targets, in-bundle file references, `environment_key`/`depends_on` integrity, `${var.*}` / `${resources.*}` substitutions, `resources:` typos) on every pull request, and `databricks bundle validate` activates by itself once credentials exist.
-- **Fix**: The manual `scheduled_sync.yml` fallback asked for `secrets.F1_GEMINI_API_KEY` while the repository secret is `GEMINI_API_KEY`; because a present-but-empty env var beats the config's alias, every manual run silently produced non-AI narratives. It also built zero notification channels and exited 0 — a green run that briefed nobody. The name is corrected, the missing secrets are set, and a credential check now annotates the run page with `::warning::` for anything still absent.
-- **Fix**: The next-race availability guard (`scripts/check_next_race_coverage.py`) fails loudly in the weekly `sync_calendar.yml` workflow when the upcoming race cannot be rendered, instead of the dashboard quietly greying it out.
-- **Changed**: `scripts/rotate_supabase_s3_keys.py` rotates the Supabase S3 pair across `.env` and the Databricks `f1_secrets` scope, with the runbook in `CONTRIBUTING.md` recording that the pair lives in exactly two places.
-- **Security**: Rotated the Supabase S3 key pair (the retired pair now returns HTTP 403, verified against the bucket), documented the rotation runbook and the fact that the pair lives in exactly two places, and removed the retired keys, the five stale GitHub Actions secrets and the local `.env.bak.*` backups that held them.
-- **Docs**: `ARCHITECTURE.md` §4.1/§4.2 corrected to the serving path actually in use, and §3.3 now records that the Actions fallback keeps its own credential store; `CONTRIBUTING.md` distinguishes the two bundle checks.
-
----
-
-## [v6.4.0] - 2026-10-17
-
-### ☁️ Single-Orchestrator Consolidation & Databricks → Dashboard Serving
-
-- **Feature**: `export_dashboard_data` Lakeflow task publishes the season's `reports/<season>` bundle to S3-compatible storage; the dashboard's `prebuild` step (`dashboard/scripts/fetch-dashboard-data.mjs`) pulls it back, keeping the web app live without a GitHub Actions race cron.
-- **Feature**: Real FastF1 ingestion (`--run-mode ingest`) lands completed-round laps in the Unity Catalog `raw_telemetry` Volume; `telemetry_bronze` now tails it via Auto Loader instead of sample data.
-- **Feature**: Champion promotion gate — `@champion` is only re-tagged when the candidate beats the incumbent's CV RMSE.
-- **Changed**: Retired the Trigger.dev orchestration (sources, config, CI job, SDK deps) and the GitHub Actions race cron; Databricks Lakeflow is now the single scheduler. The Actions race workflow remains as a manual `workflow_dispatch` fallback.
-- **Security**: Cleared every open CodeQL alert and moved CI onto Node 24 actions (`upload-artifact` v7, `download-artifact` v8, `setup-buildx-action` v4, `setup-uv` v10.3.0, …). Added `CONTRIBUTING.md` documenting the trunk-based branch model.
-- **Fix**: Post-race verdicts no longer fabricate accuracy when lap timing or results are unavailable — they degrade to explicit `preview`/`partial` statuses.
-
----
-
-## [v6.3.0] - 2026-10-04
-
-### 🇪🇸 Madrid GP, Dynamic Priors & Unity Catalog Model Registry
-
-- **Feature**: Madrid GP standalone prediction pipeline (`scripts/madrid_prediction_external.py`) integrating FastF1 ETL, clean-air lap filtering, Bayesian shrinkage and Stacking ML inference.
-- **Feature**: Dynamic form priors and a circuit-similarity engine replace static pre-season assumptions with EWMA form deltas computed from actual results.
-- **Feature**: Unity Catalog Model Registry lifecycle verified (`main.race_pace.xgb_race_pace_regressor` tagged `@champion`) with Databricks Secrets-backed email dispatch.
-- **Security**: Added `SECURITY.md`, weekly Dependabot scanning and CodeQL analysis (`gh-secure`).
-
----
-
-## [v6.2.1] - 2026-08-23
-
-### 🇳🇱 Dutch GP (Round 12) Pre-Race Simulation
-
-- **Feature**: LightGBM quantile pace predictions and an AI race report for Round 12, plus predicted lap positions and tyre intelligence artifacts.
-
----
-
-## [v6.2.0] - 2026-08-23
-
-### 📊 Dashboard Telemetry & AI Intelligence Upgrade
-
-- **Feature**: Restructured pre- and post-race AI reports (executive summary, Top-10 pace hierarchy, podium contenders, pit window, watch points).
-- **Fix**: Aggregated lap-level predictions into one entry per driver, removing duplicate legend labels in the timeline chart.
-- **Fix**: Strict future-race date gating and race-day continuity in the dashboard, with `Barcelona`/`Spanish` GP directory alias resolution.
-- **Fix**: `.gitignore` exceptions keep generated `reports/**/summaries/*.json|md` artifacts tracked for deployment.
-
----
-
-## [v6.1.0] - 2026-08-23
-
-### 🏎️ Race Weekend Auto-Gate & FastF1 Calendar Integration
-
-- **Feature**: FastF1 Ergast 2026+ official calendar integration (`is_race_window_active()`), restricting execution strictly to active Race Weekends (Fri–Sun) and Post-Race Mondays.
-- **Feature**: DABs workflow schedule update (`f1_2026_race_predictions_job`) with Quartz cron `0 0 6 ? * FRI-MON`.
-- **Fix**: Pinned `@trigger.dev/cli@4.4.6` in `.github/workflows/docker.yml` to resolve CI package version mismatch.
-- **Fix**: Databricks Secrets integration for live Gmail SMTP verdict briefings.
-
----
-
-## [v6.0.0] - 2026-08-23
-
-### ⚡ Databricks Lakehouse & Unity Catalog MLOps
-
-- **Feature**: Databricks Asset Bundles (DABs) infrastructure for zero-touch cloud deployment (`databricks.yml`, `resources/jobs.yml`, `resources/pipelines.yml`).
-- **Feature**: Delta Live Tables (DLT) Medallion Pipeline (`Bronze` → `Silver` → `Gold`) for automated telemetry ingestion, expectation validation, and driver feature aggregation.
-- **Feature**: MLflow 3 & Unity Catalog Model Registry integration with automated promotion to `@champion` / `@challenger` aliases.
-- **Feature**: Serverless Lakeflow Workflow (`f1_2026_daily_predictions_job`) orchestrating DLT updates, XGBoost champion retraining, and multi-channel briefings.
-
-## [v4.4.4] - 2026-05-28
-
-### 🛡️ DevOps & Data Science Alignment
-
-- **Feature**: Strict `pre-commit` framework enforcement (`ruff`, `mypy`, `pytest`).
-- **Fixed**: Resolved 12 NPM vulnerabilities via targeted `package.json` overrides.
-- **Improved**: Perfect synchronization between local validation hooks and GitHub Actions CI pipelines.
-
-## [v4.4.3] - 2026-05-25
-
-### 🎨 Autonomous UI & End-to-End Formatting
-
-- **Feature**: End-to-End Fastest Lap automation dynamically extracting telemetry without hardcoded fallbacks.
-- **Improved**: Integrated KaTeX plugins to perfectly render complex LaTeX SHAP formulas in AI reports.
-- **Fixed**: Eliminated duplicate driver rows in the Predictions table by accurately aggregating multi-lap ML forecasts.
-
-## [v4.2.0] - 2026-05-06
-
-### 🎨 The "High-Fidelity UI" Release
-
-- **Feature**: Systematic readability overhaul across the entire dashboard.
-- **Improved**: Hierarchical typography for section titles and subtitles (16px/14px desktop scale).
-- **Improved**: Increased legibility for tyre stints, metric labels, and search fields.
-- **Improved**: Responsive `prose-base` scaling for AI Race Analysis reports.
-- **Fixed**: Syntax nesting issues in `TyreIntelligence` component and React title tag warnings.
-
-## [v4.1.0] - 2026-05-06
-
-### 🚀 The "Autonomous Autopilot" Release
-
-- **Feature**: Implemented Friday Pre-Race automation. The system now proactively predicts the race hierarchy before the weekend starts.
-- **Feature**: Added `detect_upcoming_race` logic to the core orchestration engine.
-- **Improved**: Hardened `master_pipeline.py` to handle "Prediction Mode" gracefully without actual race data.
-- **Improved**: Unified GitHub Actions workflow for both Friday (Preview) and Monday (Audit) cycles.
-
-## [v4.0.0] - 2026-05-06
-
-### 🏁 Industrialization & Stability Milestone
 
 ## 🌟 Key Features
 
@@ -232,16 +95,20 @@ The old GitHub Actions Friday/Monday/Wednesday cron and the Trigger.dev schedule
 
 With orchestration owned by Databricks, the cloud job is also the **producer** for the web dashboard. The channel has two halves:
 
-1. **Publish (Databricks)** — the `export_dashboard_data` task runs `databricks_entrypoint.py --run-mode export`, which collects `reports/<season>/**` and uploads it to S3-compatible storage (the same Supabase bucket/credentials as the FastF1 cache) under a `dashboard/<season>/` prefix:
+1. **Publish (Databricks)** — the `export_dashboard_data` task runs `databricks_entrypoint.py --run-mode export`, which collects `reports/<season>/**` (including Gold Star Schema JSON marts from `main.f1_history`) and uploads them to the public read-only bucket `f1-dashboard` (`F1_S3_BUCKET_NAME`, isolated from the private `f1-cache` FastF1 bucket) with `Cache-Control: no-cache, max-age=0, must-revalidate`:
 
    ```text
-   dashboard/<season>/manifest.json    ← written LAST: its presence means "bundle complete"
-   dashboard/<season>/<relative path>  ← mirrors reports/<season>/ exactly
+   dashboard/<season>/manifest.json                  ← written LAST: completeness signal (504 files)
+   dashboard/<season>/circuit_dna_<season>.json      ← Circuit DNA + geo coordinates
+   dashboard/<season>/driver_circuit_history_*.json  ← Hybrid-era driver track records
+   dashboard/<season>/sprint_vs_race_<season>.json   ← Sprint vs GP efficiency split
+   dashboard/<season>/constructor_reliability_*.json ← Constructor DNF & sprint stats
+   dashboard/<season>/<relative path>                ← mirrors reports/<season>/ exactly
    ```
 
-   Only dashboard artifact types are published (`.json`, `.csv`, `.md`, `.png`, `.svg`, `.html`, `.txt`). Publishing is best-effort: a missing bucket or credentials logs a warning instead of failing the job.
+   Only Pydantic/Pandera-validated artifact types are published (`.json`, `.csv`, `.md`, `.png`, `.svg`, `.html`, `.txt`).
 
-2. **Consume (dashboard)** — the Next.js build pulls the bundle back into the local `reports/<season>/` layout before `next build`, via `dashboard/scripts/fetch-dashboard-data.mjs` (wired as the `prebuild` script). This keeps `dashboard/src/utils/fileReader.ts` unchanged and works with the committed data as a fallback.
+2. **Consume (dashboard — `pnpm`)** — the Next.js build pulls the bundle back into `reports/<season>/` before `next build`, via `dashboard/scripts/fetch-dashboard-data.mjs` (`prebuild`) with CDN cache-busting (`?t=` / `?v=manifest.generated_at`), `cache: "no-store"`, and 3-attempt exponential retry. All frontend dependency management strictly uses **`pnpm`** (`pnpm --filter dashboard run build`, never `npm`), aligned with `gh-secure` (CodeQL, Dependabot, Bandit, `SECURITY.md`).
 
 Enable consumption by pointing the dashboard at the published bundle:
 
