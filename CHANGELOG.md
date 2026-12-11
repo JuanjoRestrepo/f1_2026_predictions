@@ -9,7 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_No unreleased changes._
+### Added
+- **Publish-target canary (`databricks_entrypoint.py`)**: the export task now
+  refuses to run when `F1_S3_BUCKET_NAME` is missing or equal to the private
+  `SUPABASE_S3_BUCKET_NAME`. On 2026-12-07 the R23 export published 491 artifacts
+  into the private FastF1 cache bucket while the job reported SUCCESS and the
+  dashboard kept serving a stale bundle; that misconfiguration now fails the
+  task loudly. Local runs with no storage configured keep the best-effort path.
+- **Dependabot noise control (`.github/dependabot.yml`)**: minor/patch updates
+  are grouped per ecosystem (pip, npm, github-actions) and semver-major bumps are
+  ignored for version updates, so a 3→4 major no longer blocks the queue. The npm
+  ecosystem now runs from the repo root (the pnpm workspace lockfile lives there);
+  pointing it at `/dashboard` produced PRs with a stale `pnpm-lock.yaml` and every
+  CI job failed with `ERR_PNPM_OUTDATED_LOCKFILE`.
+
+### Fixed
+- **Runbook pointed the public manifest at a private bucket
+  (`docs/RUNBOOK_RACE_WEEKEND.md`)**: the bundle row, the two verification
+  snippets and the reference list now use the public `f1-dashboard` bucket and
+  document `F1_S3_BUCKET_NAME`; the schedule table reflects the off-season
+  `PAUSED` state and the real `0 0 6 ? * SUN-MON` cron.
+- **Onboarding repeated the bucket mistake (`.env.example`)**: the setup steps
+  now create `f1-cache` private and `f1-dashboard` public, and include
+  `F1_S3_BUCKET_NAME`.
+- **Stale "current state" in the Phase 22 plan
+  (`docs/PLAN_CLOUD_NATIVE_SERVING.md`)**: added a historic-document banner so
+  the October snapshot (194 artifacts, rounds 1–18) is not read as current.
+- **Broken `requirements.txt` removed**: the committed file was UTF-16/CRLF and
+  pip-unreadable while `pyproject.toml` forbids generating it; `uv.lock` is the
+  single source of truth and the file is now gitignored.
+- **Duplicate manual workflow removed** (`.github/workflows/update_f1_data.yml`):
+  `scheduled_sync.yml` is the single manual fallback; Databricks owns scheduling.
 
 ---
 

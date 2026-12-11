@@ -19,17 +19,17 @@
 | Job | `[prod] F1 2026 Race Weekend Predictions Workflow` |
 | Job ID | `849873932739477` |
 | Pipeline | `ee5ef64c-e347-41db-9d2d-2c6be421aadc` |
-| Cron | `0 0 6 ? * FRI-MON` (UTC) |
-| Pause status | `UNPAUSED` — restored 2026-11-12 after the R19/R20 backfill and Gold verification (see §4.9) |
-| Intended days | Friday, Saturday, Sunday, Monday at 06:00 UTC |
-| Next scheduled windows | Las Vegas 2026-11-20 → 2026-11-23 |
-| Latest verified run | `922153016042740` — 2026-11-14 06:00 UTC — `SUCCESS` (all five tasks, 4m24s) |
-| Previous scheduled run | `452413799810251` — 2026-11-13 06:00 UTC — `SUCCESS` (all five tasks, 4m45s) |
+| Cron | `0 0 6 ? * SUN-MON` (UTC) |
+| Pause status | `PAUSED` — off-season hold after the 2026 finale (PR #116); re-enable before R1 2027 |
+| Intended days | Sunday and Monday at 06:00 UTC |
+| Next scheduled windows | None while paused; re-enable for the first 2027 race weekend |
+| Latest verified run | `271681909312918` — 2026-12-07 06:00 UTC — `SUCCESS` (post-race R23, 10.4m) |
+| Previous scheduled run | `606653336935284` — 2026-12-06 06:00 UTC — `SUCCESS` (6.2m) |
 | Latest manual backfill | 2026-11-12 — R19 `310152296089` (1,084 laps), R20 `234559857240873` (1,435 laps); full refresh `f4df2afb-b437-49c1-891f-093e870a45cd` |
 | Missing run observed | 2026-10-24 → 2026-10-30 — no run records (compute `INACTIVE`); 2026-11-02 → 2026-11-12 — job intentionally `PAUSED` |
-| Dashboard bundle | Supabase `f1-cache`, prefix `dashboard/2026`, manifest written last (project restored 2026-11-17, see §4.10) |
+| Dashboard bundle | Public Supabase `f1-dashboard` (`F1_S3_BUCKET_NAME`), prefix `dashboard/2026`, manifest written last. Private `f1-cache` only holds `fastf1_cache.zip`; publishing there is a canary failure (§4.10) |
 | Dashboard URL | `https://f1-2026-predictions-beta.vercel.app` |
-| Public manifest | `https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-cache/dashboard/2026/manifest.json` |
+| Public manifest | `https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json` |
 
 Current limitations:
 
@@ -86,7 +86,7 @@ Expected:
 
 ```bash
 curl -fsS \
-  https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-cache/dashboard/2026/manifest.json \
+  https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["generated_at"]); print(d["rounds"]); print(d["file_count"])'
 ```
 
@@ -198,7 +198,7 @@ Record the counts; do not infer success from the job state alone.
 
 ```bash
 curl -fsS \
-  https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-cache/dashboard/2026/manifest.json \
+  https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["generated_at"]); print(d["rounds"]); print(d["file_count"])'
 ```
 
@@ -466,6 +466,29 @@ That is a deleted project, not a credential rotation: DNS never reached the stor
 4. `put_object` + public `GET` + `delete_object` on a throwaway key under `dashboard/2026/.publish-check.json`.
 
 All four passed on 2026-11-17. Do not "repair" a publishing outage by committing the bundle to git — that reintroduces the coupling the cloud-native plan removes. If a future project is deleted rather than paused, point `SUPABASE_S3_*` at a live S3-compatible bucket (R2 needs `SUPABASE_S3_REGION=auto`) and update `F1_DASHBOARD_DATA_BASE_URL` in Vercel.
+
+**Dashboard publishing — green export, stale site (fixed 2026-12-11).**
+
+Symptom: the export task reports `SUCCESS` and publishes a plausible file count, but `manifest.json` is unchanged and the round page keeps the previous race.
+
+Cause: the publish target resolves as `F1_S3_BUCKET_NAME` → `SUPABASE_S3_BUCKET_NAME`. The R23 run on 2026-12-07 had no `F1_S3_BUCKET_NAME` in `f1_secrets`, so 491 artifacts (including `actual_results_round_23.json`) were uploaded into the **private** `f1-cache` bucket. The job was green because publishing is best-effort; the site was stale because Vercel can only read the public bucket.
+
+Check the bucket before blaming the data:
+
+```bash
+curl -fsS "https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json?t=$(date +%s)" \
+  | jq '{generated_at, rounds: [.files[]?] | length}'
+```
+
+If the manifest is old while the export run is green, the artifacts went to the wrong place. Confirm in the task log:
+
+```text
+Published N dashboard artifact(s) + manifest for season 2026 → s3://<bucket>/dashboard/2026
+```
+
+`<bucket>` must be the public bucket (`f1-dashboard`), never `f1-cache`.
+
+Guard: `databricks_entrypoint.py::_assert_public_publish_target` now fails the export task when `F1_S3_BUCKET_NAME` is missing or equals `SUPABASE_S3_BUCKET_NAME`, so this misconfiguration can no longer pass as a green run. Repair by setting `F1_S3_BUCKET_NAME` in `f1_secrets` to the public bucket and re-running `--run-mode export`.
 
 ### 4.11 Deterministic chart/telemetry rebuild (no Gemini)
 
@@ -736,5 +759,5 @@ Operator:
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — branch, PR, and pre-push checks.
 - Production job: `849873932739477`.
 - Production pipeline: `ee5ef64c-e347-41db-9d2d-2c6be421aadc`.
-- Public manifest: `https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-cache/dashboard/2026/manifest.json`.
+- Public manifest: `https://wjwqjmecefgyypkqnabe.supabase.co/storage/v1/object/public/f1-dashboard/dashboard/2026/manifest.json`.
 - Live dashboard: `https://f1-2026-predictions-beta.vercel.app`.
