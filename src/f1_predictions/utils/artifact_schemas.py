@@ -121,6 +121,48 @@ class ModelAccuracyHistoryPayload(BaseModel):
     summary: dict[str, Any] = Field(default_factory=dict)
 
 
+class CircuitDnaArtifactRow(BaseModel):
+    """Single round entry in ``circuit_dna_<season>.json``."""
+
+    round: int = Field(ge=1)
+    event_name: str = Field(min_length=1)
+    circuit_id: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    has_history: bool = False
+
+
+class DriverCircuitHistoryRow(BaseModel):
+    """Single track-record row in ``driver_circuit_history_<season>.json``."""
+
+    circuit_id: str = Field(min_length=1)
+    driver_id: str = Field(min_length=1)
+    driver_code: str = Field(min_length=2, max_length=5)
+    starts: int = Field(ge=0)
+    wins: int = Field(ge=0)
+    podiums: int = Field(ge=0)
+
+
+class SprintVsRaceRow(BaseModel):
+    """Single entity entry in ``sprint_vs_race_<season>.json``."""
+
+    entity_type: str = Field(pattern="^(driver|constructor)$")
+    entity_id: str = Field(min_length=1)
+    entity_code: str = Field(min_length=2, max_length=5)
+    sprint_starts: int = Field(ge=0)
+    race_points: float = Field(ge=0.0)
+    sprint_points: float = Field(ge=0.0)
+
+
+class ConstructorReliabilityRow(BaseModel):
+    """Single constructor entry in ``constructor_reliability_<season>.json``."""
+
+    constructor_id: str = Field(min_length=1)
+    constructor_name: str = Field(min_length=1)
+    total_entries: int = Field(ge=0)
+    career_dnf_rate: float = Field(ge=0.0, le=1.0)
+
+
 def validate_artifact_file(path: Path) -> None:
     """Validate a dashboard artifact file before uploading to S3/R2.
 
@@ -158,3 +200,27 @@ def validate_artifact_file(path: Path) -> None:
         TelemetryTrackPayload.model_validate(payload)
     elif name == "model_accuracy_history.json":
         ModelAccuracyHistoryPayload.model_validate(payload)
+    elif name.startswith("circuit_dna_"):
+        if not isinstance(payload, list):
+            raise ValueError(f"{path}: expected list for circuit_dna artifact")
+        for row in payload:
+            CircuitDnaArtifactRow.model_validate(row)
+    elif name.startswith("driver_circuit_history_"):
+        if not isinstance(payload, list):
+            raise ValueError(
+                f"{path}: expected list for driver_circuit_history artifact"
+            )
+        for row in payload:
+            DriverCircuitHistoryRow.model_validate(row)
+    elif name.startswith("sprint_vs_race_"):
+        if not isinstance(payload, list):
+            raise ValueError(f"{path}: expected list for sprint_vs_race artifact")
+        for row in payload:
+            SprintVsRaceRow.model_validate(row)
+    elif name.startswith("constructor_reliability_"):
+        if not isinstance(payload, list):
+            raise ValueError(
+                f"{path}: expected list for constructor_reliability artifact"
+            )
+        for row in payload:
+            ConstructorReliabilityRow.model_validate(row)

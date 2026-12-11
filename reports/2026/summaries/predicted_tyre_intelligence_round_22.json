@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Qatar Grand Prix",
-    "generated_at_utc": "2026-12-06T02:40:26.925042+00:00",
+    "generated_at_utc": "2026-12-10T23:30:48.594754+00:00",
     "latitude": 25.49,
     "longitude": 51.4542,
     "target_date": "2026-11-29",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "With thermal degradation driving compound management and a low pit lane time loss of 19.5 seconds, the top five drivers\u2014ANT, LEC, VER, HAM, and RUS\u2014are projected to execute a baseline Medium-to-Hard (M-H) strategy to maximize stint efficiency on this permanent layout. Operating under conservative dry-weather assumptions, tactical focus shifts to surface temperature control during the initial Medium stint while maintaining pit window flexibility to capitalize on a 50% Safety Car probability against a 45% overtake difficulty baseline.",
+  "proven_strategy_insight": "Deterministic strategy modeling dictates a primary Medium-to-Hard one-stop sequence for the top five contenders (ANT, LEC, VER, HAM, RUS), capitalizing on an efficient 19.5-second pit loss duration under conservative dry-weather assumptions. With pure thermal degradation serving as the primary limiting factor on this permanent circuit and an overtaking difficulty of 45%, precise surface temperature management is critical, requiring teams to balance stint length against a high 50% Safety Car probability for opportunistic pit-stop windows.",
   "drivers": [
     {
       "driver": "ANT",

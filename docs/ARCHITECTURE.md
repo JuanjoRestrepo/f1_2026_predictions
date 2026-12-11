@@ -231,7 +231,8 @@ The contract lives in `features/contract.py` and stamps `feature_contract_versio
 | Registry model | UC `<catalog>.<schema>.xgb_race_pace_regressor`; opt-in `xgb_lap_pace_regressor`; MLflow experiment `/Users/<user>/f1_2026_race_pace` | — |
 | Serving artifact | GHCR image (§5.4) | `data/outputs/models/xgb_pace_model.joblib` |
 | Predictions | `<table>_predictions` from the manual `--run-mode predict` (not scheduled) | `reports/<season>/<Event>/results/*.csv` |
-| Dashboard bundle | Supabase S3 `f1-cache`, `dashboard/<season>/…`, `manifest.json` written last; staged from the `dashboard_bundle` UC Volume | `reports/` (also the build fallback, §4.4) |
+| Dashboard bundle | Public Supabase S3 `f1-dashboard` (`F1_S3_BUCKET_NAME`, `Cache-Control: no-cache, max-age=0, must-revalidate`), `dashboard/<season>/…` + Gold Star Schema JSON marts, `manifest.json` written last (504 files); strictly isolated from private `f1-cache` (`fastf1_cache.zip`) | `reports/` (build fallback, §4.4) |
+| Historical Star Schema | Isolated Unity Catalog schema `main.f1_history` (15 Silver/Gold Delta tables with Liquid Clustering & Delta CDF, read-only from `formula1.bronze.*`) | `databricks/formula1_enrichment/*.sql` |
 | Credentials | Databricks secret scope `f1_secrets` | `.env` (untracked) |
 
 **Status of the gaps recorded here (2026-10-18).**
@@ -243,6 +244,14 @@ The contract lives in `features/contract.py` and stamps `feature_contract_versio
 - **One-hot serve skew — fixed and verified.** The simulator's scenario rows were previously all-NaN across every `Compound_*`, `Team_*` and `EventName_*` column because the Gold layer is pre-encoded and the scenario was not. `_align_scenario_one_hot_features()` now populates matching 1.0/0.0 dummy indicators against training vocabulary, eliminating 45 all-NaN dummy columns. Across a multi-round backtest (2025 R22–R24, 2026 R02, R03, R18), mean Spearman rank correlation improved from 0.6069 to 0.6161, with published field spread remaining well within physical dispersion tripwires.
 - **Target leakage in lap-level rolling features — fixed (Task 21.2).** `roll_laptime_3/5`, `roll_std_3`, and `delta_to_fastest_s` previously used the current lap or a whole-session minimum, making the ~0.2 s published MAE a reconstruction metric. `rolling_pace.py` now applies a strict pre-lap causal (t-1) boundary: `add_rolling_pace_features()` applies `.shift(1)` before each rolling window (prior completed laps only); `add_lap_delta_to_fastest()` uses `.shift(1).expanding().min()` (cumulative minimum of prior laps only). Lap 1 in each (Driver, Stint) group returns NaN for all rolling features — XGBoost handles these via its native missing-value splits. `tyre_deg_slope` retains its stint-OLS approach for the local model (a stable aggregate of the stint's degradation), but the Task 21.3 bridge excludes it and `tyre_life_norm` because both are computed from the whole stint, including laps after t. The post-fix MAE from a chronological walk-forward pass is the honest prediction error baseline.
 - **Lap-level bridge — implemented and cloud-validated in dev, staging, and production (Task 21.3).** A shared contract (`features/contract.py`, v1) defines the 13 pre-lap-safe lap features, the legacy aggregate preset and a version stamp; `features/training_data.py` enforces it and preserves the lanes' different NaN policies. The DLT pipeline adds `lap_features_gold`, built by `databricks/pipelines/lap_features.py` with the same causal windows as the Pandas reference; Bronze/Silver now carry `Stint`, `Team` and `Position`, Silver exposes `RoundNumber`, and both Gold tables filter to `SessionType == "Race"`. `--training-schema lap` trains `xgb_lap_pace_regressor` with event-grouped CV and a separate alias; `--run-mode predict` writes `<table>_predictions`. Locally, 485 tests pass and a Spark 4.2 test compares the Spark and Pandas features row for row on a two-event synthetic frame. All three environments materialised 92,807 lap rows at contract v1, and the full production job passed. **Still not true:** no lap model is registered, and no published R18 report was regenerated.
+
+### 3.5 Isolated Historical Star Schema (`main.f1_history`) & Lakeflow Ops (`v7.0.0`)
+- **Zero-collision Medallion isolation:** `databricks/formula1_enrichment/` reads read-only from `formula1.bronze.*` and materializes all 15 Silver/Gold Delta tables exclusively inside `main.f1_history` (`silver_circuits`, `silver_drivers`, `silver_constructors`, `silver_races`, `silver_results`, `silver_sprints`, `gold_circuit_dna`, `gold_circuit_dna_2026`, `gold_ref_nationality_region`, `gold_dim_races`, `gold_dim_drivers`, `gold_dim_constructors`, unified RACE+SPRINT `gold_fact_session_results`, `gold_driver_circuit_history`, and `gold_sprint_vs_race_summary`).
+- **Delta Lake & DQ maturity:** Gold tables use Liquid Clustering (`CLUSTER BY`), Delta Change Data Feed (`delta.enableChangeDataFeed = true`), Silver null-PK filtering, and automated post-build DQ assertions (`0` null PKs, `0` duplicate keys, `rows > 0`). Bronze DLT (`f1_medallion_pipeline.py`) stamps both `_metadata.file_path` and `_metadata.file_modification_time`.
+- **DABs Lakeflow Jobs (`resources/manual_jobs.yml`):** Adds `f1_2026_history_enrichment_job` (`--run-mode enrich` → `export`), `f1_2026_delta_maintenance_job` (monthly `--run-mode maintain` running `OPTIMIZE`, `VACUUM RETAIN 168 HOURS`, and `DESCRIBE HISTORY`), and `f1_2026_event_driven_ingest_job` (`file_arrival` trigger on `/Volumes/<catalog>/<schema>/raw_telemetry/`, `PAUSED` via `schedule_pause_status` during off-season).
+
+### 3.6 2027 Leakage-Free Historical Affinity ML Features (`v7.0.0`)
+- `src/f1_predictions/features/historical_affinity.py` computes 11 `float32` features strictly filtered on `race_date < target_race_date`: Sprint specialization (`driver_sprint_avg_pos_gained`, `driver_sprint_to_race_delta`, `constructor_sprint_points_rate`), Bayesian-shrunk rookie experience & age curve (`driver_age_at_race_years`, `career_starts_prior`, `circuit_starts_prior`, `circuit_podium_rate_prior`), 3-year rolling constructor DNF & driver circuit affinity (`constructor_circuit_dnf_rate_3yr`, `driver_circuit_pos_gained_3yr`), and `is_home_race`/`is_home_region` (plus `build_gemini_affinity_context()` for 2027 Gemini pre-race briefings).
 
 ---
 
@@ -259,24 +268,27 @@ The contract lives in `features/contract.py` and stamps `feature_contract_versio
 - **Guard**: `f1_predictions.utils.calendar_coverage` mirrors this rule in Python, and `scripts/check_next_race_coverage.py` exits non-zero when the calendar's next race — or any completed race — has no artifacts. `sync_calendar.yml` runs it twice weekly so a stale season surfaces loudly instead of quietly greying out the next GP.
 
 ### 4.3 UI Component Hierarchy & State Management
-- **Hero Card (`index.tsx`)**: Displays countdown timer to the current/next Grand Prix and links to the latest completed analysis.
+- **Hero Card (`index.tsx`)**: Displays countdown timer to the next Grand Prix during the active season and automatically transitions to a `2026 Season Complete` Championship Hero (`WDC: ANT · WCC: Mercedes`, `23/23 SYNCED`) once all rounds are published.
+- **Global Analytics (`index.tsx`)**:
+  - **2026 Championship Standings**: Side-by-side Drivers' & Constructors' tables.
+  - **Model Calibration Trend (`ModelAccuracyChart.tsx`)**: 23-round Spearman $\rho$, podium hit rate, and winner hit rate.
+  - **Sprint vs Grand Prix Efficiency (`SprintVsRacePanel.tsx`)**: 2021+ Sprint-era Drivers/Constructors points share, Sprint Wins, and Sprint $\Delta$ positions gained.
+  - **Interactive World Calendar Geo Map (`WorldCalendarMap.tsx`)**: Equirectangular SVG map plotting all 23 circuits by `latitude`/`longitude`, color-coded by `modern_dna_signature` with interactive DNA filter pills and direct `/race/[round]` links.
 - **Race Detail Page (`/race/[round]`)**:
   - **Metric Cards**: Predicted/Actual Winner, P2, and Fastest Lap. Automatically defaults to `"predicted"` mode when actual post-race results are pending.
-  - **Race Timeline Chart (`RaceTimeline.tsx`)**: Canvas/Recharts visualization of lap-by-lap driver positions. Per-driver aggregation guarantees zero duplicate labels in the chart legend.
+  - **Race Timeline Chart (`RaceTimeline.tsx`)**: Canvas/Recharts visualization of lap-by-lap driver positions.
   - **Tyre Intelligence (`TyreIntelligence.tsx`)**: Visual breakdown of stint lengths, compounds (Hard/Medium/Soft), and pit stop windows.
-  - **Finishing Order Table (`PredictionsTable.tsx`)**: Sortable classification grid with team color indicators and pace deltas.
-  - **AI Race Analysis (`RaceReport.tsx`)**: High-impact markdown rendering of Google Gemini LLM briefings.
+  - **Finishing Order Table (`PredictionsTable.tsx`)**: Classification grid with team logos, pace deltas, and **Driver Circuit Track-Record Badges** (`5W·7P` hybrid-era pills disambiguated by most recent `last_season`).
+  - **Telemetry, Circuit DNA & AI Analysis**: `TelemetryAndTrackMap.tsx`, `CircuitDNA.tsx` (display driver full names), `ConstructorsBattle.tsx`, `GapToLeaderChart.tsx` (graceful notice when `< 2` OpenF1 interval laps exist), `PitStopEfficiency.tsx` (`Sauber` → `Audi` normalized), and `RaceReport.tsx` (Gemini Markdown + KaTeX).
 
-### 4.4 Dashboard Data Serving (Databricks → Object Storage → Vercel)
-The dashboard no longer depends on a race-day GitHub Actions cron to refresh its data:
+### 4.4 Dashboard Data Serving (Databricks → Supabase `f1-dashboard` → Vercel)
+The dashboard is 100% cloud-served from Databricks via isolated public object storage:
 
-- **Publisher** (`src/f1_predictions/utils/dashboard_publish.py`): `--run-mode export` collects `reports/<season>/**`, discovers the completed rounds, uploads them under `dashboard/<season>/` through the shared `get_s3_client()` accessor, and writes `manifest.json` **last** as the completeness signal.
-- **Consumer** (`dashboard/scripts/fetch-dashboard-data.mjs`): the dashboard `prebuild` step pulls that prefix. It is opt-in via `F1_DASHBOARD_DATA_BASE_URL`, refuses path traversal, and never breaks the build unless `F1_DASHBOARD_DATA_STRICT=1`.
-- **Fallback**: the committed `reports/**` tree remains the source of truth whenever the base URL is unset, so the build works with no cloud configuration at all.
-- **Rebuild trigger**: because the round list is baked in at build time (§4.1), the export task POSTs `F1_VERCEL_DEPLOY_HOOK_URL` after a successful publish so Vercel rebuilds and the new round becomes reachable. Best-effort by design: an unset hook, a missing `requests`, or a failed request is logged rather than raised, so a flaky deploy hook can never fail the export task.
-- **Coverage guard**: `scripts/check_next_race_coverage.py` asserts the same availability rule the UI uses and fails when the calendar's next race has no artifacts — the failure mode where the home page looks healthy while the next Grand Prix is unreachable.
-
-> **Planned migration (Phase 22):** strict cloud-only consumption, manifest/schema validation, versioned release prefixes, and a cloud-generated bundle are tracked in [PLAN_CLOUD_NATIVE_SERVING.md](PLAN_CLOUD_NATIVE_SERVING.md). This section describes the current path; the local report producer and the committed-reports fallback remain until that work lands.
+- **Publisher** (`src/f1_predictions/utils/dashboard_publish.py`): `--run-mode export` validates every artifact against Pandera/Pydantic v2 contracts (`artifact_schemas.py`), exports Gold Star Schema JSON marts (`circuit_dna_2026.json`, `driver_circuit_history_2026.json`, `sprint_vs_race_2026.json`, `constructor_reliability_2026.json`), uploads to public `f1-dashboard` (`F1_S3_BUCKET_NAME`, isolated from private `f1-cache`) with `CacheControl="no-cache, max-age=0, must-revalidate"`, and writes `manifest.json` **last** (504 artifacts).
+- **Consumer** (`dashboard/scripts/fetch-dashboard-data.mjs`): `pnpm` `prebuild` pulls `manifest.json?t=<now>` and each artifact with `?v=<manifest.generated_at>`, `cache: "no-store"`, path-traversal guards, and 3-attempt exponential retry.
+- **FastAPI v1 History Router** (`src/f1_predictions/api/history_router.py`): Serves `GET /api/v1/circuits/{circuit_id}/dna`, `GET /api/v1/drivers/{driver_id}/career`, and `GET /api/v1/constructors/{constructor_id}/reliability` directly from the same Gold JSON marts via `httpx` (HTTPS-only) + compile-time allowlists (`0` Bandit / `0` CodeQL alerts).
+- **Rebuild trigger**: Export POSTs `F1_VERCEL_DEPLOY_HOOK_URL` after publish so Vercel rebuilds immediately (`HTTP 201`).
+- **Coverage guard**: `scripts/check_next_race_coverage.py` validates calendar completeness in `sync_calendar.yml` (branch-protection-safe PR creation via `gh pr create`).
 
 ---
 
@@ -287,7 +299,8 @@ The dashboard no longer depends on a race-day GitHub Actions cron to refresh its
 - **`dependabot.yml`**: Weekly automated dependency security updates for Python (`pip`/`uv`) and GitHub Actions.
 - **`codeql.yml`**: Static security analysis pipeline for Python and GitHub Actions workflow files.
 - **Branch Rulesets**: The `Master Protection & CI Gates` ruleset requires every change to land through a pull request and enforces linear history (merge commits are rejected), while blocking force-pushes and branch deletion. Merging is squash-only and head branches are deleted automatically. There is intentionally **no required approval count and no required status check**, so the "green CI before merge" rule is a convention documented in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) rather than a hard gate.
-- **CodeQL**: Runs the `security-extended,security-and-quality` query suites on every PR and fails the build on new alerts — including the name-based `py/clear-text-logging-sensitive-data` heuristic, which flags variables named like credentials even when only the name is logged.
+- **CodeQL & Bandit SAST**: Runs `security-extended,security-and-quality` + `bandit -r src/ -ll` + `pip-audit` on every PR (`0` open alerts).
+- **Online DABs Validation**: `Validate DABs Bundle` runs both the offline structural validator (`scripts/validate_bundle.py`) and live `databricks bundle validate --target dev` authenticated via personal OAuth Service Principal `sp-f1-2026-cicd` (`all-apis`, non-admin PoLP).
 
 ### 5.2 LLM Fallback Chain (`call_ai_with_retry`)
 1. **Primary Model**: `gemini-3.1-pro-preview` (high-reasoning narrative generation).
