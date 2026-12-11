@@ -220,6 +220,15 @@ jobs:
             echo "The offline structural check above already ran and gated this job."
             exit 0
           fi
+          has_oauth=false
+          if [ -n "$DATABRICKS_CLIENT_ID" ] && [ -n "$DATABRICKS_CLIENT_SECRET" ]; then
+            has_oauth=true
+          fi
+          if [ -z "$DATABRICKS_TOKEN" ] && [ "$has_oauth" = "false" ]; then
+            echo "Databricks auth credentials (DATABRICKS_CLIENT_ID + DATABRICKS_CLIENT_SECRET or DATABRICKS_TOKEN) are not configured — skipping the workspace-level check."
+            echo "The offline structural check above already ran and gated this job."
+            exit 0
+          fi
           databricks bundle validate --target dev
 
   # ---------------------------------------------------------------------------
