@@ -7,7 +7,7 @@
   "weather_intelligence": {
     "provider": "unavailable",
     "event_name": "Abu Dhabi Grand Prix",
-    "generated_at_utc": "2026-12-03T18:07:46.547752+00:00",
+    "generated_at_utc": "2026-12-10T18:35:45.895938+00:00",
     "latitude": 24.4672,
     "longitude": 54.6031,
     "target_date": "2026-12-06",
@@ -21,11 +21,11 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Predictive modeling for the Abu Dhabi Grand Prix confirms a convergent Medium-to-Hard one-stop baseline for the top five contenders (ANT, LEC, VER, HAM, RUS), optimized to exploit the tight 20.5-second pit loss duration while managing thermal tyre degradation across the permanent circuit. Operating under conservative dry-weather assumptions with a 40% overtake difficulty and a 35% safety car probability, race execution hinges on precise thermal management during the opening Medium stint to protect track position and maximize strategic flexibility against rival undercut windows.",
+  "proven_strategy_insight": "Baseline simulations for the 2026 Abu Dhabi Grand Prix confirm a converged one-stop Medium-to-Hard strategy across the top five runners (ANT, LEC, VER, HAM, RUS), optimized around thermal wear degradation profiles and a 20.5-second pit lane loss. Operating under conservative dry-weather parameters on a permanent layout with a 40% overtake difficulty, stint execution will demand strict phase-one thermal management to protect track position while remaining agile to a 35% Safety Car disruption probability.",
   "drivers": [
     {
       "driver": "ANT",
-      "fullName": "ANT",
+      "fullName": "Kimi Antonelli",
       "team": "Mercedes",
       "stints": [
         {
@@ -44,7 +44,7 @@
     },
     {
       "driver": "LEC",
-      "fullName": "LEC",
+      "fullName": "Charles Leclerc",
       "team": "Ferrari",
       "stints": [
         {
@@ -63,7 +63,7 @@
     },
     {
       "driver": "VER",
-      "fullName": "VER",
+      "fullName": "Max Verstappen",
       "team": "Red Bull Racing",
       "stints": [
         {
@@ -82,7 +82,7 @@
     },
     {
       "driver": "HAM",
-      "fullName": "HAM",
+      "fullName": "Lewis Hamilton",
       "team": "Ferrari",
       "stints": [
         {
@@ -101,7 +101,7 @@
     },
     {
       "driver": "RUS",
-      "fullName": "RUS",
+      "fullName": "George Russell",
       "team": "Mercedes",
       "stints": [
         {
@@ -120,7 +120,7 @@
     },
     {
       "driver": "NOR",
-      "fullName": "NOR",
+      "fullName": "Lando Norris",
       "team": "McLaren",
       "stints": [
         {
@@ -139,7 +139,7 @@
     },
     {
       "driver": "PIA",
-      "fullName": "PIA",
+      "fullName": "Oscar Piastri",
       "team": "McLaren",
       "stints": [
         {
@@ -158,7 +158,7 @@
     },
     {
       "driver": "HAD",
-      "fullName": "HAD",
+      "fullName": "Isack Hadjar",
       "team": "Red Bull Racing",
       "stints": [
         {
@@ -177,7 +177,7 @@
     },
     {
       "driver": "LAW",
-      "fullName": "LAW",
+      "fullName": "Liam Lawson",
       "team": "Racing Bulls",
       "stints": [
         {
@@ -196,7 +196,7 @@
     },
     {
       "driver": "GAS",
-      "fullName": "GAS",
+      "fullName": "Pierre Gasly",
       "team": "Alpine",
       "stints": [
         {
@@ -215,8 +215,8 @@
     },
     {
       "driver": "HUL",
-      "fullName": "HUL",
-      "team": "Sauber",
+      "fullName": "Nico Hulkenberg",
+      "team": "Audi",
       "stints": [
         {
           "stint": 1,
@@ -234,7 +234,7 @@
     },
     {
       "driver": "COL",
-      "fullName": "COL",
+      "fullName": "Franco Colapinto",
       "team": "Alpine",
       "stints": [
         {
@@ -253,8 +253,8 @@
     },
     {
       "driver": "BOR",
-      "fullName": "BOR",
-      "team": "Sauber",
+      "fullName": "Gabriel Bortoleto",
+      "team": "Audi",
       "stints": [
         {
           "stint": 1,
@@ -272,7 +272,7 @@
     },
     {
       "driver": "LIN",
-      "fullName": "LIN",
+      "fullName": "Arvid Lindblad",
       "team": "Racing Bulls",
       "stints": [
         {
@@ -291,8 +291,8 @@
     },
     {
       "driver": "BEA",
-      "fullName": "BEA",
-      "team": "Haas",
+      "fullName": "Oliver Bearman",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
@@ -310,8 +310,8 @@
     },
     {
       "driver": "CAM",
-      "fullName": "CAM",
-      "team": "Cadillac",
+      "fullName": "Rafael Camara",
+      "team": "Haas F1 Team",
       "stints": [
         {
           "stint": 1,
@@ -329,7 +329,7 @@
     },
     {
       "driver": "SAI",
-      "fullName": "SAI",
+      "fullName": "Carlos Sainz",
       "team": "Williams",
       "stints": [
         {
@@ -348,7 +348,7 @@
     },
     {
       "driver": "ALB",
-      "fullName": "ALB",
+      "fullName": "Alexander Albon",
       "team": "Williams",
       "stints": [
         {
@@ -367,7 +367,7 @@
     },
     {
       "driver": "ALO",
-      "fullName": "ALO",
+      "fullName": "Fernando Alonso",
       "team": "Aston Martin",
       "stints": [
         {
@@ -386,7 +386,7 @@
     },
     {
       "driver": "PER",
-      "fullName": "PER",
+      "fullName": "Sergio Perez",
       "team": "Cadillac",
       "stints": [
         {
@@ -405,7 +405,7 @@
     },
     {
       "driver": "STR",
-      "fullName": "STR",
+      "fullName": "Lance Stroll",
       "team": "Aston Martin",
       "stints": [
         {
@@ -424,7 +424,7 @@
     },
     {
       "driver": "BOT",
-      "fullName": "BOT",
+      "fullName": "Valtteri Bottas",
       "team": "Cadillac",
       "stints": [
         {

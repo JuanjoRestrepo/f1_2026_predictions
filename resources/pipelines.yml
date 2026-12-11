@@ -11,9 +11,9 @@ resources:
       catalog: ${var.catalog}
       target: ${var.schema}
 
-      # development=true disables production guardrails and enables live editing
-      # Set to false automatically for prod target via var.pipeline_development
-      development: ${var.pipeline_development}
+      # Pipeline development/production mode is controlled by the bundle target's
+      # `mode: development` / `mode: production` in databricks.yml (the explicit
+      # `development:` field is deprecated in DABs CLI v1.26+).
 
       configuration:
         # Enable write optimization for Delta tables in the pipeline

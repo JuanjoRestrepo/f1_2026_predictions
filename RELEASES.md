@@ -1,4 +1,98 @@
-# F1 2026 Predictions - Release Notes
+# F1 2026/2027 Predictions — Release Notes & Complete Tag Trace
+
+## 🏷️ Complete Chronological Tag Index (Oldest → Newest)
+
+| Tag | Date | Commit | Milestone |
+|---|---|---|---|
+| `v1.0.0` | 2026-05-03 | `72747b3` | Initial FastF1 pipeline & XGBoost prototype |
+| `v2.0.0` | 2026-05-03 | `accedca` | Modular cleaning, feature pipeline & Next.js dashboard |
+| `v2.1.0` | 2026-05-03 | `cca7631` | Race timeline & tyre intelligence visualizations |
+| `v2.2.2` | 2026-05-03 | `a68b3ec` | Dashboard routing & summary loader fixes |
+| `v3.0.0` | 2026-05-05 | `956ae62` | LightGBM quantile ensemble & Gemini AI narratives |
+| `v4.0.0` | 2026-05-05 | `501414a` | Industrialization, FastAPI serving & Docker multi-arch |
+| `v4.1.0` | 2026-05-05 | `e2e9d44` | Autonomous Friday Pre-Race & Monday Post-Race cycles |
+| `v4.1.1` | 2026-05-05 | `50cb0f1` | Pre-race fallback & workflow stability fix |
+| `v4.2.0` | 2026-05-05 | `a57c08f` | High-Fidelity UI typography & readability overhaul |
+| `v4.3.0` | 2026-05-08 | `5cfb28b` | Automated multi-channel briefings (Gmail + Discord) |
+| `v4.4.0` | 2026-05-12 | `f1f035a` | Bayesian Ridge stacking meta-regressor |
+| `v4.4.1` | 2026-05-12 | `430e565` | Stacking artifact & report alignment fix |
+| `v4.4.2` | 2026-05-20 | `722dd23` | Era normalization & track evolution refinements |
+| `v4.4.3` | 2026-05-25 | `b44f386` | Automated Fastest Lap & KaTeX LaTeX rendering |
+| `v4.4.4` | 2026-05-28 | `5d87751` | Strict pre-commit (`ruff`, `mypy`, `pytest`) & security fixes |
+| `v4.4.5` | 2026-06-03 | `1b1aaa5` | Dependency hygiene & mid-season sync |
+| `v4.5.0` | 2026-06-03 | `efb1577` | Enhanced weather & reliability features |
+| `v5.0.0` | 2026-06-05 | `d322b34` | Cloud-first pipeline architecture & `pnpm` migration |
+| `v5.1.0` | 2026-06-05 | `d4c8c6e` | Back-to-Main navigation & calendar auto-sync |
+| `v6.1.0` | 2026-08-23 | `46cb8f5` | Databricks Lakehouse DABs, DLT Medallion & Race-Weekend gate |
+| `v6.2.0` | 2026-08-23 | `1c3dc68` | Structured Gemini reports & Barcelona/Spanish alias resolution |
+| `v6.2.1` | 2026-08-23 | `bdf2943` | Dutch GP (R12) pre-race simulation artifacts |
+| `v6.3.0` | 2026-10-04 | `c082be1` | Madrid GP, dynamic EWMA priors, UC `@champion` & `gh-secure` |
+| `v6.4.0` | 2026-10-17 | `4c87975` | Single Databricks orchestrator & S3 → Vercel serving path |
+| `v6.4.1` | 2026-10-17 | `d97bdd4` | Per-circuit pace normalization, offline DABs validator & key rotation |
+| `v6.5.0` | 2026-10-17 | `cda1848` | Dispersion tripwire & runnable multi-arch GHCR container |
+| `v6.6.0` | 2026-10-17 | `402116b` | Measured traffic exposure (`traffic_ahead_s`, `traffic_nearest_s`) |
+| `v6.6.1` | 2026-10-18 | `07016cc` | Model lifecycle gaps closed & serving artifact sidecar |
+| `v6.7.0` | 2026-10-18 | `20bb094` | Versioned lap-level DLT/Pandas contract v1 (`lap_features_gold`) |
+| `v6.8.0` | 2026-11-21 | `41a1974` | Full cloud-native simulation & report generation on Databricks |
+| `v6.8.1` | 2026-11-21 | `734fc6a` | Cloud report bundle Volume seeding & fallback hardening |
+| `v6.8.2` | 2026-11-21 | `b590210` | Pre-race workflow & Las Vegas (R21) roster alignment |
+| `v6.8.3` | 2026-11-21 | `e2afbaf` | FastF1 authenticated session loading via Databricks `f1_secrets` |
+| `v6.8.4` | 2026-11-22 | `b466bab` | Post-race rebuild workflow & actual chart fidelity |
+| `v6.9.0` | 2026-11-24 | `02aef23` | OpenF1 Gap-to-Leader & Pit Stop Efficiency visualizations |
+| `v6.9.1` | 2026-11-27 | `4e4b530` | Gap-to-Leader & Pit Stop resilience fixes |
+| `v6.10.0` | 2026-11-27 | `4830e03` | Jolpica Championship Standings progression |
+| `v6.11.0` | 2026-11-28 | `d0f9a26` | Phase 2B: Telemetry & Interactive Track Map (`TelemetryAndTrackMap`) |
+| `v6.11.1` | 2026-11-29 | `88febc0` | Track map rendering & driver selector refinements |
+| `v6.11.2` | 2026-12-01 | `08330f7` | Qatar (R22) pre-race predictions & telemetry alignment |
+| `v6.11.3` | 2026-12-01 | `8f8b8f6` | Perceptual teammate colors & Gemini `v1beta` Flash stack |
+| `v6.11.4` | 2026-12-01 | `0f34508` | Synchronized telemetry hover guide & HTML executive email briefing |
+| `v6.11.5` | 2026-12-01 | `ab455b1` | Volume-first notify root & authenticated FastF1 verdict timing |
+| `v6.12.0` | 2026-12-06 | `7829c57` | Constructors' Battle lap-by-lap gap & Homepage Championship Standings |
+| `v6.13.0` | 2026-12-06 | `a8de6a5` | ML calibration loop, Pydantic/Pandera schemas, Circuit DNA & Playwright E2E |
+| `v6.13.1` | 2026-12-06 | `1266f71` | Security headers across i18n routes & R2/security runbook |
+| `v6.13.2` | 2026-12-06 | `ec5bd26` | Definitive Vercel production URL & public/private bucket isolation docs |
+| **`v7.0.0`** | **2026-12-11** | _HEAD_ | **2026 Season Finale (23/23, 46/46 Gemini) & 2027 Lakehouse / ML / API / Dashboard Platform** |
+
+---
+
+## [v7.0.0] - 2026-12-11
+### 🏁 2026 Season Finale (23/23 Synced) & 2027 Lakehouse, ML, FastAPI & Dashboard Platform
+
+#### ☁️ 2026 Season Completion & Cloud Storage Hardening (PRs #112–#116)
+- **23/23 Rounds & 46/46 Real Gemini Narratives:** Regenerated Qatar GP (R22 pre-race) and Abu Dhabi GP (R23) directly in Databricks `prod` (`46/46` full Gemini narratives, `0` fallbacks).
+- **Public vs Private Bucket Fix (PR #115):** Added `F1_S3_BUCKET_NAME=f1-dashboard` to Databricks `f1_secrets` and updated `_S3_CONFIG_ENV_VARS` + `download_dashboard_bundle()` so Databricks publishes all **504 validated artifacts** straight to public `f1-dashboard` while `cloud_cache.py` stays strictly isolated on private `f1-cache`.
+- **CDN Edge Cache-Busting (PR #114):** Added `CacheControl="no-cache, max-age=0, must-revalidate"` to every S3 upload and `?t=`/`?v=<manifest.generated_at>` + `cache: "no-store"` + 3-attempt retries to `dashboard/scripts/fetch-dashboard-data.mjs`.
+- **CI/CD & Off-Season Governance (PRs #112, #113, #116):** Fixed `Dashboard E2E (Playwright)` on `pnpm`, hardened `sync_calendar.yml`/`update_f1_data.yml` with branch-protection-safe PR creation, pinned personal workspace `dbc-10b40c30-2dab.cloud.databricks.com`, paused 2026 `prod` schedules (`PAUSED`) for off-season, and activated live online DABs validation in CI via Service Principal `sp-f1-2026-cicd`.
+
+#### 🏛️ 2027 Phase 1 — Isolated `main.f1_history` Medallion Star Schema & Lakeflow Ops (PR #117)
+- Eliminated the `formula1.silver.*` schema collision by isolating all 15 curated Silver & Gold Delta tables inside **`main.f1_history`** (read-only from `formula1.bronze.*`) with Liquid Clustering (`CLUSTER BY`), Delta Change Data Feed, Silver DQ filters (18 corrupt null-PK bronze rows removed), and post-build DQ assertions (`0` null PKs, `0` duplicates, `rows > 0`).
+- Materialized Star Schema & analytical marts: `gold_ref_nationality_region` (44), `gold_dim_races` (1,173 with `latitude`/`longitude`), `gold_dim_drivers` (874), `gold_dim_constructors` (214), unified RACE+SPRINT `gold_fact_session_results` (26,264 rows), `gold_circuit_dna` (109), `gold_circuit_dna_2026` (23), `gold_driver_circuit_history` (1,390), and `gold_sprint_vs_race_summary` (47).
+- Added `_metadata.file_modification_time` UC lineage in `f1_medallion_pipeline.py`, Pydantic v2 schemas for all new Gold JSON marts in `artifact_schemas.py`, and 3 new DABs Lakeflow Jobs (`f1_2026_history_enrichment_job`, monthly `f1_2026_delta_maintenance_job`, and event-driven `file_arrival` `f1_2026_event_driven_ingest_job`).
+
+#### 🧠 2027 Phase 2 — Leakage-Free Historical Affinity & Sprint ML Features (PR #118)
+- Added `src/f1_predictions/features/historical_affinity.py` computing 11 temporally causal (`race_date < target_race_date`) features: Sprint specialization (`driver_sprint_avg_pos_gained`, `driver_sprint_to_race_delta`, `constructor_sprint_points_rate`), Bayesian-shrunk rookie experience & age curve (`driver_age_at_race_years`, `career_starts_prior`, `circuit_starts_prior`, `circuit_podium_rate_prior`), 3-year rolling circuit attrition & affinity (`constructor_circuit_dnf_rate_3yr`, `driver_circuit_pos_gained_3yr`), and `is_home_race`/`is_home_region` + Gemini prompt context helper (`build_gemini_affinity_context`).
+
+#### ⚡ 2027 Phase 3 — FastAPI v1 Cloud Historical Endpoints (PR #119)
+- Added `src/f1_predictions/api/history_router.py` mounted on `src/f1_predictions/api/main.py`: `GET /api/v1/circuits/{circuit_id}/dna`, `GET /api/v1/drivers/{driver_id}/career?circuit_id=...&session_type=ALL|RACE|SPRINT`, and `GET /api/v1/constructors/{constructor_id}/reliability`.
+- Hardened with `httpx` (HTTPS-only) and compile-time allowlists (`0` Bandit / `0` CodeQL alerts) + pinned `numpy>=1.26.0,<2.0` in manual DABs jobs for Databricks Serverless PyArrow compatibility.
+
+#### 🎨 2027 Phase 4 — Flagship Dashboard Visuals & Chrome QA Verification (PRs #120–#121)
+- **Interactive World Calendar Geo Map (`WorldCalendarMap.tsx`):** Plots all 23 circuits using `latitude`/`longitude` from `main.f1_history`, color-coded by DNA signature with interactive filters and direct `/race/[round]` links.
+- **Sprint vs Grand Prix Efficiency (`SprintVsRacePanel.tsx`):** Drivers & Constructors toggle showing Sprint points share %, Sprint Wins badges, and Sprint Δ positions gained (`McLaren` casing normalized).
+- **Driver Circuit Track-Record Badges (`PredictionsTable.tsx`):** Hybrid-era circuit wins/podiums pills (`5W·7P`) next to each driver with most-recent-season disambiguation on 3-letter FIA code collisions (2025 Verstappen vs 2014 Vergne on `VER`).
+- **Visual Polish:** Clean full driver names in `CircuitDNA.tsx`, graceful empty-telemetry notice in `GapToLeaderChart.tsx`, and `Sauber` → `Audi` + `Unknown` cleanup in `PitStopEfficiency.tsx`. Live Chrome Visual QA confirmed **0 console errors and 0 failed HTTP requests**.
+
+---
+
+## [v6.8.0 – v6.13.2] - 2026-11-21 to 2026-12-07
+### 🛰️ Cloud-Native Serving, Telemetry & Track Maps, Constructors' Battle, Circuit DNA & Security Hardening
+- **`v6.8.0`–`v6.8.4`:** Moved race simulation and report generation fully into Databricks Serverless with authenticated FastF1 session loading (`f1_secrets`) and UC Volume bundle seeding.
+- **`v6.9.0`–`v6.10.0`:** Added OpenF1 Gap-to-Leader & Pit Stop Efficiency charts and Jolpica Championship Standings progression.
+- **`v6.11.0`–`v6.11.5`:** Shipped Phase 2B Telemetry & Track Map (`TelemetryAndTrackMap.tsx`), perceptual teammate colors, synchronized hover cursor, executive HTML email briefings, Gemini `v1beta` Flash stack, and Volume-first notification resolution.
+- **`v6.12.0`:** Shipped `ConstructorsBattle.tsx` lap-by-lap points gap and homepage Championship Standings.
+- **`v6.13.0`–`v6.13.2`:** Shipped ML calibration history (`ModelAccuracyChart.tsx`), Pandera/Pydantic v2 artifact contracts, initial Circuit DNA enrichment, Playwright E2E suite, security response headers across i18n routes, R2/security runbook (`SECURITY_AND_STORAGE_R2.md`), and definitive Vercel URL + bucket isolation docs.
+
+---
 
 ## [v6.7.0] - 2026-10-18
 ### 🌉 A Versioned Lap-Level Bridge Between DLT and Local Features (Task 21.3)

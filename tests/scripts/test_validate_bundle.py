@@ -128,7 +128,14 @@ def test_unparsable_yaml_is_reported(tmp_path: Path) -> None:
 
 def test_include_glob_matching_nothing_is_reported(tmp_path: Path) -> None:
     """An include spelled wrongly would otherwise deploy an empty bundle."""
-    root = _bundle(tmp_path, {"databricks.yml": _DATABRICKS_YML.replace("resources/*.yml", "resource/*.yml")})
+    root = _bundle(
+        tmp_path,
+        {
+            "databricks.yml": _DATABRICKS_YML.replace(
+                "resources/*.yml", "resource/*.yml"
+            )
+        },
+    )
 
     report = validate(root)
 
@@ -138,7 +145,10 @@ def test_include_glob_matching_nothing_is_reported(tmp_path: Path) -> None:
 
 def test_missing_python_file_is_reported(tmp_path: Path) -> None:
     """A task pointing at a file that is not in the bundle fails."""
-    root = _bundle(tmp_path, {"resources/jobs.yml": _JOBS_YML.replace("../entrypoint.py", "../nope.py")})
+    root = _bundle(
+        tmp_path,
+        {"resources/jobs.yml": _JOBS_YML.replace("../entrypoint.py", "../nope.py")},
+    )
 
     report = validate(root)
 
@@ -148,7 +158,10 @@ def test_missing_python_file_is_reported(tmp_path: Path) -> None:
 
 def test_missing_library_file_is_reported(tmp_path: Path) -> None:
     """A pipeline library pointing at a missing notebook fails."""
-    root = _bundle(tmp_path, {"resources/pipelines.yml": _PIPELINES_YML.replace("pipeline.py", "gone.py")})
+    root = _bundle(
+        tmp_path,
+        {"resources/pipelines.yml": _PIPELINES_YML.replace("pipeline.py", "gone.py")},
+    )
 
     report = validate(root)
 
@@ -158,7 +171,14 @@ def test_missing_library_file_is_reported(tmp_path: Path) -> None:
 
 def test_undefined_variable_is_reported(tmp_path: Path) -> None:
     """A ${var.x} the bundle never declares fails."""
-    root = _bundle(tmp_path, {"resources/pipelines.yml": _PIPELINES_YML.replace("${var.catalog}", "${var.missing}")})
+    root = _bundle(
+        tmp_path,
+        {
+            "resources/pipelines.yml": _PIPELINES_YML.replace(
+                "${var.catalog}", "${var.missing}"
+            )
+        },
+    )
 
     report = validate(root)
 
@@ -170,7 +190,11 @@ def test_unresolved_resource_reference_is_reported(tmp_path: Path) -> None:
     """Cross-resource references must name something the bundle defines."""
     root = _bundle(
         tmp_path,
-        {"resources/jobs.yml": _JOBS_YML.replace("${resources.pipelines.medallion.id}", "${resources.pipelines.ghost.id}")},
+        {
+            "resources/jobs.yml": _JOBS_YML.replace(
+                "${resources.pipelines.medallion.id}", "${resources.pipelines.ghost.id}"
+            )
+        },
     )
 
     report = validate(root)
@@ -195,7 +219,15 @@ def test_unknown_environment_key_is_reported(tmp_path: Path) -> None:
 
 def test_unknown_dependency_is_reported(tmp_path: Path) -> None:
     """A depends_on naming no task in the job fails."""
-    root = _bundle(tmp_path, {"resources/jobs.yml": _JOBS_YML.replace("- task_key: ingest\n          pipeline_task", "- task_key: ghost\n          pipeline_task")})
+    root = _bundle(
+        tmp_path,
+        {
+            "resources/jobs.yml": _JOBS_YML.replace(
+                "- task_key: ingest\n          pipeline_task",
+                "- task_key: ghost\n          pipeline_task",
+            )
+        },
+    )
 
     report = validate(root)
 
@@ -216,7 +248,14 @@ def test_forward_dependency_is_allowed(tmp_path: Path) -> None:
 
 def test_duplicate_task_key_is_reported(tmp_path: Path) -> None:
     """Two tasks sharing a task_key fail."""
-    root = _bundle(tmp_path, {"resources/jobs.yml": _JOBS_YML.replace("- task_key: transform", "- task_key: ingest")})
+    root = _bundle(
+        tmp_path,
+        {
+            "resources/jobs.yml": _JOBS_YML.replace(
+                "- task_key: transform", "- task_key: ingest"
+            )
+        },
+    )
 
     report = validate(root)
 
@@ -249,7 +288,9 @@ def test_task_with_two_types_is_reported(tmp_path: Path) -> None:
         {
             "resources/jobs.yml": _JOBS_YML.replace(
                 "spark_python_task:\n            python_file: ../entrypoint.py",
-                "spark_python_task:\n            python_file: ../entrypoint.py\n          notebook_task:\n            notebook_path: ../src/pipeline.py",
+                "spark_python_task:\n            python_file: ../entrypoint.py\n"
+                "          notebook_task:\n"
+                "            notebook_path: ../src/pipeline.py",
             )
         },
     )
@@ -262,7 +303,10 @@ def test_task_with_two_types_is_reported(tmp_path: Path) -> None:
 
 def test_unknown_resource_type_is_reported(tmp_path: Path) -> None:
     """A singular/plural typo under resources: is caught."""
-    root = _bundle(tmp_path, {"resources/pipelines.yml": _PIPELINES_YML.replace("pipelines:", "pipeline:")})
+    root = _bundle(
+        tmp_path,
+        {"resources/pipelines.yml": _PIPELINES_YML.replace("pipelines:", "pipeline:")},
+    )
 
     report = validate(root)
 
@@ -277,7 +321,9 @@ def test_main_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert main(["--root", str(good)]) == 0
     assert "Bundle structure OK" in capsys.readouterr().out
 
-    bad = _bundle(tmp_path / "bad", {"databricks.yml": "include:\n  - resources/*.yml\n"})
+    bad = _bundle(
+        tmp_path / "bad", {"databricks.yml": "include:\n  - resources/*.yml\n"}
+    )
 
     assert main(["--root", str(bad)]) == 1
     captured = capsys.readouterr().out
@@ -290,5 +336,5 @@ def test_repository_bundle_is_valid() -> None:
     report = validate(REPO_ROOT)
 
     assert report.ok, _messages(report)
-    assert report.resource_counts == {"jobs": 4, "pipelines": 1, "volumes": 3}
-    assert report.tasks == 13
+    assert report.resource_counts == {"jobs": 7, "pipelines": 1, "volumes": 3}
+    assert report.tasks == 18

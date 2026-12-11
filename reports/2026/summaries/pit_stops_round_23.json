@@ -1,0 +1,288 @@
+{
+  "event": "Abu Dhabi Grand Prix",
+  "year": 2026,
+  "teams": [
+    {
+      "team": "Alpine",
+      "color": "#0093CC",
+      "stops": [
+        {
+          "driver": "COL",
+          "lap": 14,
+          "pit_duration_s": 22.062,
+          "stationary_s": 4.062
+        },
+        {
+          "driver": "COL",
+          "lap": 34,
+          "pit_duration_s": 22.3,
+          "stationary_s": 4.3
+        },
+        {
+          "driver": "GAS",
+          "lap": 16,
+          "pit_duration_s": 27.97,
+          "stationary_s": 9.97
+        }
+      ]
+    },
+    {
+      "team": "Aston Martin",
+      "color": "#229971",
+      "stops": [
+        {
+          "driver": "ALO",
+          "lap": 15,
+          "pit_duration_s": 21.635,
+          "stationary_s": 3.635
+        },
+        {
+          "driver": "ALO",
+          "lap": 37,
+          "pit_duration_s": 21.439,
+          "stationary_s": 3.439
+        },
+        {
+          "driver": "STR",
+          "lap": 23,
+          "pit_duration_s": 27.294,
+          "stationary_s": 9.294
+        },
+        {
+          "driver": "STR",
+          "lap": 36,
+          "pit_duration_s": 24.778,
+          "stationary_s": 6.778
+        }
+      ]
+    },
+    {
+      "team": "Ferrari",
+      "color": "#E8002D",
+      "stops": [
+        {
+          "driver": "HAM",
+          "lap": 16,
+          "pit_duration_s": 21.397,
+          "stationary_s": 3.397
+        },
+        {
+          "driver": "HAM",
+          "lap": 36,
+          "pit_duration_s": 21.609,
+          "stationary_s": 3.609
+        },
+        {
+          "driver": "LEC",
+          "lap": 21,
+          "pit_duration_s": 21.967,
+          "stationary_s": 3.967
+        },
+        {
+          "driver": "LEC",
+          "lap": 38,
+          "pit_duration_s": 21.351,
+          "stationary_s": 3.351
+        }
+      ]
+    },
+    {
+      "team": "Haas",
+      "color": "#B6BABD",
+      "stops": [
+        {
+          "driver": "BEA",
+          "lap": 21,
+          "pit_duration_s": 23.306,
+          "stationary_s": 5.306
+        },
+        {
+          "driver": "BEA",
+          "lap": 38,
+          "pit_duration_s": 22.05,
+          "stationary_s": 4.05
+        }
+      ]
+    },
+    {
+      "team": "McLaren",
+      "color": "#FF8000",
+      "stops": [
+        {
+          "driver": "NOR",
+          "lap": 31,
+          "pit_duration_s": 21.162,
+          "stationary_s": 3.162
+        },
+        {
+          "driver": "PIA",
+          "lap": 34,
+          "pit_duration_s": 21.265,
+          "stationary_s": 3.265
+        }
+      ]
+    },
+    {
+      "team": "Mercedes",
+      "color": "#27F4D2",
+      "stops": [
+        {
+          "driver": "ANT",
+          "lap": 15,
+          "pit_duration_s": 22.886,
+          "stationary_s": 4.886
+        },
+        {
+          "driver": "ANT",
+          "lap": 31,
+          "pit_duration_s": 21.266,
+          "stationary_s": 3.266
+        },
+        {
+          "driver": "RUS",
+          "lap": 19,
+          "pit_duration_s": 21.135,
+          "stationary_s": 3.135
+        },
+        {
+          "driver": "RUS",
+          "lap": 32,
+          "pit_duration_s": 22.422,
+          "stationary_s": 4.422
+        }
+      ]
+    },
+    {
+      "team": "Racing Bulls",
+      "color": "#6692FF",
+      "stops": [
+        {
+          "driver": "LAW",
+          "lap": 22,
+          "pit_duration_s": 21.625,
+          "stationary_s": 3.625
+        }
+      ]
+    },
+    {
+      "team": "Red Bull Racing",
+      "color": "#3671C6",
+      "stops": [
+        {
+          "driver": "HAD",
+          "lap": 15,
+          "pit_duration_s": 22.132,
+          "stationary_s": 4.132
+        },
+        {
+          "driver": "HAD",
+          "lap": 35,
+          "pit_duration_s": 21.968,
+          "stationary_s": 3.968
+        },
+        {
+          "driver": "VER",
+          "lap": 14,
+          "pit_duration_s": 21.464,
+          "stationary_s": 3.464
+        },
+        {
+          "driver": "VER",
+          "lap": 34,
+          "pit_duration_s": 21.884,
+          "stationary_s": 3.884
+        }
+      ]
+    },
+    {
+      "team": "Sauber",
+      "color": "#52E252",
+      "stops": [
+        {
+          "driver": "BOR",
+          "lap": 15,
+          "pit_duration_s": 22.202,
+          "stationary_s": 4.202
+        },
+        {
+          "driver": "BOR",
+          "lap": 30,
+          "pit_duration_s": 22.708,
+          "stationary_s": 4.708
+        },
+        {
+          "driver": "HUL",
+          "lap": 20,
+          "pit_duration_s": 21.613,
+          "stationary_s": 3.613
+        },
+        {
+          "driver": "HUL",
+          "lap": 38,
+          "pit_duration_s": 21.664,
+          "stationary_s": 3.664
+        }
+      ]
+    },
+    {
+      "team": "Unknown",
+      "color": "#888888",
+      "stops": [
+        {
+          "driver": "CAM",
+          "lap": 24,
+          "pit_duration_s": 22.316,
+          "stationary_s": 4.316
+        },
+        {
+          "driver": "CAM",
+          "lap": 41,
+          "pit_duration_s": 22.045,
+          "stationary_s": 4.045
+        },
+        {
+          "driver": "PER",
+          "lap": 16,
+          "pit_duration_s": 22.293,
+          "stationary_s": 4.293
+        },
+        {
+          "driver": "PER",
+          "lap": 37,
+          "pit_duration_s": 22.064,
+          "stationary_s": 4.064
+        }
+      ]
+    },
+    {
+      "team": "Williams",
+      "color": "#64C4FF",
+      "stops": [
+        {
+          "driver": "ALB",
+          "lap": 15,
+          "pit_duration_s": 20.983,
+          "stationary_s": 2.983
+        },
+        {
+          "driver": "ALB",
+          "lap": 42,
+          "pit_duration_s": 28.18,
+          "stationary_s": 10.18
+        },
+        {
+          "driver": "SAI",
+          "lap": 18,
+          "pit_duration_s": 23.798,
+          "stationary_s": 5.798
+        },
+        {
+          "driver": "SAI",
+          "lap": 34,
+          "pit_duration_s": 21.388,
+          "stationary_s": 3.388
+        }
+      ]
+    }
+  ]
+}

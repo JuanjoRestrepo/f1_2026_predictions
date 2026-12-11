@@ -286,6 +286,7 @@ scratch/
 # 10. Agent-specific files
 # =============================================================================
 .agents/
+.cursor/
 
 # =============================================================================
 # 11. Other files
@@ -299,6 +300,8 @@ scratch/
 node_modules/
 .agent/
 .tmp_tests/
+dashboard/test-results/
+dashboard/playwright-report/
 # =============================================================================
 # 13. External reference projects (vendored / downloaded, not part of codebase)
 # =============================================================================

@@ -46,7 +46,8 @@ const config = {
     ];
     return [
       {
-        source: "/(.*)",
+        source: "/:path*",
+        locale: false,
         headers: securityHeaders,
       },
     ];
