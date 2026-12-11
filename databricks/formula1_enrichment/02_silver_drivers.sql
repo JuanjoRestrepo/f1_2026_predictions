@@ -1,9 +1,10 @@
--- Silver: curated drivers snapshot.
+-- Silver: curated drivers snapshot in ``main.f1_history``.
 --
 -- Bronze mixes casing (``Cannoc`` vs ``abate``) and keeps the name as a struct.
--- The curated table normalises the id for joins, title-cases the name parts, and
--- exposes a single ``full_name`` for narratives and dashboard labels.
-CREATE OR REPLACE TABLE formula1.silver.drivers AS
+-- The curated table normalises the id for joins, title-cases the name parts,
+-- exposes a clean ``full_name``, and preserves ``date_of_birth`` properly.
+CREATE OR REPLACE TABLE main.f1_history.silver_drivers
+CLUSTER BY (driver_id) AS
 WITH deduped AS (
   SELECT
     *,

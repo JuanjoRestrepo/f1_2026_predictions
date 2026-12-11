@@ -64,8 +64,15 @@ function decimal(value: number | null, digits = 1): string {
   return value === null ? "—" : value.toFixed(digits);
 }
 
-function driverCode(value: string | null): string {
-  return value ? value.toUpperCase() : "—";
+function formatDriverName(
+  displayName?: string | null,
+  driverId?: string | null
+): string {
+  if (displayName && displayName.trim()) return displayName;
+  if (!driverId) return "—";
+  return driverId
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function teamName(value: string | null): string {
@@ -188,7 +195,10 @@ export function CircuitDNA({ data }: CircuitDNAProps) {
               Most wins here
             </p>
             <p className="text-sm font-bold text-white">
-              {driverCode(data.modern_top_winner_driver_id)}
+              {formatDriverName(
+                data.modern_top_winner_driver_name,
+                data.modern_top_winner_driver_id
+              )}
               {data.modern_top_winner_driver_wins !== null && (
                 <span className="text-gray-400 font-normal">
                   {" "}

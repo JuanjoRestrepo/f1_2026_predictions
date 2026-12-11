@@ -1,9 +1,10 @@
--- Silver: curated constructors snapshot.
+-- Silver: curated constructors snapshot in ``main.f1_history``.
 --
 -- Bronze constructor names and nationalities are lowercase. The curated table
 -- title-cases both and keeps one row per constructorId so wins and reliability
 -- can be grouped without fan-out.
-CREATE OR REPLACE TABLE formula1.silver.constructors AS
+CREATE OR REPLACE TABLE main.f1_history.silver_constructors
+CLUSTER BY (constructor_id) AS
 WITH deduped AS (
   SELECT
     *,

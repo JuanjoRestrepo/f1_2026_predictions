@@ -1,11 +1,12 @@
--- Silver: curated circuits snapshot.
+-- Silver: curated circuits snapshot in ``main.f1_history``.
 --
 -- The bronze ingestion kept the raw Ergast extract, including four duplicate
 -- circuit names (two with an empty circuitId) and one circuit without
 -- coordinates (madring, the 2026 Madrid layout). We keep one row per physical
 -- circuit, prefer a non-empty circuitId, and flag missing coordinates instead of
--- dropping the row so the 2026 calendar can still be mapped.
-CREATE OR REPLACE TABLE formula1.silver.circuits AS
+-- dropping the row so the 2026/2027 calendar can still be mapped.
+CREATE OR REPLACE TABLE main.f1_history.silver_circuits
+CLUSTER BY (circuit_id) AS
 WITH deduped AS (
   SELECT
     *,

@@ -3,14 +3,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy } from "lucide-react";
 import { ModelAccuracyChart } from "../components/ModelAccuracyChart";
+import { WorldCalendarMap } from "../components/WorldCalendarMap";
+import { SprintVsRacePanel } from "../components/SprintVsRacePanel";
 import {
   getAvailableRaces,
   getFullCalendar,
   getChampionshipStandings,
   getModelAccuracyHistory,
+  getCircuitDna,
+  getSprintVsRaceSummary,
   type RaceInfo,
   type ChampionshipStandingsData,
   type ModelAccuracyHistoryData,
+  type CircuitDnaRow,
+  type SprintVsRaceRow,
 } from "../utils/fileReader";
 
 interface HomeProps {
@@ -18,6 +24,8 @@ interface HomeProps {
   fullCalendar: RaceInfo[];
   latestStandings: ChampionshipStandingsData | null;
   accuracyHistory: ModelAccuracyHistoryData | null;
+  circuitDna: CircuitDnaRow[];
+  sprintVsRace: SprintVsRaceRow[];
 }
 
 export async function getStaticProps() {
@@ -25,6 +33,8 @@ export async function getStaticProps() {
   const availableRaces = getAvailableRaces(year);
   const fullCalendar = getFullCalendar(year);
   const accuracyHistory = getModelAccuracyHistory(year);
+  const circuitDna = getCircuitDna(year) ?? [];
+  const sprintVsRace = getSprintVsRaceSummary(year) ?? [];
 
   let latestStandings: ChampionshipStandingsData | null = null;
   for (let i = availableRaces.length - 1; i >= 0; i--) {
@@ -43,6 +53,8 @@ export async function getStaticProps() {
       fullCalendar,
       latestStandings,
       accuracyHistory,
+      circuitDna,
+      sprintVsRace,
     },
     revalidate: 3600, // revalidate every hour
   };
@@ -101,6 +113,8 @@ export default function Home({
   fullCalendar,
   latestStandings,
   accuracyHistory,
+  circuitDna,
+  sprintVsRace,
 }: HomeProps) {
   // Find current or next upcoming race dynamically: compare race day end to start of today.
   const startOfToday = new Date();
@@ -148,6 +162,10 @@ export default function Home({
 
   // Target race for the Hero card CTA: prioritize nextRace if available; fallback to the latest completed round
   const heroTargetRace = isNextRaceAvailable ? nextRace : fallbackRace;
+  const isSeasonComplete =
+    nextRace === null && fullCalendar.length > 0 && availableRaces.length >= fullCalendar.length;
+  const championDriver = latestStandings?.drivers[0] ?? null;
+  const championConstructor = latestStandings?.constructors[0] ?? null;
 
   return (
     <div className="min-h-screen bg-f1darker text-gray-200 selection:bg-f1red selection:text-white pb-20">
@@ -202,9 +220,22 @@ export default function Home({
               
               <div className="flex justify-between items-start mb-6">
                 <div>
-                  <h3 className="text-gray-400 font-mono text-xs uppercase tracking-widest mb-1">Next Grand Prix</h3>
-                  <h2 className="text-2xl font-bold text-white">{nextRace?.name || "Season Finale"}</h2>
-                  {isNextRaceAvailable ? (
+                  <h3 className="text-gray-400 font-mono text-xs uppercase tracking-widest mb-1">
+                    {isSeasonComplete ? "2026 Season Complete" : "Next Grand Prix"}
+                  </h3>
+                  <h2 className="text-2xl font-bold text-white">
+                    {isSeasonComplete
+                      ? "2026 World Championship"
+                      : nextRace?.name || "Season Finale"}
+                  </h2>
+                  {isSeasonComplete ? (
+                    <p className="text-emerald-400 text-xs mt-1 font-mono flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      {championDriver && championConstructor
+                        ? `WDC: ${championDriver.driver} · WCC: ${championConstructor.team}`
+                        : `All ${fullCalendar.length} Rounds Synced & Verified`}
+                    </p>
+                  ) : isNextRaceAvailable ? (
                     <p className="text-emerald-400 text-xs mt-1 font-mono flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       AI Intelligence Report Ready
@@ -216,12 +247,43 @@ export default function Home({
                   ) : null}
                 </div>
                 <div className="w-10 h-10 rounded-full bg-f1dark flex items-center justify-center border border-gray-800">
-                  <MapPin size={18} className="text-f1red" />
+                  {isSeasonComplete ? (
+                    <Trophy size={18} className="text-yellow-400" />
+                  ) : (
+                    <MapPin size={18} className="text-f1red" />
+                  )}
                 </div>
               </div>
 
               <div className="mb-8">
-                <CountdownTimer targetDate={targetDate} />
+                {isSeasonComplete ? (
+                  <div className="grid grid-cols-4 gap-3 items-center">
+                    <div className="flex flex-col items-center bg-f1dark p-3 rounded-lg border border-gray-800">
+                      <span className="text-2xl font-bold text-white">{fullCalendar.length}</span>
+                      <span className="text-[11px] text-gray-500 font-mono uppercase">Rounds</span>
+                    </div>
+                    <div className="flex flex-col items-center bg-f1dark p-3 rounded-lg border border-gray-800">
+                      <span className="text-2xl font-bold text-yellow-400">
+                        {championDriver?.driver ?? "P1"}
+                      </span>
+                      <span className="text-[11px] text-gray-500 font-mono uppercase">WDC P1</span>
+                    </div>
+                    <div className="flex flex-col items-center bg-f1dark p-3 rounded-lg border border-gray-800">
+                      <span className="text-2xl font-bold text-white">
+                        {championDriver ? championDriver.points.toFixed(0) : "--"}
+                      </span>
+                      <span className="text-[11px] text-gray-500 font-mono uppercase">Pts</span>
+                    </div>
+                    <div className="flex flex-col items-center bg-f1dark p-3 rounded-lg border border-gray-800">
+                      <span className="text-2xl font-bold text-f1red">
+                        {availableRaces.length}/{fullCalendar.length}
+                      </span>
+                      <span className="text-[11px] text-f1red/80 font-mono uppercase">Synced</span>
+                    </div>
+                  </div>
+                ) : (
+                  <CountdownTimer targetDate={targetDate} />
+                )}
               </div>
 
               {heroTargetRace ? (
@@ -229,7 +291,9 @@ export default function Home({
                   href={`/race/${heroTargetRace.round}`}
                   className="w-full py-3 bg-f1red hover:bg-red-700 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2 group-hover:shadow-[0_0_20px_rgba(225,6,0,0.4)]"
                 >
-                  {isNextRaceAvailable 
+                  {isSeasonComplete
+                    ? `View Season Finale (${fallbackRace?.name ?? "Abu Dhabi GP"})`
+                    : isNextRaceAvailable
                     ? `View ${nextRace?.name ?? "Race"} Predictions`
                     : `View Latest Report (${fallbackRace?.name ?? "Analysis"})`}
                   <ChevronRight size={18} />
@@ -409,6 +473,20 @@ export default function Home({
       {accuracyHistory && accuracyHistory.rounds.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 pt-10">
           <ModelAccuracyChart data={accuracyHistory} />
+        </section>
+      )}
+
+      {/* Sprint vs Grand Prix Efficiency (2021+ Star Schema Gold) */}
+      {sprintVsRace.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <SprintVsRacePanel rows={sprintVsRace} />
+        </section>
+      )}
+
+      {/* Interactive World Calendar Circuit DNA Geo Map */}
+      {circuitDna.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <WorldCalendarMap circuits={circuitDna} />
         </section>
       )}
 

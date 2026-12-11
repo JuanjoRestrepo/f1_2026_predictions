@@ -40,18 +40,48 @@ function reportsRoot() {
 }
 
 function authHeaders() {
-  return TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
+  return {
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
+    ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
+  };
+}
+
+/**
+ * Fetch a URL with CDN cache bypass and bounded exponential backoff on
+ * transient 429/5xx/network failures so Vercel builds never fail or bake stale
+ * Supabase edge-cached artifacts immediately after a Databricks publish.
+ */
+async function fetchWithRetry(url, maxAttempts = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetch(url, {
+        headers: authHeaders(),
+        cache: "no-store",
+      });
+      if (res.ok) return res;
+      if (res.status < 500 && res.status !== 429) {
+        throw new Error(`${url} -> HTTP ${res.status}`);
+      }
+      lastError = new Error(`${url} -> HTTP ${res.status}`);
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 400 * attempt));
+    }
+  }
+  throw lastError;
 }
 
 async function fetchJson(url) {
-  const res = await fetch(url, { headers: authHeaders() });
-  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  const res = await fetchWithRetry(url);
   return res.json();
 }
 
 async function fetchBytes(url) {
-  const res = await fetch(url, { headers: authHeaders() });
-  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  const res = await fetchWithRetry(url);
   return Buffer.from(await res.arrayBuffer());
 }
 
@@ -63,7 +93,10 @@ async function main() {
     return;
   }
 
-  const manifest = await fetchJson(`${BASE_URL}/manifest.json`);
+  const manifest = await fetchJson(`${BASE_URL}/manifest.json?t=${Date.now()}`);
+  const cacheVersion = encodeURIComponent(
+    String(manifest.generated_at ?? Date.now())
+  );
   const files = Array.isArray(manifest.files) ? manifest.files : [];
   const seasonDir = join(reportsRoot(), SEASON);
   const seasonDirResolved = resolve(seasonDir);
@@ -80,7 +113,7 @@ async function main() {
       console.warn(`[dashboard-data] Refusing to write outside season dir: ${rel}`);
       continue;
     }
-    const bytes = await fetchBytes(`${BASE_URL}/${rel}`);
+    const bytes = await fetchBytes(`${BASE_URL}/${rel}?v=${cacheVersion}`);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, bytes);
     written += 1;

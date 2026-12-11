@@ -26,8 +26,13 @@ on:
         type: string
 
 permissions:
-  # Needed to push the updated calendar.json back to the repo.
+  # Needed to open an automated PR when calendar.json changes on protected master.
   contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-calendar-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   PYTHON_VERSION: '3.14'
@@ -37,12 +42,12 @@ jobs:
   sync-calendar:
     name: Sync Official F1 Calendar
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # Fetch with a token so the bot can push back to the protected branch.
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up uv
@@ -53,13 +58,24 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --frozen
 
-      - name: Run calendar sync
+      - name: Run calendar sync (with transient-network retry)
         id: sync
         env:
           SEASON: ${{ inputs.season || env.DEFAULT_SEASON }}
         run: |
           echo "Syncing calendar for season $SEASON..."
-          uv run python src/scripts/sync_calendar.py --season "$SEASON"
+          ok=false
+          for attempt in 1 2 3; do
+            if uv run python src/scripts/sync_calendar.py --season "$SEASON"; then
+              ok=true
+              break
+            fi
+            echo "::warning::Calendar sync attempt $attempt failed; retrying in $((attempt * 10))s..."
+            sleep $((attempt * 10))
+          done
+          if [ "$ok" != "true" ]; then
+            echo "::warning::FastF1 schedule API unreachable after 3 attempts; preserving existing calendar.json."
+          fi
 
       - name: Detect calendar changes
         id: changes
@@ -68,22 +84,30 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT || \
             echo "changed=true"  >> $GITHUB_OUTPUT
 
-      - name: Commit updated calendar
+      - name: Publish updated calendar via PR (branch-protection safe)
         if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEASON: ${{ inputs.season || env.DEFAULT_SEASON }}
         run: |
+          BRANCH="chore/sync-calendar-${SEASON}-${{ github.run_id }}"
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
           git add reports/*/calendar.json
-          git commit -m "chore(calendar): sync official F1 ${{ inputs.season || env.DEFAULT_SEASON }} schedule
-
-          Auto-synced from FastF1 / Ergast API via sync_calendar.py.
-          [skip ci]"
-          git push
+          git commit -m "chore(calendar): sync official F1 ${SEASON} schedule"
+          git push -u origin "$BRANCH"
+          gh pr create \
+            --base master \
+            --head "$BRANCH" \
+            --title "chore(calendar): sync official F1 ${SEASON} schedule" \
+            --body "Auto-synced from FastF1 / Ergast API via \`sync_calendar.py\`." || \
+            echo "::warning::PR creation skipped (branch pushed as $BRANCH)."
 
       - name: Report outcome
         run: |
           if [ "${{ steps.changes.outputs.changed }}" = "true" ]; then
-            echo "✅ Calendar updated and committed."
+            echo "✅ Calendar updated and opened as automated PR."
           else
             echo "ℹ️  No calendar changes detected — nothing to commit."
           fi
@@ -92,9 +116,4 @@ jobs:
         env:
           SEASON: ${{ inputs.season || env.DEFAULT_SEASON }}
         run: |
-          # Runs last so a stale season can never block the calendar sync/commit
-          # above. A failure here means the dashboard's next Grand Prix has no
-          # artifacts and will render as "Awaiting Data" — generate it with:
-          #   uv run python scripts/simulate_race.py --year <season> --round <n> \
-          #     --event "<Event Name>"
           uv run python scripts/check_next_race_coverage.py --season "$SEASON"
