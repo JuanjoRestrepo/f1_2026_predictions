@@ -1,12 +1,13 @@
--- Silver: curated race results.
+-- Silver: curated Grand Prix race results in ``main.f1_history``.
 --
 -- Bronze has 106 duplicate (season, round, driverId) groups from the pre-1965
--- era. We keep the latest ingestion per driver/race and enrich each row with the
--- circuit and a small set of classification flags used by Circuit DNA.
+-- era. We keep the latest ingestion per driver/race and enrich each row with
+-- the circuit and classification flags.
 --
--- ``positionText = 'R'`` marks a retirement. Ergast still fills ``position`` for
--- retired cars, so every finish metric must be gated on ``is_classified``.
-CREATE OR REPLACE TABLE formula1.silver.results AS
+-- ``positionText = 'R'`` marks a retirement. Ergast still fills ``position``
+-- for retired cars, so every finish metric must be gated on ``is_classified``.
+CREATE OR REPLACE TABLE main.f1_history.silver_results
+CLUSTER BY (season, circuit_id, driver_id) AS
 WITH deduped AS (
   SELECT
     *,
@@ -27,7 +28,7 @@ SELECT
   d.grid AS grid_position,
   d.position AS finish_position,
   d.positionText AS position_text,
-  d.points AS points,
+  CAST(d.points AS DOUBLE) AS points,
   d.laps AS laps_completed,
   d.number AS car_number,
   d.status AS status,
@@ -41,7 +42,11 @@ SELECT
   END AS positions_gained,
   d.ingestion_timestamp AS source_ingested_at
 FROM deduped AS d
-LEFT JOIN formula1.silver.races AS r
+LEFT JOIN main.f1_history.silver_races AS r
   ON d.season = r.season
   AND d.round = r.round
-WHERE d.rn = 1;
+WHERE d.rn = 1
+  AND d.season IS NOT NULL
+  AND d.round IS NOT NULL
+  AND d.driverId IS NOT NULL
+  AND trim(d.driverId) <> '';

@@ -713,6 +713,8 @@ export interface CircuitDnaRow {
   circuit_name: string | null;
   country: string | null;
   locality: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   has_coordinates: boolean | null;
   all_time_races_held: number | null;
   modern_races_held: number | null;
@@ -727,10 +729,12 @@ export interface CircuitDnaRow {
   modern_avg_finish_position: number | null;
   modern_avg_positions_gained: number | null;
   modern_top_winner_driver_id: string | null;
+  modern_top_winner_driver_name?: string | null;
   modern_top_winner_driver_wins: number | null;
   modern_top_winner_constructor_id: string | null;
   modern_top_winner_constructor_wins: number | null;
   modern_last_winner_driver_id: string | null;
+  modern_last_winner_driver_name?: string | null;
   modern_last_winner_constructor_id: string | null;
   modern_dna_signature: string | null;
   has_history: boolean | null;
@@ -803,6 +807,90 @@ export function getModelAccuracyHistory(
     return JSON.parse(raw) as ModelAccuracyHistoryData;
   } catch (error) {
     console.error("Failed to read model accuracy history:", error);
+    return null;
+  }
+}
+
+// ── Gold Star Schema History Marts (2027) ─────────────────────────────────────
+
+export interface DriverCircuitHistoryRow {
+  circuit_id: string;
+  driver_id: string;
+  driver_code: string;
+  driver_name: string;
+  starts: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  avg_finish: number | null;
+  avg_positions_gained: number | null;
+  dnf_rate: number | null;
+  total_points: number;
+  sprint_starts: number;
+  sprint_wins: number;
+  sprint_points: number;
+  last_season: number | null;
+}
+
+export interface SprintVsRaceRow {
+  entity_type: "driver" | "constructor";
+  entity_id: string;
+  entity_code: string;
+  entity_name: string;
+  race_starts: number;
+  sprint_starts: number;
+  race_points: number;
+  sprint_points: number;
+  total_points: number;
+  sprint_points_share_pct: number;
+  race_wins: number;
+  sprint_wins: number;
+  race_avg_finish: number | null;
+  sprint_avg_finish: number | null;
+  sprint_vs_race_finish_delta: number | null;
+  sprint_avg_positions_gained: number | null;
+  race_avg_positions_gained: number | null;
+  last_season: number | null;
+}
+
+/**
+ * Reads ``driver_circuit_history_<year>.json`` exported from ``main.f1_history``.
+ */
+export function getDriverCircuitHistory(
+  year: number
+): DriverCircuitHistoryRow[] | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      `driver_circuit_history_${year}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as DriverCircuitHistoryRow[]) : null;
+  } catch (error) {
+    console.error("Failed to read driver circuit history:", error);
+    return null;
+  }
+}
+
+/**
+ * Reads ``sprint_vs_race_<year>.json`` exported from ``main.f1_history``.
+ */
+export function getSprintVsRaceSummary(year: number): SprintVsRaceRow[] | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      `sprint_vs_race_${year}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SprintVsRaceRow[]) : null;
+  } catch (error) {
+    console.error("Failed to read sprint vs race summary:", error);
     return null;
   }
 }

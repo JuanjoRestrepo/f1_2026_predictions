@@ -33,6 +33,13 @@ function formatDuration(s: number): string {
   return `${s.toFixed(1)}s`;
 }
 
+function normalizeTeamLabel(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^(kick\s+)?sauber$/i.test(trimmed)) return "Audi";
+  if (!trimmed || /^unknown$/i.test(trimmed)) return "Unattributed";
+  return trimmed;
+}
+
 export function PitStopEfficiency({ data }: PitStopEfficiencyProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
@@ -44,8 +51,32 @@ export function PitStopEfficiency({ data }: PitStopEfficiencyProps) {
     });
   };
 
+  // Normalize legacy/unknown OpenF1 team labels (e.g., Sauber -> Audi) and merge
+  const mergedTeamsMap = new Map<string, PitStopTeam>();
+  for (const t of data.teams) {
+    const label = normalizeTeamLabel(t.team);
+    if (label === "Unattributed" && t.stops.length === 0) continue;
+    const existing = mergedTeamsMap.get(label);
+    if (existing) {
+      existing.stops = [...existing.stops, ...t.stops];
+    } else {
+      mergedTeamsMap.set(label, {
+        team: label,
+        color: label === "Audi" ? "#a5a5a5" : t.color,
+        stops: [...t.stops],
+      });
+    }
+  }
+  const normalizedTeams = Array.from(mergedTeamsMap.values()).filter(
+    (t) => t.team !== "Unattributed"
+  );
+  const displayTeams =
+    normalizedTeams.length > 0
+      ? normalizedTeams
+      : Array.from(mergedTeamsMap.values());
+
   // Compute team-level averages for the summary bar
-  const teamAverages = data.teams.map((t) => {
+  const teamAverages = displayTeams.map((t) => {
     const avgPit =
       t.stops.reduce((sum, s) => sum + s.pit_duration_s, 0) / (t.stops.length || 1);
     const avgStat =
@@ -89,7 +120,7 @@ export function PitStopEfficiency({ data }: PitStopEfficiencyProps) {
       <div className="space-y-2">
         {sorted.map(({ team, color, avgPit, avgStat, stopsCount }) => {
           const isExpanded = expanded.has(team);
-          const teamData = data.teams.find((t) => t.team === team)!;
+          const teamData = displayTeams.find((t) => t.team === team)!;
           const pitWidth = `${Math.min((avgPit / BAR_MAX_S) * 100, 100)}%`;
           const statWidth = `${Math.min((avgStat / BAR_MAX_S) * 100, 100)}%`;
 

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from f1_predictions.utils.dashboard_publish import (
+    DASHBOARD_CACHE_CONTROL,
     build_dashboard_manifest,
     collect_dashboard_files,
     discover_rounds,
@@ -298,3 +299,35 @@ def test_download_handles_empty_bundle(tmp_path: Path) -> None:
 
     assert summary["downloaded"] == 0
     assert not (tmp_path / "2026").exists()
+
+
+def test_publish_sets_no_cache_control_on_all_objects(tmp_path: Path) -> None:
+    """Every uploaded artifact and manifest disables edge CDN caching."""
+    _seed_season(tmp_path)
+    client = _FakeS3()
+
+    publish_dashboard_data(tmp_path, 2026, bucket_name="b", client=client)
+
+    assert len(client.puts) >= 2
+    assert all(
+        payload.get("CacheControl") == DASHBOARD_CACHE_CONTROL
+        for payload in client.puts
+    )
+
+
+def test_dashboard_bucket_prefers_f1_s3_bucket_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both publish and download prefer public F1_S3_BUCKET_NAME over private cache."""
+    _seed_season(tmp_path)
+    monkeypatch.setenv("F1_S3_BUCKET_NAME", "f1-dashboard")
+    monkeypatch.setenv("SUPABASE_S3_BUCKET_NAME", "f1-cache")
+
+    put_client = _FakeS3()
+    publish_dashboard_data(tmp_path, 2026, client=put_client)
+    assert all(payload["Bucket"] == "f1-dashboard" for payload in put_client.puts)
+
+    read_client = _FakeReadS3({"dashboard/2026/calendar.json": b'{"season": 2026}'})
+    summary = download_dashboard_bundle(tmp_path / "dl", 2026, client=read_client)
+    assert summary["source"] == "s3://f1-dashboard/dashboard/2026/"
+    assert summary["downloaded"] == 1

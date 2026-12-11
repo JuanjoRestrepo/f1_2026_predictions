@@ -8,6 +8,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from f1_predictions.api.history_router import router as history_router
 from f1_predictions.models.base import BasePaceRegressor
 from f1_predictions.utils.config import get_settings
 from f1_predictions.utils.logging_setup import get_logger
@@ -46,12 +47,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(
     title="F1 2026 Pace Predictor API",
     description=(
-        "REST API for predicting F1 lap times based on "
-        "telemetric and environmental features."
+        "REST API for predicting F1 lap times and serving curated "
+        "Databricks Gold historical intelligence."
     ),
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
+app.include_router(history_router)
 
 
 class PredictionRequest(BaseModel):
