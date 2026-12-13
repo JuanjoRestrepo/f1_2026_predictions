@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@t3-oss/env-nextjs` 0.13.11 already declares `zod ^3.24.0 || ^4.0.0`, and the
   only schema in the app (`src/env.js`) uses `z.enum`, so the major has no code
   impact. `tsc --noEmit` and `next build` pass with zod 4.6.7.
+- **PostCSS overrides (`package.json`)**: Next.js pins `postcss@8.4.31`, below
+  every 2026 fix, so a pnpm override moves the whole tree to `postcss@8.5.35`
+  and `@tailwindcss/typography`'s parser to `postcss-selector-parser@6.1.6`.
+  The dashboard typechecks and `next build` passes with the overridden compiler.
 
 ### Added
 - **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
