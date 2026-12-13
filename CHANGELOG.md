@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `mlflow` is the only package still on an advisory: 3.18 is a breaking release
   on the model-registry path and the critical advisory requires an
   unauthenticated MLflow server, which this deployment does not expose.
-  Verified on 3.12: 636 passed, 2 skipped.
+  CI on the PR: 627 passed, 7 skipped.
 
 ### Added
 - **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
