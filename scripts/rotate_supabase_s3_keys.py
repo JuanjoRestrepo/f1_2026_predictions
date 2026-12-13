@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import argparse
 import getpass
-import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -149,10 +148,12 @@ def set_databricks_secret(scope: str, env_var: str, value: str, dry_run: bool) -
     """
     if dry_run:
         return True
-    cli = shutil.which("databricks") or "databricks"
     try:
         proc = subprocess.run(  # noqa: S603 - fixed argv, shell=False
-            [cli, "secrets", "put-secret", scope, env_var],
+            # S607: the Databricks CLI comes from the operator's PATH by design;
+            # resolving it with shutil.which would change argv[0] and break the
+            # documented invocation.
+            ["databricks", "secrets", "put-secret", scope, env_var],  # noqa: S607
             input=value,
             text=True,
             capture_output=True,
