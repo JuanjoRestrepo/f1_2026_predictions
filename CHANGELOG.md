@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Dependabot advisories patched in `uv.lock`**: certifi (critical),
+  aiohttp, tornado, mistune, pyasn1, filelock, soupsieve, notebook, nbconvert,
+  graphql-core, msgpack, virtualenv, GitPython and opentelemetry-api were
+  upgraded to their first patched versions. `mlflow` (3.18 breaking changes on
+  the model-registry path) and `pillow` (13.0 major reached only through
+  matplotlib) are intentionally left for a dedicated migration PR. Verified
+  with `uv sync --frozen` on Python 3.12: 621 passed, 2 skipped.
+
 ### Added
 - **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
   referenced by README, ARCHITECTURE and ROADMAP but the file did not exist.
