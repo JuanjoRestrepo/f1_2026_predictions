@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on the model-registry path and the critical advisory requires an
   unauthenticated MLflow server, which this deployment does not expose.
   CI on the PR: 627 passed, 7 skipped.
+- **Zod 4 on the dashboard (`dashboard/package.json`)**: closes the high
+  advisory for memory exhaustion on oversized constrained collections.
+  `@t3-oss/env-nextjs` 0.13.11 already declares `zod ^3.24.0 || ^4.0.0`, and the
+  only schema in the app (`src/env.js`) uses `z.enum`, so the major has no code
+  impact. `tsc --noEmit` and `next build` pass with zod 4.6.7.
 
 ### Added
 - **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
