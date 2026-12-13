@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -47,7 +48,7 @@ from typing import Any
 
 ENDPOINT_KEY = "SUPABASE_S3_ENDPOINT_URL"
 ACCESS_KEY = "SUPABASE_S3_ACCESS_KEY"
-SECRET_KEY = "SUPABASE_S3_SECRET_KEY"  # noqa: S105 - an env var name, not a credential
+SECRET_KEY = "SUPABASE_S3_SECRET_KEY"  # noqa: S105 - env var *name*, not a secret value
 BUCKET_KEY = "SUPABASE_S3_BUCKET_NAME"
 
 # Every one of these is mirrored into the Databricks scope. The endpoint and
@@ -148,9 +149,10 @@ def set_databricks_secret(scope: str, env_var: str, value: str, dry_run: bool) -
     """
     if dry_run:
         return True
+    cli = shutil.which("databricks") or "databricks"
     try:
-        proc = subprocess.run(  # noqa: S603 - fixed argv, values arrive on stdin
-            ["databricks", "secrets", "put-secret", scope, env_var],  # noqa: S607 - via PATH
+        proc = subprocess.run(  # noqa: S603 - fixed argv, shell=False
+            [cli, "secrets", "put-secret", scope, env_var],
             input=value,
             text=True,
             capture_output=True,

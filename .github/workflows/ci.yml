@@ -2,7 +2,11 @@
 # CI pipeline for f1_2026_predictions
 #
 # Stages:   lint → type-check → test
-# Triggers: push to any branch, pull_request targeting master
+# Triggers: push to master, pull_request targeting master
+#
+# Push runs are limited to master on purpose: a branch push that also opens a PR
+# used to start the whole pipeline twice (push + pull_request) for the same
+# commit. PR checks are the gate; the master run protects the merged result.
 #
 # Rationale for tool choices:
 #   - uv: official fast Python package manager; resolves from uv.lock for
@@ -26,7 +30,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [master]
   pull_request:
     branches: [master]
 
@@ -70,7 +74,7 @@ jobs:
         run: uv sync --group dev
 
       - name: Ruff — lint check
-        run: uv run ruff check src/ tests/
+        run: uv run ruff check src/ tests/ scripts/ databricks_entrypoint.py
 
       - name: Ruff — format check
         run: uv run ruff format --check src/ tests/
@@ -206,7 +210,9 @@ jobs:
         run: uv run python scripts/validate_bundle.py
 
       - name: Install Databricks CLI
-        uses: databricks/setup-cli@main
+        # Pinned to a release tag: @main is a mutable branch and would let an
+        # upstream change alter CI without a commit in this repository.
+        uses: databricks/setup-cli@v1.31.0
 
       - name: Validate bundle against the workspace (needs credentials)
         env:

@@ -534,8 +534,8 @@ def generate_predicted_lap_data(
                     t = str(drv_laps["Team"].iloc[0])
                     if t and t not in ["Unknown", "TBD", "nan", ""]:
                         driver_team_map[drv] = t
-    except Exception:  # noqa: S110 — best-effort team lookup from FastF1 laps
-        pass
+    except Exception as exc:  # best-effort roster enrichment
+        logger.debug("Could not derive driver teams from session laps: %s", exc)
 
     # Some rounds (R01-R04) store predictions per lap, so ``predicted_order``
     # contains the same driver dozens of times. Collapse it to one entry per

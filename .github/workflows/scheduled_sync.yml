@@ -4,7 +4,7 @@ name: Scheduled Race Sync & Briefing
 # Orchestration ownership
 # ---------------------------------------------------------------------------
 # Race-weekend scheduling is owned by Databricks Lakeflow Jobs
-# (resources/jobs.yml -> f1_2026_race_predictions_job, cron "0 0 6 ? * FRI-MON").
+# (resources/jobs.yml -> f1_2026_race_predictions_job, cron "0 0 6 ? * SUN-MON").
 # This workflow is now a MANUAL, on-demand fallback only.
 #
 # It previously carried its own Friday/Monday/Wednesday cron, which duplicated
@@ -36,7 +36,7 @@ permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: '3.14'
+  PYTHON_VERSION: '3.12'
   # FastF1 requires a Formula 1 account to load current-season sessions. These
   # are the same credentials the Databricks job reads from the `f1_secrets`
   # scope; without them `get_session(...).load()` raises DataNotLoadedError for
