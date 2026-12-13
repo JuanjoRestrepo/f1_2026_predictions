@@ -3,7 +3,8 @@
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/badge/Release-v7.0.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.0.0)
-[![Coverage](https://img.shields.io/badge/Coverage-84.2%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
 A production-grade, end-to-end MLOps platform designed to predict Formula 1 race dynamics across the 2026–2027 regulation era. Combines Databricks Lakehouse (Unity Catalog, Lakeflow Jobs, Medallion Star Schema, Liquid Clustering), XGBoost/LightGBM Stacking, FastAPI v1 historical endpoints, Google Gemini race narratives, and a Next.js (`pnpm`) F1 TV-inspired dashboard served 100% from cloud storage.
 
@@ -37,7 +38,7 @@ AI-driven stint analysis and business question engine for optimal pit-stop windo
 
 ### 4. AI-Generated Race Narratives
 
-Expert-level race reporting powered by configurable **Gemini 3.1 Pro** primary generation with **Gemini 3.5 Flash** fallback, analyzing telemetry residuals and strategic outcomes with professional engineering personas.
+Expert-level race reporting powered by configurable **`gemini-3.6-flash`** primary generation with **`gemini-3.5-flash`** fallback, analyzing telemetry residuals and strategic outcomes with professional engineering personas.
 ![AI Race Analysis](images/dashboard/04_ai_analysis.png)
 
 ---
@@ -79,7 +80,7 @@ Expert-level race reporting powered by configurable **Gemini 3.1 Pro** primary g
 
 ### 🤖 Autonomous Orchestration (v4.3.0+)
 
-Race-weekend orchestration is owned by a **single scheduler: Databricks Lakeflow Jobs** (`resources/jobs.yml` → `f1_2026_race_predictions_job`, Quartz cron `0 0 6 ? * FRI-MON` UTC). One orchestrator means one source of truth — no duplicate briefings and no racing git writes from competing schedulers.
+Race-weekend orchestration is owned by a **single scheduler: Databricks Lakeflow Jobs** (`resources/jobs.yml` → `f1_2026_race_predictions_job`, Quartz cron `0 0 6 ? * SUN-MON` UTC). One orchestrator means one source of truth — no duplicate briefings and no racing git writes from competing schedulers.
 
 The job chains serverless tasks:
 

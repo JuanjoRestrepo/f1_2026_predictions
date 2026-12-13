@@ -46,3 +46,39 @@ Instead of using a personal admin account for GitHub Actions (`validate-bundle` 
 | `F1_GEMINI_API_KEY` | Databricks `f1_secrets` | Every 90 days |
 | `F1_GMAIL_APP_PASSWORD` | Databricks `f1_secrets` | Every 180 days |
 | `NEXT_PUBLIC_SENTRY_DSN` | Vercel Env Vars | Public DSN (non-secret), rotate only if abused |
+
+---
+
+## 4. GitHub Repository Security Posture
+
+The repository is public, so GitHub-provided security features are free. Keep this
+table in sync with **Settings → Code security** after any change.
+
+| Control | State | Where it runs |
+|---|---|---|
+| Secret scanning (alerts) | Enabled | Repository settings |
+| Secret scanning push protection | Enabled | Blocks a push that contains a detected secret |
+| Secret scanning non-provider patterns | Unavailable (needs GitHub Secret Protection) | Not a blocker: provider patterns cover cloud keys and tokens |
+| Secret scanning validity checks | Unavailable (needs GitHub Secret Protection) | Verified manually during rotation |
+| Dependabot alerts | Enabled | Repository settings |
+| Dependabot security updates | Enabled | Opens fix PRs for vulnerable dependencies |
+| CodeQL (`security-extended`, `security-and-quality`) | Enabled for Python | `.github/workflows/codeql.yml` |
+| Bandit + `pip-audit` | Advisory (`continue-on-error`) | `.github/workflows/ci.yml` → `Security` |
+| `pnpm` lockfile integrity | `--frozen-lockfile` | `.github/workflows/ci.yml` → `Dashboard E2E` |
+| `NEXT_PUBLIC_F1_*` secret guard | Fails the job | `.github/workflows/ci.yml` → `Security` |
+| Private vulnerability reporting | Enabled | [`SECURITY.md`](../SECURITY.md) |
+| Branch protection | PR + linear history required | `Master Protection & CI Gates` ruleset |
+
+Manual checks that a human must do (they need the GitHub UI or admin token):
+
+1. **Secret Scanning alerts** — <https://github.com/JuanjoRestrepo/f1_2026_predictions/security/secret-scanning>
+   must be empty. Any hit is a rotation, not a dismissal.
+2. **Dependabot alerts** — triage to zero. A `semver-major` npm bump is deliberately
+   ignored by `dependabot.yml`; open a migration PR instead of forcing it.
+3. **Code scanning** — <https://github.com/JuanjoRestrepo/f1_2026_predictions/security/code-scanning>
+   should have no open high/critical result.
+4. **Actions supply chain** — `databricks/setup-cli` is pinned to a release tag
+   (never `@main`); the rest are maintained by Dependabot.
+
+Test the secret-scanning path once a quarter with a throwaway repository, not with a
+real key in this repo.

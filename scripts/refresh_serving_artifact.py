@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -30,18 +31,21 @@ from f1_predictions.utils.logging_setup import (
 # repository root; make the package import work either way.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.predict_season import load_gold_by_season, train_models  # noqa: E402
+from scripts.predict_season import load_gold_by_season, train_models
 
 logger = get_logger(__name__)
 
 
 def _git_sha() -> str:
     """Return the current commit, or ``unknown`` outside a git checkout."""
+    git = shutil.which("git")
+    if git is None:
+        return "unknown"
     try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True
+        return subprocess.check_output(  # noqa: S603 - fixed argv, no shell
+            [git, "rev-parse", "--short", "HEAD"], text=True
         ).strip()
-    except Exception:  # noqa: BLE001 - provenance is best-effort
+    except Exception:
         return "unknown"
 
 
@@ -79,8 +83,8 @@ def refresh(predict_year: int, train_years: list[int]) -> Path:
         "train_years": train_years,
         "feature_count": len(xgb_model.features),
         "features": list(xgb_model.features),
-        "gold_rows": int(len(df_all)),
-        "predict_rows": int(len(df_predict)),
+        "gold_rows": len(df_all),
+        "predict_rows": len(df_predict),
         "random_seed": settings.random_seed,
     }
     metadata_path = model_path.with_suffix(".metadata.json")

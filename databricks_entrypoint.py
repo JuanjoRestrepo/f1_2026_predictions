@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
+import re
 import sys
 
 # ---------------------------------------------------------------------------
@@ -52,22 +53,22 @@ if str(SRC_DIR) not in sys.path:
 # ---------------------------------------------------------------------------
 # Imports — deferred until after sys.path is patched
 # ---------------------------------------------------------------------------
-from f1_predictions.databricks.mlflow_utils import (  # noqa: E402
+from f1_predictions.databricks.mlflow_utils import (
     get_champion_metric,
     register_champion_model,
     should_promote,
     track_experiment,
 )
-from f1_predictions.features.contract import (  # noqa: E402
+from f1_predictions.features.contract import (
     TRAINING_SCHEMAS,
     resolve_training_schema,
 )
-from f1_predictions.features.training_data import (  # noqa: E402
+from f1_predictions.features.training_data import (
     build_prediction_frame,
     prepare_feature_frame,
     prepare_training_data,
 )
-from f1_predictions.utils.logging_setup import (  # noqa: E402
+from f1_predictions.utils.logging_setup import (
     configure_root_pipeline_logger,
     get_logger,
 )
@@ -159,7 +160,7 @@ def run_train(
 
     # ── Step 2: Validate the shared contract and build the matrix ──────────
     training_data = prepare_training_data(gold_df, spec)
-    X = training_data.X.reset_index(drop=True)  # noqa: N806
+    X = training_data.X.reset_index(drop=True)
     y = training_data.y.reset_index(drop=True)
     groups = (
         training_data.groups.reset_index(drop=True)
@@ -341,7 +342,7 @@ def run_predict(
         msg = f"Gold table '{source_tbl}' returned no rows to score."
         raise RuntimeError(msg)
 
-    X = prepare_feature_frame(rows, spec)  # noqa: N806
+    X = prepare_feature_frame(rows, spec)
     model_uri = f"models:/{catalog}.{schema}.{spec.model_name}@champion"
     logger.info("Loading champion model '%s'…", model_uri)
 
@@ -1115,12 +1116,26 @@ _GOLD_HISTORY_EXPORTS: tuple[tuple[str, str], ...] = (
 )
 
 
+_UC_IDENTIFIER_RE = re.compile(
+    r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,2}$"
+)
+
+
 def _export_table_as_json(
     spark: object,
     table_name: str,
     target: pathlib.Path,
 ) -> pathlib.Path | None:
-    """Serialize a Unity Catalog table as a JSON array file (best-effort)."""
+    """Serialize a Unity Catalog table as a JSON array file (best-effort).
+
+    Raises:
+        ValueError: If ``table_name`` is not a plain (schema-qualified) Unity
+            Catalog identifier. The name is interpolated into SQL, so this
+            keeps the query string-based but not injectable.
+    """
+    if not _UC_IDENTIFIER_RE.fullmatch(table_name):
+        msg = f"Refusing to export from unsafe table identifier: {table_name!r}"
+        raise ValueError(msg)
     if not spark.catalog.tableExists(table_name):  # type: ignore[attr-defined]
         logger.info("%s not found; skipping export to %s.", table_name, target.name)
         return None
@@ -1129,6 +1144,7 @@ def _export_table_as_json(
     rows = [
         row[0]
         for row in spark.sql(  # type: ignore[attr-defined]
+            # Table identifier validated above; the SQL is structural.
             f"SELECT to_json(struct(*)) AS row_json FROM {table_name}"  # noqa: S608
         ).collect()
     ]

@@ -32,7 +32,7 @@ flowchart TD
 
     subgraph Orchestration [4. Orchestration & Pre-Race Gate]
         Gate{is_race_window_active?}
-        Gate --> |Race Weekend FRI-MON| Workflow[Databricks Lakeflow Job]
+        Gate --> |Race Weekend SUN-MON| Workflow[Databricks Lakeflow Job]
         Gate --> |Non-Race Day| Skip[Skip Execution / Conserve Compute]
     end
 
@@ -170,7 +170,7 @@ To prevent unnecessary compute usage and spurious notification alerts:
 ### 3.2 Databricks Lakeflow Workflow (`f1_2026_race_predictions_job`)
 The Databricks job is the **single scheduler** — the Trigger.dev orchestration and the GitHub Actions race cron have both been retired. Five tasks execute as one dependency graph:
 
-- **Schedule**: Quartz cron `0 0 6 ? * FRI-MON` (race weekend + post-race Monday at 06:00 UTC).
+- **Schedule**: Quartz cron `0 0 6 ? * SUN-MON` (Sunday and post-race Monday at 06:00 UTC; `PAUSED` during the off-season).
 - **Task 1 (`ingest_race_telemetry`)**: pulls the newest completed round from FastF1 and writes per-round Parquet into the Unity Catalog `raw_telemetry` Volume (`--run-mode ingest`).
 - **Task 2 (`run_medallion_pipeline`)**: executes the DLT pipeline over that Volume (Bronze → Silver → Gold).
 - **Task 3 (`train_and_register_champion`)**: fits the pace regressors, infers the MLflow signature (`infer_signature`), sets the registry URI to `databricks-uc`, and re-tags `@champion` in Unity Catalog (`<catalog>.<schema>.xgb_race_pace_regressor`) — **only when the candidate beats the incumbent's cross-validated RMSE**.

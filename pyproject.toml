@@ -223,6 +223,12 @@ ignore = [
 "tests/**/*.py" = ["ANN", "D"]  # Tests: relax annotations and docstrings
 "notebooks/**/*.py" = ["ALL"]   # Generated .py from notebooks: no enforcement
 "scripts/**/*.py" = ["D", "ANN", "E501", "W291"] # Support: relax docstrings, types, lines
+# scikit-learn/XGBoost convention: `X` / `X_train` are the standard feature-matrix
+# names. Renaming them would make the maths harder to read, not safer.
+"scripts/madrid_prediction_external.py" = ["N803", "N806"]
+# Databricks entry point: imports follow the sys.path bootstrap above (E402 is
+# intentional) and `X` is the scikit-learn/XGBoost feature-matrix convention.
+"databricks_entrypoint.py" = ["E402", "N806"]
 "scratch/**/*.py" = ["D", "ANN", "E501", "W291"] # Scratch: relax docstrings, types, lines
 "src/f1_predictions/models/explainability.py" = ["ANN401"]  # model: Any is correct for SHAP-compatible estimators
 

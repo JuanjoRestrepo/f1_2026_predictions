@@ -10,6 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
+  referenced by README, ARCHITECTURE and ROADMAP but the file did not exist.
+  It documents private vulnerability reporting, scope, response targets and the
+  operational security posture. `pyproject.toml` already declared MIT, so the
+  license text is now present and unambiguous.
+- **GitHub security posture table (`docs/SECURITY_AND_STORAGE_R2.md` §4)**: maps
+  every control (secret scanning, push protection, Dependabot alerts and security
+  updates, CodeQL, Bandit/`pip-audit`, pnpm lockfile, `NEXT_PUBLIC_F1_` guard) to
+  the workflow that enforces it, plus the manual checks that need the UI. The
+  repository now has secret scanning with push protection, Dependabot alerts and
+  security updates, topics, an accurate description and a detected MIT license;
+  the two controls that need GitHub Secret Protection are marked unavailable
+  rather than claimed.
+- **Export-identifier guard and tests (`databricks_entrypoint.py`)**: the JSON
+  export builds SQL around a table name, so the name is now validated against a
+  strict Unity Catalog pattern and rejected before Spark is touched.
 - **Publish-target canary (`databricks_entrypoint.py`)**: the export task now
   refuses to run when `F1_S3_BUCKET_NAME` is missing or equal to the private
   `SUPABASE_S3_BUCKET_NAME`. On 2026-12-07 the R23 export published 491 artifacts
@@ -24,6 +40,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CI job failed with `ERR_PNPM_OUTDATED_LOCKFILE`.
 
 ### Fixed
+- **NaN lap-number check in telemetry ingestion
+  (`src/f1_predictions/ingestion/telemetry_track.py`)**: `lap_num_raw ==
+  lap_num_raw` relied on the NaN inequality trick and was the only CodeQL
+  warning in the repository. It is now `not math.isnan(lap_num_raw)`, which
+  says what it means and behaves identically.
+- **CI dependency drift (`.python-version`, sync workflows)**: CI and Actions ran
+  on Python 3.14 while the production `Dockerfile`, `pyproject.toml`, Ruff
+  (`py312`) and mypy (`python_version = 3.12`) target 3.12. The full suite passes
+  on 3.12 (621 passed, 2 skipped), so development, CI and the deployed image now
+  share one runtime instead of testing a version that is never shipped.
 - **Runbook pointed the public manifest at a private bucket
   (`docs/RUNBOOK_RACE_WEEKEND.md`)**: the bundle row, the two verification
   snippets and the reference list now use the public `f1-dashboard` bucket and
@@ -40,6 +66,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single source of truth and the file is now gitignored.
 - **Duplicate manual workflow removed** (`.github/workflows/update_f1_data.yml`):
   `scheduled_sync.yml` is the single manual fallback; Databricks owns scheduling.
+- **Documentation drift**: README now names the real Gemini stack
+  (`gemini-3.6-flash` primary, `gemini-3.5-flash` fallback) instead of the
+  retired 3.1 Pro default; README, ARCHITECTURE and `scheduled_sync.yml` show the
+  real `0 0 6 ? * SUN-MON` cron; the static coverage badge no longer claims a
+  precise percentage that drifts every run.
+
+### Changed
+- **CI runs once per pull request (`.github/workflows/ci.yml`)**: `push` is
+  limited to `master`. Branch pushes used to start the whole pipeline in
+  parallel with the `pull_request` run of the same commit, doubling CI minutes
+  and producing duplicate check entries on every PR.
+- **Databricks CLI pinned (`ci.yml`)**: `databricks/setup-cli@main` is now
+  `@v1.31.0`. A mutable branch let upstream change CI behaviour with no commit
+  in this repository; Dependabot keeps the pin current.
+- **Ruff covers the execution paths too (`pyproject.toml`, `ci.yml`)**:
+  `scripts/` and `databricks_entrypoint.py` are linted now. The only exemptions
+  are documented per-file ignores (ML `X` naming, the intentional `sys.path`
+  import order) and three targeted `noqa` comments with reasons. Two accidental
+  `try/except: pass` and partial-path `subprocess` calls were fixed instead of
+  suppressed.
 
 ---
 

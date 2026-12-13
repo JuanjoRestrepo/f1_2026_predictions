@@ -35,7 +35,7 @@ def _key_from_path(path: Path) -> SessionKey | None:
         event_name = str(
             pd.read_parquet(path, columns=["EventName"])["EventName"].iloc[0]
         )
-    except Exception:  # noqa: BLE001 - a missing column must not abort the rebuild
+    except Exception:  # a missing column must not abort the rebuild
         logger.warning(
             "EventName unavailable in %s; circuit profile will be default", path
         )
