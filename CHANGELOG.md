@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.3.0] - 2026-12-13
+
+### Security & Infrastructure
+- **Dockerfile OS security hardening (`Dockerfile`)**: Added
+  `DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends`,
+  `apt-get autoremove -y`, and `apt-get clean` inside the single base-setup
+  layer (patching the 16 Debian 12 `HIGH` OS CVEs detected by Trivy `v0.36.0`)
+  and ordered `COPY --link` layers from least-frequently to most-frequently
+  changing artifacts for optimal BuildKit cache reuse.
+- **Automated Databricks Bundle Deploy (`deploy_databricks_bundle.yml`)**:
+  Added manual `workflow_dispatch` GitHub Actions workflow authenticating via
+  OAuth M2M Service Principal (`sp-f1-2026-cicd`) with offline + online bundle
+  validation, optional `--force-lock`, non-canceling per-target concurrency, and
+  automated post-deploy job verification in `$GITHUB_STEP_SUMMARY`.
+- **Databricks `prod` synced & documented**: Verified all 5 MLflow jobs in
+  Databricks `prod` updated to `mlflow>=3.18.0` (`PAUSED` for off-season) and
+  documented the mandatory bundle deploy gate in `docs/RUNBOOK_RACE_WEEKEND.md`
+  and `docs/SECURITY_AND_STORAGE_R2.md`.
+
 ## [7.2.0] - 2026-12-13
 
 ### Security & Dependencies

@@ -53,7 +53,16 @@
 | `v6.13.2` | 2026-12-06 | `ec5bd26` | Definitive Vercel production URL & public/private bucket isolation docs |
 | `v7.0.0` | 2026-12-11 | `bbed78d` | 2026 Season Finale (23/23, 46/46 Gemini) & 2027 Lakehouse / ML / API / Dashboard Platform |
 | `v7.1.0` | 2026-12-13 | `4279e10` | OWASP Top 10 / API Top 10 hardening (Zip Slip, FastAPI bounds/auth, Markdown XSS, CSP, Gitleaks & pnpm audit) |
-| **`v7.2.0`** | **2026-12-13** | _HEAD_ | **MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync** |
+| `v7.2.0` | 2026-12-13 | `659615f` | MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync |
+| **`v7.3.0`** | **2026-12-13** | _HEAD_ | **Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow** |
+
+---
+
+## [v7.3.0] - 2026-12-13
+### 🐳 Container Security Patching & Automated Service-Principal DABs Deploy
+- **Dockerfile OS Hardening (`Dockerfile`):** Consolidated `apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install ... && apt-get autoremove -y && apt-get clean` in a single runner layer to patch all 16 Debian Bookworm `HIGH` CVEs flagged by Trivy `v0.36.0`, and ordered `COPY --link` layers for optimal BuildKit caching.
+- **Manual DABs Deploy Workflow (`.github/workflows/deploy_databricks_bundle.yml`):** Added `workflow_dispatch` deployment (`staging`/`dev`/`prod`, default `staging`, optional `--force-lock`) using OAuth M2M Service Principal `sp-f1-2026-cicd` with offline + online validation and post-deploy job summary table.
+- **Production Sync Verified:** All 5 MLflow jobs in Databricks `prod` deployed and confirmed on `mlflow>=3.18.0` (`PAUSED` off-season); mandatory bundle deploy gate documented in `docs/RUNBOOK_RACE_WEEKEND.md §1.1`.
 
 ---
 

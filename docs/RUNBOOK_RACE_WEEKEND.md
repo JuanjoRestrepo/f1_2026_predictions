@@ -48,7 +48,12 @@ Current limitations:
 
 GitHub Actions (`Validate DABs Bundle`) **only runs `databricks bundle validate`** — it never deploys changes to Databricks automatically. Any change merged to `master` that touches `src/`, `pyproject.toml`, `databricks.yml`, or `resources/*.yml` (for example security fixes, Zip Slip guards, or dependency floors like `mlflow>=3.18.0`) **does not exist in Databricks `prod` until deployed manually**.
 
-**Mandatory rule:** Run `bundle deploy` after every code/bundle release and **before** switching `schedule_pause_status` from `PAUSED` to `UNPAUSED` for 2027 Round 1 (or triggering any manual `prod` job):
+**Mandatory rule:** Run `bundle deploy` after every code/bundle release and **before** switching `schedule_pause_status` from `PAUSED` to `UNPAUSED` for 2027 Round 1 (or triggering any manual `prod` job).
+
+**Preferred method (GitHub Actions + Service Principal OAuth M2M):**
+Trigger **Actions → Deploy Databricks Bundle (Manual)** (`.github/workflows/deploy_databricks_bundle.yml`) with `target=prod` (uses `sp-f1-2026-cicd` via `DATABRICKS_CLIENT_ID`/`DATABRICKS_CLIENT_SECRET`, avoiding interactive local OAuth expiration; requires `CAN MANAGE` on the prod bundle folder/jobs).
+
+**Local fallback (from your macOS/Linux terminal):**
 
 ```bash
 # 1. Deploy the latest master bundle to prod
@@ -59,7 +64,7 @@ env -u DATABRICKS_HOST -u DATABRICKS_TOKEN databricks jobs list --output json \
   | .venv/bin/python -c "import sys,json; [print(j['job_id'], j['settings'].get('name'), (j['settings'].get('schedule') or {}).get('pause_status'), [d for e in j['settings'].get('environments',[]) for d in e['spec'].get('dependencies',[]) if 'mlflow' in d]) for j in json.load(sys.stdin)]"
 ```
 
-If Databricks Free Edition's Workspace Files API (`/api/2.0/workspace/get-status` on `deploy.lock`) times out, retry once the workspace control plane recovers; do **not** unpause `prod` schedules while remote job specs lag behind `master`.
+*Note:* `v7.2.0` (`mlflow>=3.18.0`) was deployed and verified across all 5 MLflow jobs in `prod` on 2026-12-13 (`PAUSED` for off-season). Do **not** unpause `prod` schedules while remote job specs lag behind `master`.
 
 ---
 
