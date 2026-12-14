@@ -14,17 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   aiohttp, tornado, mistune, pyasn1, filelock, soupsieve, notebook, nbconvert,
   graphql-core, virtualenv, GitPython and opentelemetry-api were upgraded to
   their first patched versions. `mlflow` (3.18 breaking changes on
-  the model-registry path) and `pillow` (13.0 major reached only through
-  matplotlib) are intentionally left for a dedicated migration PR. Verified
-  with `uv sync --frozen` on Python 3.12: 621 passed, 2 skipped.
+  the model-registry path) is intentionally left for a dedicated migration PR.
+  Verified with `uv sync --frozen` on Python 3.12: 621 passed, 2 skipped.
 - **Second advisories block (`uv.lock`)**: Pillow 13.0.0 (five critical heap
   overflows and a Ghostscript argument-injection RCE), PyJWT, anyio, starlette,
   urllib3, cryptography, Mako, Werkzeug, idna, multidict and pydantic-settings.
-  `mlflow` is the only Python package still on an advisory together with the
-  remaining `cryptography` Bleichenbacher high: 3.18 is a breaking release on
-  the model-registry path and the critical advisory requires an unauthenticated
-  MLflow server, which this deployment does not expose; the PKCS#7 fix also
-  requires that mlflow upgrade.
+  `mlflow` and the remaining `cryptography` Bleichenbacher high are the only
+  Python advisories left: 3.18 is a breaking release on the model-registry
+  path and the critical advisory requires an unauthenticated MLflow server,
+  which this deployment does not expose; the PKCS#7 fix also needs that upgrade.
   CI on the PR: 627 passed, 7 skipped.
 - **Zod 4 on the dashboard (`dashboard/package.json`)**: closes the high
   advisory for memory exhaustion on oversized constrained collections.
