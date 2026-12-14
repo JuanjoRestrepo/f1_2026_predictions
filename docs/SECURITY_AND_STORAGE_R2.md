@@ -80,5 +80,19 @@ Manual checks that a human must do (they need the GitHub UI or admin token):
 4. **Actions supply chain** — `databricks/setup-cli` is pinned to a release tag
    (never `@main`); the rest are maintained by Dependabot.
 
+### Accepted dependency risk (reviewed 2026-12-13)
+
+Two advisories are knowingly left open; everything else in `uv.lock` and
+`pnpm-lock.yaml` is on its first patched version.
+
+| Package | Version | Advisories | Why it is accepted |
+|---|---|---|---|
+| `mlflow` | 3.15.1 | 6 open (1 critical, 3 high, 2 medium) | This project only uses MLflow as a **client** of the Databricks Unity Catalog registry (`mlflow.set_registry_uri("databricks-uc")`, `mlflow.pyfunc.load_model`). The critical RCE, the SSRF and the arbitrary-read advisories require an *unauthenticated MLflow server*, which this repo never runs. The fix (3.18) is a breaking model-registry release and is tracked as a dedicated migration. |
+| `cryptography` | 49.0.0 | 1 high | PKCS#7 `EnvelopedData` decryption (Bleichenbacher oracle) is not used anywhere in `src/`, `scripts/` or the dashboard. The fix (50.x) is blocked by MLflow's `<50` constraint and lands together with the MLflow migration. |
+
+Re-check this table when the MLflow 3.18 migration happens: it should clear both
+rows. Dependabot stays enabled, so a new advisory that affects the client path
+(not the server-only ones) reopens the decision.
+
 Test the secret-scanning path once a quarter with a throwaway repository, not with a
 real key in this repo.
