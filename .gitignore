@@ -127,6 +127,8 @@ models/artifacts/
 *.bin                  # LightGBM model format
 *.ubj                  # XGBoost universal binary JSON
 mlflow.db
+mlruns/
+mlartifacts/
 *.db
 
 
