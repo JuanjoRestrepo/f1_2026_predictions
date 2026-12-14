@@ -5,7 +5,7 @@
 # Uses Docker Compose with --rm to ensure a clean workspace at all times.
 # =============================================================================
 
-.PHONY: help build ingest predict report clean full-pipeline
+.PHONY: help check-env build ingest predict report clean full-pipeline
 
 # Default variables
 YEAR ?= 2025
@@ -17,6 +17,7 @@ help:
 	@echo "🏎️  F1 2026 Prediction Pipeline Console"
 	@echo "---------------------------------------"
 	@echo "Usage:"
+	@echo "  make check-env         - Audit & auto-fix cross-OS env (.venv, .vscode, Git, pnpm)"
 	@echo "  make build             - Build the Docker pipeline image"
 	@echo "  make ingest YEAR=2025  - Ingest a full season (Bronze->Silver->Gold)"
 	@echo "  make predict           - Run 2026 predictions using 2022-2025 data"
@@ -27,6 +28,10 @@ help:
 	@echo "Examples:"
 	@echo "  make ingest YEAR=2025"
 	@echo "  make race-sim ROUND=4 EVENT=\"Miami Grand Prix\""
+
+check-env:
+	@echo "🩺 Checking & fixing cross-OS developer environment..."
+	uv run python scripts/check_env.py --fix
 
 build:
 	docker-compose build

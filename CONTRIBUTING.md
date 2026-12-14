@@ -48,6 +48,24 @@ Then wait for CI, and squash-merge. The branch deletes itself.
 Keep PRs focused: one concern per PR. If you notice an unrelated problem, open a
 second PR rather than widening the first.
 
+## Cross-OS developer environment bootstrap (macOS / Windows / Linux)
+
+After cloning or pulling on a different OS (for example switching between macOS
+and Windows), run the cross-OS environment doctor to sync `.venv`, generate the
+host-OS-native `.vscode/settings.json` (`.venv/Scripts/python.exe` on Windows vs
+`.venv/bin/python` on macOS/Linux), verify `.gitattributes` LF normalization,
+check `.env` bucket isolation, and install pre-commit hooks:
+
+```bash
+uv sync --group dev
+uv run python scripts/check_env.py --fix
+```
+
+`.vscode/` is intentionally gitignored so OS-specific interpreter paths can
+never create merge conflicts or unresolved-interpreter errors across machines.
+Run `uv run python scripts/check_env.py` (without `--fix`) for a read-only
+diagnostic audit or `--json` for machine-readable output.
+
 ## Pre-push checklist
 
 Run locally what CI runs remotely:
