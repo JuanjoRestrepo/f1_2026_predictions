@@ -7,6 +7,7 @@ are tested against a real temporary directory.
 """
 
 import io
+import stat
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -95,6 +96,44 @@ class TestZipHelpers:
         assert not new_dest.exists()
         _unzip_to_directory(archive, new_dest)
         assert new_dest.exists()
+
+    def test_unzip_rejects_path_traversal(self, tmp_path: Path) -> None:
+        """_unzip_to_directory rejects Zip Slip path traversal entries."""
+        from f1_predictions.utils.cloud_cache import _unzip_to_directory
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("../evil.txt", b"pwned")
+
+        dest = tmp_path / "dest"
+        with pytest.raises(ValueError, match="Unsafe"):
+            _unzip_to_directory(buf.getvalue(), dest)
+        assert not (tmp_path / "evil.txt").exists()
+
+    def test_unzip_rejects_absolute_path(self, tmp_path: Path) -> None:
+        """_unzip_to_directory rejects absolute member paths."""
+        from f1_predictions.utils.cloud_cache import _unzip_to_directory
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("/abs_escape/evil.txt", b"pwned")
+
+        with pytest.raises(ValueError, match="Unsafe"):
+            _unzip_to_directory(buf.getvalue(), tmp_path / "dest")
+
+    def test_unzip_rejects_symlink_entry(self, tmp_path: Path) -> None:
+        """_unzip_to_directory rejects symlink entries in zip archives."""
+        from f1_predictions.utils.cloud_cache import _unzip_to_directory
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            info = zipfile.ZipInfo("link")
+            info.create_system = 3
+            info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            zf.writestr(info, "/etc/passwd")
+
+        with pytest.raises(ValueError, match="symlink"):
+            _unzip_to_directory(buf.getvalue(), tmp_path / "dest")
 
 
 # ---------------------------------------------------------------------------

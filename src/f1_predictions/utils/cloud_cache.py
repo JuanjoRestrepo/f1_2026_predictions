@@ -31,6 +31,8 @@ Environment variables (set in .env):
 
 import io
 import logging
+import shutil
+import stat
 import zipfile
 from pathlib import Path
 
@@ -164,15 +166,43 @@ def _zip_directory(source_dir: Path) -> bytes:
 def _unzip_to_directory(archive_bytes: bytes, dest_dir: Path) -> None:
     """Extract a zip archive from bytes into a destination directory.
 
+    Validates every archive entry against Zip Slip (path traversal,
+    absolute paths, and symlink escapes) before writing to disk.
+
     Creates dest_dir and all parents if they do not exist.
 
     Args:
         archive_bytes: Raw zip archive bytes.
         dest_dir: Directory to extract files into.
+
+    Raises:
+        ValueError: If any archive entry escapes ``dest_dir`` or is a symlink.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
+    dest_resolved = dest_dir.resolve()
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as zf:
-        zf.extractall(dest_dir)
+        validated: list[tuple[zipfile.ZipInfo, Path]] = []
+        for info in zf.infolist():
+            if stat.S_ISLNK(info.external_attr >> 16):
+                msg = f"Unsafe symlink entry in zip archive: {info.filename}"
+                raise ValueError(msg)
+            member_path = Path(info.filename)
+            if member_path.is_absolute():
+                msg = f"Unsafe absolute path in zip archive: {info.filename}"
+                raise ValueError(msg)
+            target = (dest_resolved / member_path).resolve()
+            if not target.is_relative_to(dest_resolved):
+                msg = f"Unsafe path traversal entry in zip archive: {info.filename}"
+                raise ValueError(msg)
+            validated.append((info, target))
+
+        for info, target in validated:
+            if info.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info, "r") as src, target.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
 
 
 def download_cache(

@@ -8,6 +8,20 @@ interface RaceReportProps {
   markdownContent: string;
 }
 
+const ALLOWED_PROTOCOLS = new Set(["https:", "http:", "mailto:"]);
+
+function safeUrlTransform(url: string): string {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("#")) return trimmed;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    return ALLOWED_PROTOCOLS.has(parsed.protocol) ? trimmed : "";
+  } catch {
+    return "";
+  }
+}
+
 export function RaceReport({ markdownContent }: RaceReportProps) {
   return (
     <div className="w-full">
@@ -15,6 +29,7 @@ export function RaceReport({ markdownContent }: RaceReportProps) {
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
           rehypePlugins={[rehypeKatex]}
+          urlTransform={safeUrlTransform}
           components={{
             h1: ({ node, ...props }) => (
               <h1

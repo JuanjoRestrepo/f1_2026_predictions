@@ -59,6 +59,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -92,6 +94,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -131,6 +135,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -192,6 +198,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -249,6 +257,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -264,7 +274,12 @@ jobs:
         run: uv sync --group dev
 
       - name: Bandit SAST scan
-        run: uv run bandit -r src/ -ll
+        run: uv run bandit -r src/ scripts/ -ll
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Advisory CVE report until transitive ML/Spark dependencies are upgraded via Dependabot.
       - name: pip-audit CVE scan
@@ -305,6 +320,9 @@ jobs:
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit Node dependencies (high/critical)
+        run: pnpm audit --audit-level=high
 
       - name: Type-check dashboard (tsc)
         run: pnpm --filter dashboard exec tsc --noEmit

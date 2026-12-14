@@ -13,6 +13,9 @@ test.describe("F1 2026 Dashboard E2E", () => {
     const response = await page.goto("/");
     expect(response?.headers()["x-frame-options"]).toBe("DENY");
     expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
+    const csp = response?.headers()["content-security-policy"] ?? "";
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     await expect(page.getByText("2026 Championship Standings")).toBeVisible();
     await expect(page.getByText("23 / 23")).toBeVisible();
