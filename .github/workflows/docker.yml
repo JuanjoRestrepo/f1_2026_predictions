@@ -101,6 +101,16 @@ jobs:
             exit 1
           fi
 
+      - name: Scan image with Trivy (linux/amd64)
+        if: matrix.platform == 'linux/amd64'
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LC }}@${{ steps.build.outputs.digest }}
+          format: table
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
       - name: Export digest
         run: |
           mkdir -p /tmp/digests

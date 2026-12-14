@@ -40,7 +40,11 @@ const config = {
           "img-src 'self' data: https:",
           "font-src 'self' data: https:",
           "connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self'",
           "frame-ancestors 'none'",
+          "upgrade-insecure-requests",
         ].join("; "),
       },
     ];
