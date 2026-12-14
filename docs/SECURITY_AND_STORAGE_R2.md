@@ -81,6 +81,11 @@ Manual checks that a human must do (they need the GitHub UI or admin token):
    should have no open high/critical result.
 4. **Actions supply chain** — `databricks/setup-cli` is pinned to a release tag
    (never `@main`); the rest are maintained by Dependabot.
+5. **Databricks `prod` bundle sync** — CI only runs `databricks bundle validate`
+   (never deploys). After any release touching `src/`, `pyproject.toml`, or
+   `resources/*.yml` — and before switching `schedule_pause_status` to `UNPAUSED`
+   for 2027 — run `databricks bundle deploy -t prod` per
+   [`docs/RUNBOOK_RACE_WEEKEND.md §1.1`](RUNBOOK_RACE_WEEKEND.md#11-mandatory-bundle-deploy-gate-post-release--pre-2027).
 
 ### Dependency Risk & MLflow 3.18 Migration Status (updated 2026-12-13)
 

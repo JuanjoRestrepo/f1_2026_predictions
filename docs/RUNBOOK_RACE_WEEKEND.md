@@ -44,6 +44,23 @@ Current limitations:
 9. **FastF1 credentials are required for live sessions.** `F1_USERNAME` and `F1_PASSWORD` are read from the `f1_secrets` scope by `run_ingest()`. Without them FastF1 can return partial or empty timing data even when the race has finished.
 10. **Dashboard object storage (restored 2026-11-17).** The Supabase project behind `SUPABASE_S3_*` was deleted and later restored from the dashboard. Publishing works again; see §4.10 for the symptom and the check that separates "deleted project" from "rotated key".
 
+### 1.1 Mandatory Bundle Deploy Gate (Post-Release & Pre-2027)
+
+GitHub Actions (`Validate DABs Bundle`) **only runs `databricks bundle validate`** — it never deploys changes to Databricks automatically. Any change merged to `master` that touches `src/`, `pyproject.toml`, `databricks.yml`, or `resources/*.yml` (for example security fixes, Zip Slip guards, or dependency floors like `mlflow>=3.18.0`) **does not exist in Databricks `prod` until deployed manually**.
+
+**Mandatory rule:** Run `bundle deploy` after every code/bundle release and **before** switching `schedule_pause_status` from `PAUSED` to `UNPAUSED` for 2027 Round 1 (or triggering any manual `prod` job):
+
+```bash
+# 1. Deploy the latest master bundle to prod
+env -u DATABRICKS_HOST -u DATABRICKS_TOKEN databricks bundle deploy -t prod
+
+# 2. Verify deployed job specs match resources/*.yml (e.g. mlflow>=3.18.0 & pause status)
+env -u DATABRICKS_HOST -u DATABRICKS_TOKEN databricks jobs list --output json \
+  | .venv/bin/python -c "import sys,json; [print(j['job_id'], j['settings'].get('name'), (j['settings'].get('schedule') or {}).get('pause_status'), [d for e in j['settings'].get('environments',[]) for d in e['spec'].get('dependencies',[]) if 'mlflow' in d]) for j in json.load(sys.stdin)]"
+```
+
+If Databricks Free Edition's Workspace Files API (`/api/2.0/workspace/get-status` on `deploy.lock`) times out, retry once the workspace control plane recovers; do **not** unpause `prod` schedules while remote job specs lag behind `master`.
+
 ---
 
 ## 2. Pre-race checklist
