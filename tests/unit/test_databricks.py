@@ -157,6 +157,7 @@ def test_track_experiment_logs_sklearn_model_with_mlflow_3_18(
 ) -> None:
     """MLflow 3.18 track_experiment logs an sklearn model via LoggedModel name=."""
     previous_uri = mlflow.get_tracking_uri()
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(mlflow, "set_registry_uri", lambda _uri: None)
     mlflow.set_tracking_uri(f"sqlite:///{tmp_path / 'mlflow.db'}")
 
