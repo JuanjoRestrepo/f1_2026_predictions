@@ -4,13 +4,8 @@ from pathlib import Path
 
 import pytest
 
+import scripts.master_pipeline as pipeline
 from f1_predictions.utils.config import Settings
-from scripts.master_pipeline import (
-    _is_placeholder_insight,
-    _preservable_insight,
-    call_ai_with_retry,
-    setup_gemini,
-)
 
 
 class _FakeResponse:
@@ -46,7 +41,7 @@ def test_call_ai_with_retry_primary_success() -> None:
     """The primary Gemini model is used when it succeeds."""
     client = _FakeClient({"gemini-3.1-pro-preview": ["primary report"]})
 
-    result = call_ai_with_retry(
+    result = pipeline.call_ai_with_retry(
         "prompt",
         client,  # type: ignore[arg-type]
         ["gemini-3.1-pro-preview", "gemini-3.5-flash"],
@@ -67,7 +62,7 @@ def test_call_ai_with_retry_fallback_success() -> None:
         }
     )
 
-    result = call_ai_with_retry(
+    result = pipeline.call_ai_with_retry(
         "prompt",
         client,  # type: ignore[arg-type]
         ["gemini-3.1-pro-preview", "gemini-3.5-flash"],
@@ -88,7 +83,7 @@ def test_call_ai_with_retry_returns_none_when_all_models_fail() -> None:
         }
     )
 
-    result = call_ai_with_retry(
+    result = pipeline.call_ai_with_retry(
         "prompt",
         client,  # type: ignore[arg-type]
         ["gemini-3.1-pro-preview", "gemini-3.5-flash"],
@@ -113,7 +108,7 @@ def test_call_ai_with_retry_does_not_retry_missing_model() -> None:
         }
     )
 
-    result = call_ai_with_retry(
+    result = pipeline.call_ai_with_retry(
         "prompt",
         client,  # type: ignore[arg-type]
         ["gemini-3.1-pro-preview", "gemini-3.5-flash"],
@@ -127,15 +122,15 @@ def test_call_ai_with_retry_does_not_retry_missing_model() -> None:
 
 def test_is_placeholder_insight_detects_fallback_copy() -> None:
     """The documented fallback string is classified as a placeholder."""
-    assert _is_placeholder_insight(
+    assert pipeline._is_placeholder_insight(
         "Strategic Intelligence Report: Telemetry analysis of stint-loading and "
         "compound degradation for the British Grand Prix is currently being "
         "synchronized with AI predictive models. Full strategic narrative will be "
         "available shortly."
     )
-    assert _is_placeholder_insight("")
-    assert _is_placeholder_insight(None)
-    assert _is_placeholder_insight("too short")
+    assert pipeline._is_placeholder_insight("")
+    assert pipeline._is_placeholder_insight(None)
+    assert pipeline._is_placeholder_insight("too short")
 
 
 def test_is_placeholder_insight_accepts_real_copy() -> None:
@@ -146,7 +141,7 @@ def test_is_placeholder_insight_accepts_real_copy() -> None:
         "to retain track position while managing high mechanical tyre wear."
     )
 
-    assert not _is_placeholder_insight(real)
+    assert not pipeline._is_placeholder_insight(real)
 
 
 def test_preservable_insight_keeps_real_copy(
@@ -154,8 +149,6 @@ def test_preservable_insight_keeps_real_copy(
 ) -> None:
     """A rebuild must reuse a real insight instead of overwriting it."""
     import json
-
-    import scripts.master_pipeline as pipeline
 
     summaries = tmp_path / "2026" / "summaries"
     summaries.mkdir(parents=True)
@@ -168,7 +161,10 @@ def test_preservable_insight_keeps_real_copy(
     )
     monkeypatch.setattr(pipeline, "REPORTS_BASE", tmp_path)
 
-    assert _preservable_insight("tyre_intelligence_round_20.json", 2026, "X") == real
+    assert (
+        pipeline._preservable_insight("tyre_intelligence_round_20.json", 2026, "X")
+        == real
+    )
 
 
 def test_preservable_insight_ignores_placeholder(
@@ -176,8 +172,6 @@ def test_preservable_insight_ignores_placeholder(
 ) -> None:
     """A placeholder must never be treated as a reusable insight."""
     import json
-
-    import scripts.master_pipeline as pipeline
 
     summaries = tmp_path / "2026" / "summaries"
     summaries.mkdir(parents=True)
@@ -197,7 +191,10 @@ def test_preservable_insight_ignores_placeholder(
     )
     monkeypatch.setattr(pipeline, "REPORTS_BASE", tmp_path)
 
-    assert _preservable_insight("tyre_intelligence_round_20.json", 2026, "X") is None
+    assert (
+        pipeline._preservable_insight("tyre_intelligence_round_20.json", 2026, "X")
+        is None
+    )
 
 
 def test_setup_gemini_pins_v1beta(
@@ -217,7 +214,7 @@ def test_setup_gemini_pins_v1beta(
     monkeypatch.setattr(genai, "Client", _fake_client)
     settings = Settings()
 
-    client = setup_gemini(settings)
+    client = pipeline.setup_gemini(settings)
 
     assert client is not None
     http_options = captured["http_options"]
@@ -233,4 +230,4 @@ def test_setup_gemini_skips_missing_api_key(
 
     settings = Settings()
 
-    assert setup_gemini(settings) is None
+    assert pipeline.setup_gemini(settings) is None

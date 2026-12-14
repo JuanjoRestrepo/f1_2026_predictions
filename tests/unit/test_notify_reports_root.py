@@ -60,11 +60,11 @@ def test_run_notify_loads_fastf1_credentials_before_detection(
     reports "lap-time accuracy pending" for a race we have full lap data for.
     """
     calls: list[tuple[tuple[str, ...], str]] = []
-    monkeypatch.setattr(
-        entry,
-        "_load_secrets_from_databricks",
-        lambda env_vars, label: calls.append((env_vars, label)),
-    )
+
+    def record_secrets(env_vars: tuple[str, ...], label: str) -> None:
+        calls.append((env_vars, label))
+
+    monkeypatch.setattr(entry, "_load_secrets_from_databricks", record_secrets)
     monkeypatch.setattr(entry, "_resolve_reports_root", lambda *_: tmp_path)
     monkeypatch.setattr("f1_predictions.utils.config.get_settings", lambda: object())
 
