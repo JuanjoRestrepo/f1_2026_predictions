@@ -41,9 +41,8 @@ secrets/
 venv/
 env/
 ENV/
-.python-version        # Committed via `uv python pin` — keep if team shares Python version
-                       # Uncomment the line below to ignore it:
-# .python-version
+# .python-version is committed via `uv python pin` so macOS, Windows, and CI
+# share the exact same Python minor version (3.12). Do not ignore it.
 
 # uv lock file: commit uv.lock for reproducible installs across teammates.
 # Uncomment to ignore if this is a library (not an application):
@@ -289,7 +288,6 @@ scratch/
 # =============================================================================
 # 11. Other files
 # =============================================================================
-.vscode/
 .codacy.yml
 
 # =============================================================================

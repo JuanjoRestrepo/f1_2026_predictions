@@ -12,6 +12,7 @@ riskiest behaviours are pinned here:
 
 from __future__ import annotations
 
+import os
 import stat
 import sys
 from pathlib import Path
@@ -128,8 +129,10 @@ def test_write_env_backs_up_with_owner_only_permissions(tmp_path: Path) -> None:
 
     assert backup.name.startswith(".env.bak.")
     assert backup.read_text(encoding="utf-8") == _ENV_BODY
-    assert stat.S_IMODE(backup.stat().st_mode) == 0o600
-    assert stat.S_IMODE(env_path.stat().st_mode) == 0o600
+    if os.name != "nt":
+        # Windows NTFS ignores POSIX mode bits and always reports 0o666.
+        assert stat.S_IMODE(backup.stat().st_mode) == 0o600
+        assert stat.S_IMODE(env_path.stat().st_mode) == 0o600
 
 
 @patch("scripts.rotate_supabase_s3_keys.subprocess.run")

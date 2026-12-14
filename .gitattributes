@@ -1,0 +1,58 @@
+# =============================================================================
+# .gitattributes — Cross-OS Line Ending & Binary Normalization
+# Ensures identical LF line endings across macOS, Linux, and Windows checkouts
+# regardless of individual core.autocrlf settings.
+# =============================================================================
+
+# Default: auto-detect text files and normalize to LF in repo and working tree
+* text=auto eol=lf
+
+# Explicit LF for cross-platform source, config, docs, and shell scripts
+*.py text eol=lf
+*.pyi text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+Dockerfile text eol=lf
+Makefile text eol=lf
+.env.example text eol=lf
+.python-version text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Windows-native batch/PowerShell scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files — never apply line-ending conversion
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.parquet binary
+*.arrow binary
+*.feather binary
+*.joblib binary
+*.pkl binary
+*.pickle binary
+*.zip binary
+*.gz binary
+*.whl binary
+*.woff binary
+*.woff2 binary

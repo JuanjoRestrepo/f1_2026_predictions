@@ -411,7 +411,10 @@ def test_real_window_shows_the_artefact_the_fix_removes() -> None:
     assert deltas.max() - deltas.min() < (pooled.max() - pooled.min()) / 2
 
 
-@pytest.mark.skipif(not _lap_files_2026, reason="local lap data not ingested")
+@pytest.mark.skipif(
+    len(_lap_files_2026) < 10,
+    reason="requires >=10 locally ingested 2026 rounds for track-mix signal",
+)
 def test_real_window_sectors_are_mostly_track_mix() -> None:
     """Pin the measurement that justifies rebuilding the sector deviations.
 
