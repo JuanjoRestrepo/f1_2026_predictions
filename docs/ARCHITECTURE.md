@@ -296,10 +296,11 @@ The dashboard is 100% cloud-served from Databricks via isolated public object st
 
 ### 5.1 GitHub Security Lab Governance (`gh-secure`)
 - **`SECURITY.md`**: Public vulnerability reporting policy and security disclosure protocol.
-- **`dependabot.yml`**: Weekly automated dependency security updates for Python (`pip`/`uv`) and GitHub Actions.
+- **`dependabot.yml`**: Weekly automated dependency security updates for Python (`uv`), Node (`pnpm`), and GitHub Actions (`0` open Dependabot alerts after `mlflow 3.18.1` + `cryptography 50.0.2`).
 - **`codeql.yml`**: Static security analysis pipeline for Python and GitHub Actions workflow files.
 - **Branch Rulesets**: The `Master Protection & CI Gates` ruleset requires every change to land through a pull request and enforces linear history (merge commits are rejected), while blocking force-pushes and branch deletion. Merging is squash-only and head branches are deleted automatically. There is intentionally **no required approval count and no required status check**, so the "green CI before merge" rule is a convention documented in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) rather than a hard gate.
-- **CodeQL & Bandit SAST**: Runs `security-extended,security-and-quality` + `bandit -r src/ -ll` + `pip-audit` on every PR (`0` open alerts).
+- **CodeQL, Bandit, Gitleaks, SCA & Trivy**: Runs CodeQL (`security-extended,security-and-quality`), `bandit -r src/ scripts/ -ll`, Gitleaks secret scan, `pnpm audit --audit-level=high`, and advisory `pip-audit --skip-editable` on PRs, plus `aquasecurity/trivy-action@v0.36.0` on release container builds (`docker.yml`).
+- **API & Cache Defenses**: `src/f1_predictions/api/main.py` enforces OWASP API4/API8 bounds, security headers, CORS allowlisting, and optional `X-API-Key` auth; `cloud_cache.py` enforces Zip Slip traversal and symlink checks.
 - **Online DABs Validation**: `Validate DABs Bundle` runs both the offline structural validator (`scripts/validate_bundle.py`) and live `databricks bundle validate --target dev` authenticated via personal OAuth Service Principal `sp-f1-2026-cicd` (`all-apis`, non-admin PoLP).
 
 ### 5.2 LLM Fallback Chain (`call_ai_with_retry`)

@@ -63,8 +63,10 @@ table in sync with **Settings → Code security** after any change.
 | Dependabot alerts | Enabled | Repository settings |
 | Dependabot security updates | Enabled | Opens fix PRs for vulnerable dependencies |
 | CodeQL (`security-extended`, `security-and-quality`) | Enabled for Python | `.github/workflows/codeql.yml` |
-| Bandit + `pip-audit` | Advisory (`continue-on-error`) | `.github/workflows/ci.yml` → `Security` |
-| `pnpm` lockfile integrity | `--frozen-lockfile` | `.github/workflows/ci.yml` → `Dashboard E2E` |
+| Bandit (`src/ scripts/ -ll`) + Gitleaks | Blocking CI checks | `.github/workflows/ci.yml` → `Security` |
+| `pip-audit --skip-editable` | Advisory (`continue-on-error` for unfixed upstream `orjson`) | `.github/workflows/ci.yml` → `Security` |
+| `pnpm audit --audit-level=high` + `--frozen-lockfile` | Blocking CI checks | `.github/workflows/ci.yml` → `Dashboard E2E` |
+| Trivy container scan (`CRITICAL,HIGH`, `@v0.36.0`) | Blocking on release tags (`linux/amd64`) | `.github/workflows/docker.yml` |
 | `NEXT_PUBLIC_F1_*` secret guard | Fails the job | `.github/workflows/ci.yml` → `Security` |
 | Private vulnerability reporting | Enabled | [`SECURITY.md`](../SECURITY.md) |
 | Branch protection | PR + linear history required | `Master Protection & CI Gates` ruleset |
@@ -80,19 +82,12 @@ Manual checks that a human must do (they need the GitHub UI or admin token):
 4. **Actions supply chain** — `databricks/setup-cli` is pinned to a release tag
    (never `@main`); the rest are maintained by Dependabot.
 
-### Accepted dependency risk (reviewed 2026-12-13)
+### Dependency Risk & MLflow 3.18 Migration Status (updated 2026-12-13)
 
-Two advisories are knowingly left open; everything else in `uv.lock` and
-`pnpm-lock.yaml` is on its first patched version.
-
-| Package | Version | Advisories | Why it is accepted |
-|---|---|---|---|
-| `mlflow` | 3.15.1 | 6 open (1 critical, 3 high, 2 medium) | This project only uses MLflow as a **client** of the Databricks Unity Catalog registry (`mlflow.set_registry_uri("databricks-uc")`, `mlflow.pyfunc.load_model`). The critical RCE, the SSRF and the arbitrary-read advisories require an *unauthenticated MLflow server*, which this repo never runs. The fix (3.18) is a breaking model-registry release and is tracked as a dedicated migration. |
-| `cryptography` | 49.0.0 | 1 high | PKCS#7 `EnvelopedData` decryption (Bleichenbacher oracle) is not used anywhere in `src/`, `scripts/` or the dashboard. The fix (50.x) is blocked by MLflow's `<50` constraint and lands together with the MLflow migration. |
-
-Re-check this table when the MLflow 3.18 migration happens: it should clear both
-rows. Dependabot stays enabled, so a new advisory that affects the client path
-(not the server-only ones) reopens the decision.
+Both Dependabot alerts previously deferred for the MLflow 3.18 migration are now **resolved**:
+- **`mlflow` (`3.15.1 → 3.18.1`)**: Resolved in `v7.2.0` (`mlflow>=3.18.0` across `pyproject.toml`, `resources/jobs.yml`, and `resources/manual_jobs.yml`). `mlflow_utils.py` migrated `mlflow.sklearn.log_model` to the canonical MLflow 3 `name="model"` LoggedModel parameter.
+- **`cryptography` (`49.0.0 → 50.0.2`)**: Unlocked by MLflow 3.18.1 and upgraded, closing the remaining high advisory (**0 open Dependabot alerts** across Python and Node).
+- **`pip-audit` status (`orjson 3.13.0`)**: Upgraded `orjson` to `3.13.0`. `mlflow` and `cryptography` report **0 CVEs** in `pip-audit`; `pip-audit --skip-editable` remains advisory (`continue-on-error: true`) only while transitive `orjson 3.13.0` awaits upstream fixes for `PYSEC-2026-4403..4406` (no Fix Versions published yet).
 
 Test the secret-scanning path once a quarter with a throwaway repository, not with a
 real key in this repo.

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import mlflow
 import pandas as pd
 import pytest
+from sklearn.dummy import DummyRegressor
 
 from f1_predictions.databricks.medallion import (
     compute_gold_driver_features,
@@ -146,3 +150,29 @@ def test_should_promote_rejects_negative_tolerance() -> None:
 def test_get_champion_metric_returns_none_without_registry() -> None:
     """Offline (no MLflow registry) the incumbent metric degrades to None."""
     assert get_champion_metric("main", "race_pace", "xgb_race_pace") is None
+
+
+def test_track_experiment_logs_sklearn_model_with_mlflow_3_18(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """MLflow 3.18 track_experiment logs an sklearn model via LoggedModel name=."""
+    previous_uri = mlflow.get_tracking_uri()
+    monkeypatch.setattr(mlflow, "set_registry_uri", lambda _uri: None)
+    mlflow.set_tracking_uri(f"sqlite:///{tmp_path / 'mlflow.db'}")
+
+    dummy_model = DummyRegressor(strategy="mean")
+    dummy_model.fit([[1.0], [2.0]], [90.0, 91.0])
+
+    try:
+        summary = track_experiment(
+            experiment_name="test_mlflow_318",
+            params={"alpha": 1},
+            metrics={"rmse": 0.25},
+            run_name="unit_318",
+            model=dummy_model,
+        )
+    finally:
+        mlflow.set_tracking_uri(previous_uri)
+
+    assert summary["run_id"] is not None
+    assert summary["status"] == "FINISHED"

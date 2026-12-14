@@ -281,10 +281,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Advisory CVE report until transitive ML/Spark dependencies are upgraded via Dependabot.
+      # Advisory CVE report while unfixed upstream advisories (e.g. orjson) await patches.
       - name: pip-audit CVE scan
         continue-on-error: true
-        run: uv run pip-audit
+        run: uv run pip-audit --skip-editable
 
       - name: Guard against NEXT_PUBLIC_F1_ secret exposure
         run: |

@@ -1,11 +1,11 @@
 """MLflow 3 and Unity Catalog Model Registry integration utilities for Databricks.
 
-Implements real experiment tracking via mlflow[databricks]>=3.1, automated
+Implements real experiment tracking via mlflow[databricks]>=3.18, automated
 metric logging with mlflow.autolog(), and `@champion`/`@challenger` alias
 promotion per MLflow 3 & Unity Catalog GA standards (aliases replace the
 deprecated Staging/Production stage transitions).
 
-Install: uv add "mlflow[databricks]>=3.1"
+Install: uv add "mlflow[databricks]>=3.18"
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ def track_experiment(
             mlflow.log_metrics(metrics)
             if model is not None:
                 try:
-                    kwargs: dict[str, Any] = {"artifact_path": "model"}
+                    kwargs: dict[str, Any] = {"name": "model"}
                     if signature is not None:
                         kwargs["signature"] = signature
                     if registered_model_name:

@@ -9,6 +9,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.2.0] - 2026-12-13
+
+### Security & Dependencies
+- **MLflow `3.15.1 → 3.18.1` & `cryptography 49.0.0 → 50.0.2` migration**:
+  Raised floor to `mlflow>=3.18.0` across `pyproject.toml`, `resources/jobs.yml`,
+  and `resources/manual_jobs.yml`, updated `uv.lock`, and closed the final two
+  Dependabot advisories (superseding PR #130).
+- **MLflow 3 LoggedModel API**: Updated `mlflow.sklearn.log_model` in
+  `src/f1_predictions/databricks/mlflow_utils.py` from deprecated `artifact_path=`
+  to `name="model"`, verified against SQLite MLflow 3.18.1 tracking in
+  `tests/unit/test_databricks.py`.
+- **`orjson 3.13.0` & CI `pip-audit --skip-editable`**: Upgraded `orjson` to
+  `3.13.0` (`mlflow` and `cryptography` now have 0 CVEs in `pip-audit`; only
+  unfixed upstream `orjson` advisories remain, kept advisory via
+  `continue-on-error: true`).
+- **Docker Trivy scan fix**: Updated `.github/workflows/docker.yml` to
+  `aquasecurity/trivy-action@v0.36.0` (fixing the `@0.28.0` tag resolution
+  failure on `v7.1.0`).
+- **Documentation sync**: Updated `README.md`, `RELEASES.md`, `CHANGELOG.md`,
+  `SECURITY.md`, `docs/ARCHITECTURE.md`, and `docs/SECURITY_AND_STORAGE_R2.md`.
+
+## [7.1.0] - 2026-12-13
+
+### Security
+- **Zip Slip protection (`src/f1_predictions/utils/cloud_cache.py`)**: Replaced
+  `ZipFile.extractall` with strict per-entry path-traversal, absolute-path, and
+  symlink checks (`is_relative_to`), covered in `tests/unit/test_cloud_cache.py`.
+- **FastAPI OWASP API Top 10 hardening (`src/f1_predictions/api/main.py`)**:
+  Added scalar feature validation, batch (`256`) and row-width (`128`) bounds,
+  correlation-ID error masking, HTTP security headers middleware, explicit
+  `CORSMiddleware` allowlisting, and optional constant-time `X-API-Key` auth
+  (`F1_API_KEY`), covered in `tests/unit/test_api_security.py`.
+- **Frontend XSS & CSP hardening (`dashboard/`)**: Added `safeUrlTransform`
+  protocol allowlist on `<ReactMarkdown>` (`RaceReport.tsx`), strengthened CSP
+  in `next.config.js` (`object-src 'none'`, `base-uri 'self'`,
+  `form-action 'self'`, `upgrade-insecure-requests`), and asserted CSP in
+  Playwright E2E (`dashboard.spec.ts`).
+- **CI/CD DevSecOps gates (`.github/workflows/ci.yml`)**: Expanded Bandit SAST
+  to `src/ scripts/`, added Gitleaks secret scanning, and added blocking
+  `pnpm audit --audit-level=high` in `e2e-dashboard`.
+
+## [7.0.1] - 2026-12-13 (pre-v7.1.0 maintenance)
+
 ### Security
 - **Dependabot advisories patched in `uv.lock`**: certifi (critical),
   aiohttp, tornado, mistune, pyasn1, filelock, soupsieve, notebook, nbconvert,
