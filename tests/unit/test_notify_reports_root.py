@@ -10,6 +10,7 @@ export task already does.
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import databricks_entrypoint as entry
 from f1_predictions.databricks import report_bundle
@@ -19,7 +20,9 @@ def test_prefers_the_published_bundle(monkeypatch, tmp_path: Path) -> None:
     """An existing bundle season directory wins over the committed tree."""
     bundle_root = tmp_path / "dashboard_bundle"
     (bundle_root / "2026").mkdir(parents=True)
-    monkeypatch.setattr(report_bundle, "volume_bundle_root", lambda *_: bundle_root)
+    monkeypatch.setattr(
+        report_bundle, "volume_bundle_root", Mock(return_value=bundle_root)
+    )
 
     assert entry._resolve_reports_root("main", "f1_2026_prod", 2026) == bundle_root
 
@@ -30,7 +33,9 @@ def test_falls_back_when_the_season_is_not_in_the_bundle(
     """A bundle without the requested season must not hide local reports."""
     bundle_root = tmp_path / "dashboard_bundle"
     bundle_root.mkdir()
-    monkeypatch.setattr(report_bundle, "volume_bundle_root", lambda *_: bundle_root)
+    monkeypatch.setattr(
+        report_bundle, "volume_bundle_root", Mock(return_value=bundle_root)
+    )
 
     assert entry._resolve_reports_root("main", "f1_2026_prod", 2026) == (
         entry.PROJECT_ROOT / "reports"
@@ -65,8 +70,10 @@ def test_run_notify_loads_fastf1_credentials_before_detection(
         calls.append((env_vars, label))
 
     monkeypatch.setattr(entry, "_load_secrets_from_databricks", record_secrets)
-    monkeypatch.setattr(entry, "_resolve_reports_root", lambda *_: tmp_path)
-    monkeypatch.setattr("f1_predictions.utils.config.get_settings", lambda: object())
+    monkeypatch.setattr(entry, "_resolve_reports_root", Mock(return_value=tmp_path))
+    monkeypatch.setattr(
+        "f1_predictions.utils.config.get_settings", Mock(return_value=object())
+    )
 
     entry.run_notify(2026, round_number=22)
 
