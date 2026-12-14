@@ -233,10 +233,8 @@ htmlcov/
 # 8. IDE & OS ARTIFACTS
 # =============================================================================
 
-# VS Code — commit .vscode/settings.json and .vscode/extensions.json
-# Ignore personal launch configs and workspace state
-.vscode/launch.json
-.vscode/*.code-workspace
+# VS Code — ignore workspace IDE settings (cross-platform Mac/Windows)
+.vscode/
 .history/
 
 # PyCharm / JetBrains
