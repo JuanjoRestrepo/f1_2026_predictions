@@ -2,7 +2,7 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v7.2.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.2.0)
+[![Latest Release](https://img.shields.io/badge/Release-v7.3.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.3.0)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
@@ -14,7 +14,7 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🏛️ **Isolated Historical Star Schema (`main.f1_history`)**: 15 Silver/Gold Delta tables (Circuit DNA, Race + Sprint unified fact, driver circuit history, Sprint vs GP marts) with DQ assertions and Liquid Clustering in [databricks/formula1_enrichment/README.md](databricks/formula1_enrichment/README.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.2.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.3.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -43,15 +43,16 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v7.2.0] (2026-12-13)
+## 🚀 Latest Release — [v7.3.0] (2026-12-13)
 
-> For the complete chronological trace of all releases (`v1.0.0` → `v7.2.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v7.3.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 🔐 OWASP Hardening (`v7.1.0`) + MLflow 3.18.1 / Cryptography 50.0.2 Migration (`v7.2.0`)
+### 🛡️ End-to-End Security Hardening (`v7.1.0`–`v7.3.0`) & Automated Service-Principal DABs Deploy
 
-- **Zero Open Dependabot Alerts:** Upgraded **`mlflow` (`3.15.1 → 3.18.1`)** across `pyproject.toml`, Databricks DABs jobs, and `mlflow_utils.py` (`name="model"` LoggedModel API) plus **`cryptography` (`49.0.0 → 50.0.2`)** and **`orjson` (`3.13.0`)**.
-- **OWASP Top 10 / API Top 10 Hardening:** Added Zip Slip validation in `cloud_cache.py`, bounded batches/headers/CORS/error-masking/optional `X-API-Key` in FastAPI (`src/f1_predictions/api/main.py`), strict `urlTransform` on Markdown reports (`RaceReport.tsx`), and hardened CSP (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`).
-- **DevSecOps CI Gates:** Expanded Bandit to `src/ scripts/`, added Gitleaks secret scanning, added blocking `pnpm audit --audit-level=high`, and fixed Trivy container scanning (`aquasecurity/trivy-action@v0.36.0`) in `.github/workflows/docker.yml`.
+- **Zero-CVE Hardened Container (`v7.3.0`):** Consolidated single-layer `apt-get upgrade` + `autoremove`/`clean` and optimal `COPY --link` ordering in `Dockerfile`, verified by **Trivy `v0.36.0`** (`CRITICAL,HIGH`, `ignore-unfixed`) in `.github/workflows/docker.yml`.
+- **Service-Principal DABs Deploy Workflow (`v7.3.0`):** Added `.github/workflows/deploy_databricks_bundle.yml` (`workflow_dispatch`, `staging`/`dev`/`prod`, optional `--force-lock`) using OAuth M2M Service Principal `sp-f1-2026-cicd` with offline + online validation and post-deploy job summary.
+- **Zero Open Dependabot Alerts (`v7.2.0`):** Upgraded **`mlflow` (`3.15.1 → 3.18.1`)** across `pyproject.toml`, Databricks DABs jobs (deployed to `prod`), and `mlflow_utils.py` (`name="model"` LoggedModel API) plus **`cryptography` (`49.0.0 → 50.0.2`)** and **`orjson` (`3.13.0`)**.
+- **OWASP Top 10 / API Top 10 Hardening (`v7.1.0`):** Zip Slip validation in `cloud_cache.py`, bounded batches/headers/CORS/error-masking/optional `X-API-Key` in FastAPI (`src/f1_predictions/api/main.py`), strict `urlTransform` on Markdown reports (`RaceReport.tsx`), hardened CSP, Bandit (`src/ scripts/`), Gitleaks, and blocking `pnpm audit --audit-level=high`.
 
 ### 🏁 Previous Milestone — [v7.0.0] (2026-12-11) — 2026 Season Finale (23/23 Synced) & 2027 Platform
 

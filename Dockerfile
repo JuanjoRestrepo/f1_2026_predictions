@@ -39,27 +39,32 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Stage 2: Runner
 FROM python:3.12-slim-bookworm
 
-# Combine system setup into a single layer for performance and size
-# Includes: system deps (libgomp1 for XGB/LGBM) and the runtime user.
+# Combine system security patching, runtime deps, and non-root user into a
+# single layer for optimal caching, minimal image size, and zero HIGH/CRITICAL
+# OS CVEs (Trivy).
 # NOTE: directory scaffolding deliberately happens at the *end* of this stage --
 # see the chown below for why.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgomp1 \
-    curl \
-    # Kaleido / Plotly static export dependencies (headless graphics)
-    libnss3 \
-    libatk1.0-0 \
-    libatk-bridge2.0-0 \
-    libcups2 \
-    libdrm2 \
-    libxcomposite1 \
-    libxdamage1 \
-    libxrandr2 \
-    libgbm1 \
-    libasound2 \
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libgomp1 \
+        curl \
+        # Kaleido / Plotly static export dependencies (headless graphics)
+        libnss3 \
+        libatk1.0-0 \
+        libatk-bridge2.0-0 \
+        libcups2 \
+        libdrm2 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxrandr2 \
+        libgbm1 \
+        libasound2 \
+    && apt-get autoremove -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
     && groupadd -g 1001 f1user \
-    && useradd -g 1001 -u 1001 -m -d /home/f1user f1user \
-    && rm -rf /var/lib/apt/lists/*
+    && useradd -g 1001 -u 1001 -m -d /home/f1user f1user
 
 WORKDIR /app
 
@@ -68,10 +73,10 @@ WORKDIR /app
 # --chown uses the numeric UID/GID because --link builds each layer independently of
 # the rest of the graph, so a name created in an earlier layer cannot be resolved.
 COPY --from=builder --link --chown=1001:1001 /app/.venv /app/.venv
-COPY --link --chown=1001:1001 src/ ./src/
-COPY --link --chown=1001:1001 scripts/ ./scripts/
 COPY --link --chown=1001:1001 pyproject.toml ./
 COPY --link --chown=1001:1001 data/outputs/models/ ./data/outputs/models/
+COPY --link --chown=1001:1001 src/ ./src/
+COPY --link --chown=1001:1001 scripts/ ./scripts/
 
 # Scaffold the directories the application writes to, and hand /app to the runtime
 # user, AFTER every COPY has landed.

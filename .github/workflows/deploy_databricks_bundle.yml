@@ -1,0 +1,121 @@
+name: Deploy Databricks Bundle (Manual)
+
+# Manual opt-in deployment workflow using the dedicated OAuth M2M Service
+# Principal (sp-f1-2026-cicd). Eliminates reliance on expiring interactive
+# local OAuth tokens while keeping production deploys strictly explicit.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Databricks Asset Bundle target to deploy"
+        type: choice
+        required: true
+        default: staging
+        options:
+          - staging
+          - dev
+          - prod
+      force_lock:
+        description: "Pass --force-lock to override a stale deployment lock"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+# Never cancel an active Databricks bundle deploy mid-flight (prevents orphan deploy.lock).
+concurrency:
+  group: databricks-bundle-deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+env:
+  UV_HTTP_TIMEOUT: 120
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy-bundle:
+    name: Deploy DABs (${{ inputs.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+
+      - name: Install dependencies (dev group)
+        run: uv sync --group dev
+
+      - name: Validate bundle structure (offline gate)
+        run: uv run python scripts/validate_bundle.py
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@v1.31.0
+
+      - name: Verify Service Principal credentials are present
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_CLIENT_ID" ] || [ -z "$DATABRICKS_CLIENT_SECRET" ]; then
+            echo "::error::DATABRICKS_HOST, DATABRICKS_CLIENT_ID, and DATABRICKS_CLIENT_SECRET must be configured in GitHub Secrets."
+            exit 1
+          fi
+
+      - name: Validate bundle against workspace (${{ inputs.target }})
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: databricks bundle validate --target "${{ inputs.target }}"
+
+      - name: Deploy bundle to workspace (${{ inputs.target }})
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          FORCE_LOCK: ${{ inputs.force_lock }}
+        run: |
+          if [ "$FORCE_LOCK" = "true" ]; then
+            databricks bundle deploy --target "${{ inputs.target }}" --force-lock
+          else
+            databricks bundle deploy --target "${{ inputs.target }}"
+          fi
+
+      - name: Verify deployed jobs and write summary
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          {
+            echo "## Databricks Bundle Deploy Summary (\`$TARGET\`)"
+            echo ""
+            echo "| Job ID | Name | Schedule Pause | MLflow Pin |"
+            echo "|---|---|---|---|"
+            databricks jobs list --output json | uv run python -c "
+          import json, sys
+          for j in json.load(sys.stdin):
+              s = j.get('settings', {})
+              pause = (s.get('schedule') or {}).get('pause_status', 'None')
+              deps = [
+                  d
+                  for e in s.get('environments', [])
+                  for d in e.get('spec', {}).get('dependencies', [])
+                  if 'mlflow' in d
+              ]
+              print(f\"| \`{j['job_id']}\` | {s.get('name', '')} | \`{pause}\` | \`{', '.join(deps) or '-'}\` |\")
+          "
+          } >> "$GITHUB_STEP_SUMMARY"
