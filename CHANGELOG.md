@@ -36,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every 2026 fix, so a pnpm override moves the whole tree to `postcss@8.5.35`
   and `@tailwindcss/typography`'s parser to `postcss-selector-parser@6.1.6`.
   The dashboard typechecks and `next build` passes with the overridden compiler.
+- **KaTeX aligned to 0.19.1 (`package.json`)**: the app imports `katex`'s CSS
+  (0.19.1, `katex-base`-prefixed classes) but `rehype-katex` still rendered with
+  its pinned 0.16.47 (`base`/`strut`/`sizing`), so race-report math was emitted
+  with classes the shipped CSS no longer defines. A pnpm override resolves every
+  consumer to 0.19.1, which fixes the styling and closes the prototype-pollution
+  advisory. `tsc --noEmit` and `next build` pass.
 
 ### Added
 - **Security policy (`SECURITY.md`) and MIT `LICENSE`**: the policy was already
