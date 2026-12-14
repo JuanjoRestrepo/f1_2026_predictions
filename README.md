@@ -2,7 +2,7 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v7.0.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.0.0)
+[![Latest Release](https://img.shields.io/badge/Release-v7.2.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.2.0)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
@@ -14,7 +14,7 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🏛️ **Isolated Historical Star Schema (`main.f1_history`)**: 15 Silver/Gold Delta tables (Circuit DNA, Race + Sprint unified fact, driver circuit history, Sprint vs GP marts) with DQ assertions and Liquid Clustering in [databricks/formula1_enrichment/README.md](databricks/formula1_enrichment/README.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.0.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.2.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -43,11 +43,17 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v7.0.0] (2026-12-11)
+## 🚀 Latest Release — [v7.2.0] (2026-12-13)
 
-> For the complete chronological trace of all 48 tags (`v1.0.0` → `v7.0.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v7.2.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 🏁 2026 Season Finale (23/23 Synced) & 2027 Lakehouse / ML / Dashboard Platform
+### 🔐 OWASP Hardening (`v7.1.0`) + MLflow 3.18.1 / Cryptography 50.0.2 Migration (`v7.2.0`)
+
+- **Zero Open Dependabot Alerts:** Upgraded **`mlflow` (`3.15.1 → 3.18.1`)** across `pyproject.toml`, Databricks DABs jobs, and `mlflow_utils.py` (`name="model"` LoggedModel API) plus **`cryptography` (`49.0.0 → 50.0.2`)** and **`orjson` (`3.13.0`)**.
+- **OWASP Top 10 / API Top 10 Hardening:** Added Zip Slip validation in `cloud_cache.py`, bounded batches/headers/CORS/error-masking/optional `X-API-Key` in FastAPI (`src/f1_predictions/api/main.py`), strict `urlTransform` on Markdown reports (`RaceReport.tsx`), and hardened CSP (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`).
+- **DevSecOps CI Gates:** Expanded Bandit to `src/ scripts/`, added Gitleaks secret scanning, added blocking `pnpm audit --audit-level=high`, and fixed Trivy container scanning (`aquasecurity/trivy-action@v0.36.0`) in `.github/workflows/docker.yml`.
+
+### 🏁 Previous Milestone — [v7.0.0] (2026-12-11) — 2026 Season Finale (23/23 Synced) & 2027 Platform
 
 - **2026 Season Complete (100% Cloud-Synced):** All **23/23 rounds** verified live on Vercel with **46/46 genuine Gemini narratives** (0 fallbacks), a new `2026 Season Complete` Championship Hero (`WDC: ANT · WCC: Mercedes`), and off-season `PAUSED` Databricks schedules ready for 2027 Round 1.
 - **Isolated `main.f1_history` Medallion Star Schema:** 15 Delta tables (`silver_*`, `gold_dim_races`, `gold_dim_drivers`, `gold_dim_constructors`, unified Race+Sprint `gold_fact_session_results`, `gold_circuit_dna`, `gold_driver_circuit_history`, `gold_sprint_vs_race_summary`) with Liquid Clustering (`CLUSTER BY`), Delta CDF, DQ assertions (0 null PKs / 0 duplicates), `_metadata.file_modification_time` UC lineage, and 3 new DABs Lakeflow Jobs (`history_enrichment`, monthly `OPTIMIZE`/`VACUUM`, and event-driven `file_arrival`).

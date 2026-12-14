@@ -64,7 +64,15 @@ Out of scope:
   private.
 - GitHub runs secret scanning with push protection, Dependabot alerts and
   security updates, CodeQL (`security-extended`, `security-and-quality`), and CI
-  adds Bandit, `pip-audit` and a guard that rejects `NEXT_PUBLIC_F1_*` secrets.
+  adds Bandit (`src/` and `scripts/`), Gitleaks, `pip-audit --skip-editable`,
+  `pnpm audit --audit-level=high`, Trivy container scanning (`docker.yml`), and
+  a guard that rejects `NEXT_PUBLIC_F1_*` secrets.
+- FastAPI inference (`/predict`) enforces bounded batch/feature sizes, masked
+  correlation-ID error responses, defensive HTTP headers, explicit CORS origin
+  allowlisting, and optional constant-time `X-API-Key` auth (`F1_API_KEY`);
+  S3/FastF1 zip extraction validates every entry against Zip Slip path traversal
+  and symlinks; MLflow (`>=3.18.0`) and `cryptography` (`>=50`) are upgraded past
+  all Dependabot advisories.
 - Rotate the Supabase S3 keys, `DATABRICKS_CLIENT_SECRET`, `F1_GEMINI_API_KEY`
   and `F1_GMAIL_APP_PASSWORD` on the schedule in
   [`docs/SECURITY_AND_STORAGE_R2.md`](docs/SECURITY_AND_STORAGE_R2.md).

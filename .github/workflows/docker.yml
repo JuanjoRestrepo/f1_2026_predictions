@@ -103,7 +103,7 @@ jobs:
 
       - name: Scan image with Trivy (linux/amd64)
         if: matrix.platform == 'linux/amd64'
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LC }}@${{ steps.build.outputs.digest }}
           format: table

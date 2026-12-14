@@ -51,7 +51,26 @@
 | `v6.13.0` | 2026-12-06 | `a8de6a5` | ML calibration loop, Pydantic/Pandera schemas, Circuit DNA & Playwright E2E |
 | `v6.13.1` | 2026-12-06 | `1266f71` | Security headers across i18n routes & R2/security runbook |
 | `v6.13.2` | 2026-12-06 | `ec5bd26` | Definitive Vercel production URL & public/private bucket isolation docs |
-| **`v7.0.0`** | **2026-12-11** | _HEAD_ | **2026 Season Finale (23/23, 46/46 Gemini) & 2027 Lakehouse / ML / API / Dashboard Platform** |
+| `v7.0.0` | 2026-12-11 | `bbed78d` | 2026 Season Finale (23/23, 46/46 Gemini) & 2027 Lakehouse / ML / API / Dashboard Platform |
+| `v7.1.0` | 2026-12-13 | `4279e10` | OWASP Top 10 / API Top 10 hardening (Zip Slip, FastAPI bounds/auth, Markdown XSS, CSP, Gitleaks & pnpm audit) |
+| **`v7.2.0`** | **2026-12-13** | _HEAD_ | **MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync** |
+
+---
+
+## [v7.2.0] - 2026-12-13
+### 🔐 MLflow 3.18.1 + Cryptography 50.0.2 Migration, Trivy Fix & Full Documentation Sync
+- **MLflow `3.15.1 → 3.18.1` & `cryptography 49.0.0 → 50.0.2`:** Raised `mlflow>=3.18.0` in `pyproject.toml`, `resources/jobs.yml`, and `resources/manual_jobs.yml`; migrated `mlflow.sklearn.log_model` in `mlflow_utils.py` from `artifact_path=` to MLflow 3's `name="model"` LoggedModel parameter; verified end-to-end against SQLite MLflow 3.18.1 tracking (`tests/unit/test_databricks.py`). Closes the last 2 open Dependabot alerts (superseding PR #130).
+- **Trivy Container Scan Fixed:** Pinned `aquasecurity/trivy-action@v0.36.0` in `.github/workflows/docker.yml` (`CRITICAL,HIGH`, `ignore-unfixed: true`) after `@0.28.0` failed tag resolution on `v7.1.0`.
+- **SCA Hygiene (`pip-audit --skip-editable`):** Upgraded `orjson` to `3.13.0`; `mlflow` and `cryptography` report **0 CVEs**. Kept `continue-on-error: true` strictly for unfixed upstream `orjson` advisories (`PYSEC-2026-4403..4406`).
+
+---
+
+## [v7.1.0] - 2026-12-13
+### 🛡️ OWASP Top 10 / API Top 10 Security Hardening
+- **Zip Slip Protection (`cloud_cache.py`):** Per-entry traversal, absolute path, and symlink validation before extraction (+3 tests in `tests/unit/test_cloud_cache.py`).
+- **FastAPI Hardening (`src/f1_predictions/api/main.py`):** Scalar feature schemas, bounded batches (`256`) and row width (`128`), correlation-ID error masking, security headers middleware, explicit CORS allowlist, and optional constant-time `X-API-Key` auth (+5 tests in `tests/unit/test_api_security.py`).
+- **Dashboard XSS & CSP:** `safeUrlTransform` protocol allowlist on `<ReactMarkdown>` (`RaceReport.tsx`) and `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests` in `next.config.js` (asserted in `dashboard.spec.ts`).
+- **CI Gates:** Expanded Bandit to `src/ scripts/`, added Gitleaks secret scanning, and added blocking `pnpm audit --audit-level=high` (`0` high/critical CVEs).
 
 ---
 
