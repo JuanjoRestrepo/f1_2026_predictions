@@ -279,7 +279,7 @@ The contract lives in `features/contract.py` and stamps `feature_contract_versio
   - **Race Timeline Chart (`RaceTimeline.tsx`)**: Canvas/Recharts visualization of lap-by-lap driver positions.
   - **Tyre Intelligence (`TyreIntelligence.tsx`)**: Visual breakdown of stint lengths, compounds (Hard/Medium/Soft), and pit stop windows.
   - **Finishing Order Table (`PredictionsTable.tsx`)**: Classification grid with team logos, pace deltas, and **Driver Circuit Track-Record Badges** (`5W·7P` hybrid-era pills disambiguated by most recent `last_season`).
-  - **Telemetry, Circuit DNA & AI Analysis**: `TelemetryAndTrackMap.tsx`, `CircuitDNA.tsx` (display driver full names), `ConstructorsBattle.tsx`, `GapToLeaderChart.tsx` (graceful notice when `< 2` OpenF1 interval laps exist), `PitStopEfficiency.tsx` (`Sauber` → `Audi` normalized), and `RaceReport.tsx` (Gemini Markdown + KaTeX).
+  - **Telemetry, Circuit DNA, Racecraft & AI Analysis**: `TelemetryAndTrackMap.tsx` (FastF1 primary + OpenF1 `/car_data`/`/location` fallback), `OvertakesRacecraft.tsx` (OpenF1 `/overtakes`), `TeamRadioPanel.tsx` (OpenF1 `/team_radio` MP3 clips under strict `media-src` CSP), `CircuitDNA.tsx` (display driver full names), `ConstructorsBattle.tsx`, `GapToLeaderChart.tsx` (graceful notice when `< 2` OpenF1 interval laps exist), `PitStopEfficiency.tsx` (`Sauber` → `Audi` normalized), and `RaceReport.tsx` (Gemini Markdown + KaTeX).
 
 ### 4.4 Dashboard Data Serving (Databricks → Supabase `f1-dashboard` → Vercel)
 The dashboard is 100% cloud-served from Databricks via isolated public object storage:

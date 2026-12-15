@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Abu Dhabi Grand Prix",
-  "generated_at_utc": "2026-12-10T18:35:45.895938+00:00",
-  "latitude": 24.4672,
-  "longitude": 54.6031,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:07:07.715401+00:00",
   "target_date": "2026-12-06",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 26.1,
+    "track_temp_c": 30.1,
+    "humidity_pct": 67.6,
+    "wind_speed_ms": 1.5,
+    "samples": 151
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Abu Dhabi Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Abu Dhabi Grand Prix: Air 26.1\u00b0C, Track 30.1\u00b0C, Humidity 67.6%, Wind 1.5 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

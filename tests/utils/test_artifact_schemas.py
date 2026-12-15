@@ -38,3 +38,90 @@ def test_validate_artifact_file_rejects_invalid_predictions_csv(tmp_path: Path) 
     )
     with pytest.raises(pa_errors.SchemaError):
         validate_artifact_file(p)
+
+
+def test_validate_artifact_file_accepts_overtakes_and_team_radio(
+    tmp_path: Path,
+) -> None:
+    """Valid overtakes and official F1 team_radio JSONs pass validation."""
+    ov = tmp_path / "overtakes_round_23.json"
+    ov.write_text(
+        json.dumps(
+            {
+                "event": "Abu Dhabi Grand Prix",
+                "year": 2026,
+                "round": 23,
+                "total_overtakes": 2,
+                "drivers": [
+                    {
+                        "driver": "VER",
+                        "team": "Red Bull Racing",
+                        "color": "#3671C6",
+                        "overtakes_made": 2,
+                        "times_overtaken": 0,
+                        "net_overtakes": 2,
+                    }
+                ],
+                "top_duels": [{"attacker": "VER", "defender": "NOR", "passes": 2}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    validate_artifact_file(ov)
+
+    tr = tmp_path / "team_radio_round_23.json"
+    tr.write_text(
+        json.dumps(
+            {
+                "event": "Abu Dhabi Grand Prix",
+                "year": 2026,
+                "round": 23,
+                "clip_count": 1,
+                "clips": [
+                    {
+                        "driver": "VER",
+                        "full_name": "Max Verstappen",
+                        "team": "Red Bull Racing",
+                        "color": "#3671C6",
+                        "date": "2026-12-06T12:55:14+00:00",
+                        "lap": 1,
+                        "recording_url": (
+                            "https://livetiming.formula1.com/static/2026/radio.mp3"
+                        ),
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    validate_artifact_file(tr)
+
+
+def test_validate_artifact_file_rejects_untrusted_team_radio_url(
+    tmp_path: Path,
+) -> None:
+    """Untrusted team_radio recording_url must fail strict regex validation."""
+    tr = tmp_path / "team_radio_round_23.json"
+    tr.write_text(
+        json.dumps(
+            {
+                "event": "Abu Dhabi Grand Prix",
+                "year": 2026,
+                "round": 23,
+                "clip_count": 1,
+                "clips": [
+                    {
+                        "driver": "VER",
+                        "team": "Red Bull Racing",
+                        "color": "#3671C6",
+                        "date": "2026-12-06T12:55:14+00:00",
+                        "lap": 1,
+                        "recording_url": "https://evil.example.com/payload.mp3",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        validate_artifact_file(tr)

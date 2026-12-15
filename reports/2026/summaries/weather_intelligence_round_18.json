@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "United States Grand Prix",
-  "generated_at_utc": "2026-12-01T23:07:11.833946+00:00",
-  "latitude": 30.1328,
-  "longitude": -97.6411,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:06:22.687164+00:00",
   "target_date": "2026-10-25",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 27.1,
+    "track_temp_c": 37.0,
+    "humidity_pct": 70.4,
+    "wind_speed_ms": 1.2,
+    "samples": 168
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for United States Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 1.8,
+  "risk_level": "medium",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for United States Grand Prix: Air 27.1\u00b0C, Track 37.0\u00b0C, Humidity 70.4%, Wind 1.2 m/s, Rain samples 1.8%.",
+  "warnings": []
 }

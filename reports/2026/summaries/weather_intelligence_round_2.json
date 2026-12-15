@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Chinese Grand Prix",
-  "generated_at_utc": "2026-12-01T22:24:34.226643+00:00",
-  "latitude": 31.3389,
-  "longitude": 121.22,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:03:02.738707+00:00",
   "target_date": "2026-03-15",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 15.6,
+    "track_temp_c": 22.6,
+    "humidity_pct": 55.0,
+    "wind_speed_ms": 2.2,
+    "samples": 152
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Chinese Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Chinese Grand Prix: Air 15.6\u00b0C, Track 22.6\u00b0C, Humidity 55.0%, Wind 2.2 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

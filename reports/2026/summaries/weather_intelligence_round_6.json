@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Monaco Grand Prix",
-  "generated_at_utc": "2026-12-01T23:33:01.465312+00:00",
-  "latitude": 43.7347,
-  "longitude": 7.4206,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:03:35.643426+00:00",
   "target_date": "2026-06-07",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 23.7,
+    "track_temp_c": 38.0,
+    "humidity_pct": 62.2,
+    "wind_speed_ms": 0.8,
+    "samples": 208
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Monaco Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Monaco Grand Prix: Air 23.7\u00b0C, Track 38.0\u00b0C, Humidity 62.2%, Wind 0.8 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

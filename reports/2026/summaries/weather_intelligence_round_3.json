@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Japanese Grand Prix",
-  "generated_at_utc": "2026-12-01T22:27:10.876463+00:00",
-  "latitude": 34.8431,
-  "longitude": 136.541,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:03:15.459274+00:00",
   "target_date": "2026-03-29",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 18.6,
+    "track_temp_c": 34.1,
+    "humidity_pct": 52.5,
+    "wind_speed_ms": 2.0,
+    "samples": 156
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Japanese Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Japanese Grand Prix: Air 18.6\u00b0C, Track 34.1\u00b0C, Humidity 52.5%, Wind 2.0 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

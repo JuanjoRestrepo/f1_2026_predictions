@@ -27,6 +27,7 @@ import io
 import logging
 import math
 import unicodedata
+from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 import httpx
@@ -477,6 +478,154 @@ def _load_reference_track_path(
     return None
 
 
+def _build_openf1_lap_telemetry_df(
+    car_rows: list[dict[str, Any]],
+    loc_rows: list[dict[str, Any]],
+) -> pd.DataFrame:
+    """Merge time-windowed OpenF1 ``car_data`` and ``location`` into a lap DataFrame."""
+    if not car_rows:
+        return pd.DataFrame()
+    car_df = pd.DataFrame(car_rows)
+    if "date" not in car_df.columns or "speed" not in car_df.columns:
+        return pd.DataFrame()
+
+    car_df["_ts"] = pd.to_datetime(car_df["date"], utc=True, errors="coerce")
+    car_df = car_df.dropna(subset=["_ts"]).sort_values("_ts").reset_index(drop=True)
+    if len(car_df) < 5:
+        return pd.DataFrame()
+
+    # Integrate distance from speed (km/h -> m/s) over elapsed time deltas.
+    dt_s = (
+        car_df["_ts"].diff().dt.total_seconds().fillna(0.0).clip(lower=0.0, upper=2.0)
+    )
+    speed_ms = pd.to_numeric(car_df["speed"], errors="coerce").fillna(0.0) / 3.6
+    dist_m = (speed_ms * dt_s).cumsum()
+
+    zeros = pd.Series(0.0, index=car_df.index, dtype=float)
+    throttle_col = car_df["throttle"] if "throttle" in car_df.columns else zeros
+    brake_col = car_df["brake"] if "brake" in car_df.columns else zeros
+    gear_col = car_df["n_gear"] if "n_gear" in car_df.columns else zeros
+
+    out = pd.DataFrame(
+        {
+            "_ts": car_df["_ts"],
+            "Distance": dist_m.astype(float),
+            "Speed": pd.to_numeric(car_df["speed"], errors="coerce").fillna(0.0),
+            "Throttle": pd.to_numeric(throttle_col, errors="coerce").fillna(0.0),
+            "Brake": pd.to_numeric(brake_col, errors="coerce").fillna(0.0) > 0,
+            "nGear": pd.to_numeric(gear_col, errors="coerce").fillna(0),
+        }
+    )
+
+    if loc_rows:
+        loc_df = pd.DataFrame(loc_rows)
+        if {"date", "x", "y"}.issubset(loc_df.columns):
+            loc_df["_ts"] = pd.to_datetime(loc_df["date"], utc=True, errors="coerce")
+            loc_df = (
+                loc_df.dropna(subset=["_ts"])
+                .sort_values("_ts")[["_ts", "x", "y"]]
+                .rename(columns={"x": "X", "y": "Y"})
+            )
+            if not loc_df.empty:
+                out = pd.merge_asof(
+                    out,
+                    loc_df,
+                    on="_ts",
+                    direction="nearest",
+                    tolerance=pd.Timedelta(seconds=1),
+                )
+
+    return out.drop(columns=["_ts"])
+
+
+def _extract_openf1_fallback_drivers(
+    session_key: int,
+    drivers_meta: list[dict[str, Any]],
+    max_drivers: int,
+) -> tuple[list[dict[str, Any]], list[float], list[float]]:
+    """Extract fallback telemetry from OpenF1 laps, car_data, and location."""
+    from f1_predictions.ingestion.openf1_client import (
+        _driver_info_from_meta,
+        fetch_car_data,
+        fetch_laps,
+        fetch_location,
+    )
+
+    laps = fetch_laps(session_key)
+    if not laps:
+        return [], [], []
+
+    best_by_drv: dict[int, dict[str, Any]] = {}
+    for row in laps:
+        drv = row.get("driver_number")
+        dur = row.get("lap_duration")
+        ts = row.get("date_start")
+        if (
+            drv is None
+            or not isinstance(dur, (int, float))
+            or dur <= 0
+            or not isinstance(ts, str)
+            or row.get("is_pit_out_lap")
+        ):
+            continue
+        drv_i = int(drv)
+        prev = best_by_drv.get(drv_i)
+        if prev is None or float(dur) < float(prev["lap_duration"]):
+            best_by_drv[drv_i] = row
+
+    ranked = sorted(best_by_drv.items(), key=lambda kv: float(kv[1]["lap_duration"]))[
+        :max_drivers
+    ]
+
+    drivers_out: list[dict[str, Any]] = []
+    fallback_xs: list[float] = []
+    fallback_ys: list[float] = []
+
+    for drv_num, lap_row in ranked:
+        try:
+            start_dt = datetime.fromisoformat(str(lap_row["date_start"]))
+            dur_s = float(lap_row["lap_duration"])
+            end_dt = start_dt + timedelta(seconds=dur_s)
+        except (TypeError, ValueError):
+            continue
+
+        car_rows = fetch_car_data(
+            session_key, drv_num, start_dt.isoformat(), end_dt.isoformat()
+        )
+        loc_rows = fetch_location(
+            session_key, drv_num, start_dt.isoformat(), end_dt.isoformat()
+        )
+        tel_df = _build_openf1_lap_telemetry_df(car_rows, loc_rows)
+        if tel_df.empty:
+            continue
+
+        samples, max_spd, full_thr, heavy_brk, raw_xs, raw_ys = _resample_lap_telemetry(
+            tel_df
+        )
+        if not samples:
+            continue
+        if not fallback_xs and raw_xs and raw_ys:
+            fallback_xs = raw_xs
+            fallback_ys = raw_ys
+
+        abbr, _, team, color = _driver_info_from_meta(drv_num, drivers_meta)
+        drivers_out.append(
+            {
+                "driver": abbr,
+                "team": team,
+                "color": color,
+                "lap_number": int(lap_row.get("lap_number") or 0),
+                "lap_time_s": round(dur_s, 3),
+                "max_speed_kmh": max_spd,
+                "full_throttle_pct": full_thr,
+                "heavy_braking_pct": heavy_brk,
+                "samples": samples,
+            }
+        )
+
+    return drivers_out, fallback_xs, fallback_ys
+
+
 def build_telemetry_and_track(
     session: _SessionProtocol | None,
     event_name: str,
@@ -484,6 +633,8 @@ def build_telemetry_and_track(
     round_number: int,
     is_post_race: bool,
     max_drivers: int = _MAX_TELEMETRY_DRIVERS,
+    openf1_session_key: int | None = None,
+    openf1_drivers_meta: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """Build the ``telemetry_track_round_N.json`` artifact.
 
@@ -498,6 +649,8 @@ def build_telemetry_and_track(
         round_number: Round number within the season.
         is_post_race: Whether completed race laps/telemetry are available.
         max_drivers: Maximum number of top finishers to include.
+        openf1_session_key: Optional OpenF1 session key for fallback telemetry.
+        openf1_drivers_meta: Optional OpenF1 ``/drivers`` metadata rows.
 
     Returns:
         Dictionary matching ``telemetry_track_round_N.json`` or ``None`` if
@@ -629,7 +782,32 @@ def build_telemetry_and_track(
                 }
             )
 
-    # Fallback: build track_points from FastF1 GPS positions if TUM DB missed it.
+    # OpenF1 fallback: if FastF1 post-race telemetry failed or was empty, use
+    # time-windowed OpenF1 /laps + /car_data + /location.
+    used_openf1_fallback = False
+    if is_post_race and not drivers_out and openf1_session_key is not None:
+        logger.info(
+            "FastF1 telemetry empty for %d R%02d; falling back to OpenF1 "
+            "car_data/location (session_key=%d).",
+            year,
+            round_number,
+            openf1_session_key,
+        )
+        of1_drivers, of1_xs, of1_ys = _extract_openf1_fallback_drivers(
+            openf1_session_key,
+            openf1_drivers_meta or [],
+            max_drivers,
+        )
+        if of1_drivers:
+            drivers_out = of1_drivers
+            used_openf1_fallback = True
+            if not fallback_xs and of1_xs and of1_ys:
+                fallback_xs = of1_xs
+                fallback_ys = of1_ys
+            if track_length_m <= 0.0 and drivers_out[0]["samples"]:
+                track_length_m = float(drivers_out[0]["samples"][-1]["d"])
+
+    # Fallback: build track_points from FastF1 or OpenF1 GPS if TUM DB missed it.
     if not track_points and fallback_xs and fallback_ys:
         norm_x, norm_y, *_ = _normalize_xy(fallback_xs, fallback_ys)
         indices = _downsample_indices(len(norm_x), _MAX_TRACK_POINTS)
@@ -637,6 +815,8 @@ def build_telemetry_and_track(
             {"x": norm_x[idx], "y": norm_y[idx], "w_left": 6.0, "w_right": 6.0}
             for idx in indices
         ]
+        if used_openf1_fallback:
+            track_source = "openf1_location"
 
     # Last resort: race GPS was incomplete, so borrow the qualifying outline.
     if not track_points and reference_path is not None:

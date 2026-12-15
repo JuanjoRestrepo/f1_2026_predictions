@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Hungarian Grand Prix",
-  "generated_at_utc": "2026-12-01T22:48:13.053073+00:00",
-  "latitude": 47.5789,
-  "longitude": 19.2486,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:04:20.649684+00:00",
   "target_date": "2026-07-26",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 30.8,
+    "track_temp_c": 50.5,
+    "humidity_pct": 25.6,
+    "wind_speed_ms": 2.4,
+    "samples": 156
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Hungarian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Hungarian Grand Prix: Air 30.8\u00b0C, Track 50.5\u00b0C, Humidity 25.6%, Wind 2.4 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

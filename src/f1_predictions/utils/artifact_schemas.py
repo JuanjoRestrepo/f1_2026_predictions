@@ -163,6 +163,58 @@ class ConstructorReliabilityRow(BaseModel):
     career_dnf_rate: float = Field(ge=0.0, le=1.0)
 
 
+class OvertakesDriverRow(BaseModel):
+    """Per-driver overtaking summary in ``overtakes_round_N.json``."""
+
+    driver: str = Field(min_length=1)
+    team: str
+    color: str
+    overtakes_made: int = Field(ge=0)
+    times_overtaken: int = Field(ge=0)
+    net_overtakes: int
+
+
+class OvertakeDuelRow(BaseModel):
+    """Head-to-head overtaking duel in ``overtakes_round_N.json``."""
+
+    attacker: str = Field(min_length=1)
+    defender: str = Field(min_length=1)
+    passes: int = Field(ge=1)
+
+
+class OvertakesPayload(BaseModel):
+    """Contract for ``overtakes_round_N.json``."""
+
+    event: str
+    year: int
+    round: int = Field(ge=1)
+    total_overtakes: int = Field(ge=0)
+    drivers: list[OvertakesDriverRow]
+    top_duels: list[OvertakeDuelRow] = Field(default_factory=list)
+
+
+class TeamRadioClipRow(BaseModel):
+    """Single pit-wall audio clip in ``team_radio_round_N.json``."""
+
+    driver: str = Field(min_length=1)
+    full_name: str = ""
+    team: str
+    color: str
+    date: str = Field(min_length=1)
+    lap: int | None = None
+    recording_url: str = Field(pattern=r"^https://livetiming\.formula1\.com/.+\.mp3$")
+
+
+class TeamRadioPayload(BaseModel):
+    """Contract for ``team_radio_round_N.json``."""
+
+    event: str
+    year: int
+    round: int = Field(ge=1)
+    clip_count: int = Field(ge=0)
+    clips: list[TeamRadioClipRow]
+
+
 def validate_artifact_file(path: Path) -> None:
     """Validate a dashboard artifact file before uploading to S3/R2.
 
@@ -198,6 +250,10 @@ def validate_artifact_file(path: Path) -> None:
         ChampionshipStandingsPayload.model_validate(payload)
     elif name.startswith("telemetry_track_round_"):
         TelemetryTrackPayload.model_validate(payload)
+    elif name.startswith("overtakes_round_"):
+        OvertakesPayload.model_validate(payload)
+    elif name.startswith("team_radio_round_"):
+        TeamRadioPayload.model_validate(payload)
     elif name == "model_accuracy_history.json":
         ModelAccuracyHistoryPayload.model_validate(payload)
     elif name.startswith("circuit_dna_"):

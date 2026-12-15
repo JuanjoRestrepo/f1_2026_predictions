@@ -39,6 +39,7 @@ const config = {
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: https:",
           "font-src 'self' data: https:",
+          "media-src 'self' https://livetiming.formula1.com",
           "connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
           "object-src 'none'",
           "base-uri 'self'",

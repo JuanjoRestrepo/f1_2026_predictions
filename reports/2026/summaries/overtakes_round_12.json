@@ -1,0 +1,236 @@
+{
+  "event": "Dutch Grand Prix",
+  "year": 2026,
+  "round": 12,
+  "total_overtakes": 292,
+  "drivers": [
+    {
+      "driver": "ALO",
+      "team": "Aston Martin",
+      "color": "#229971",
+      "overtakes_made": 23,
+      "times_overtaken": 14,
+      "net_overtakes": 9
+    },
+    {
+      "driver": "PER",
+      "team": "Cadillac",
+      "color": "#909090",
+      "overtakes_made": 14,
+      "times_overtaken": 9,
+      "net_overtakes": 5
+    },
+    {
+      "driver": "HUL",
+      "team": "Audi",
+      "color": "#F50537",
+      "overtakes_made": 15,
+      "times_overtaken": 11,
+      "net_overtakes": 4
+    },
+    {
+      "driver": "ANT",
+      "team": "Mercedes",
+      "color": "#00D7B6",
+      "overtakes_made": 7,
+      "times_overtaken": 3,
+      "net_overtakes": 4
+    },
+    {
+      "driver": "LIN",
+      "team": "Racing Bulls",
+      "color": "#6C98FF",
+      "overtakes_made": 33,
+      "times_overtaken": 30,
+      "net_overtakes": 3
+    },
+    {
+      "driver": "BOT",
+      "team": "Cadillac",
+      "color": "#909090",
+      "overtakes_made": 12,
+      "times_overtaken": 10,
+      "net_overtakes": 2
+    },
+    {
+      "driver": "LEC",
+      "team": "Ferrari",
+      "color": "#ED1131",
+      "overtakes_made": 8,
+      "times_overtaken": 6,
+      "net_overtakes": 2
+    },
+    {
+      "driver": "COL",
+      "team": "Alpine",
+      "color": "#00A1E8",
+      "overtakes_made": 19,
+      "times_overtaken": 18,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "TSU",
+      "team": "Racing Bulls",
+      "color": "#6C98FF",
+      "overtakes_made": 15,
+      "times_overtaken": 14,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "GAS",
+      "team": "Alpine",
+      "color": "#00A1E8",
+      "overtakes_made": 13,
+      "times_overtaken": 12,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "LAW",
+      "team": "Red Bull Racing",
+      "color": "#4781D7",
+      "overtakes_made": 7,
+      "times_overtaken": 6,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "NOR",
+      "team": "McLaren",
+      "color": "#F47600",
+      "overtakes_made": 4,
+      "times_overtaken": 3,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "SAI",
+      "team": "Williams",
+      "color": "#1868DB",
+      "overtakes_made": 21,
+      "times_overtaken": 22,
+      "net_overtakes": -1
+    },
+    {
+      "driver": "ALB",
+      "team": "Williams",
+      "color": "#1868DB",
+      "overtakes_made": 19,
+      "times_overtaken": 20,
+      "net_overtakes": -1
+    },
+    {
+      "driver": "RUS",
+      "team": "Mercedes",
+      "color": "#00D7B6",
+      "overtakes_made": 9,
+      "times_overtaken": 10,
+      "net_overtakes": -1
+    },
+    {
+      "driver": "BOR",
+      "team": "Audi",
+      "color": "#F50537",
+      "overtakes_made": 21,
+      "times_overtaken": 23,
+      "net_overtakes": -2
+    },
+    {
+      "driver": "BEA",
+      "team": "Haas F1 Team",
+      "color": "#9C9FA2",
+      "overtakes_made": 5,
+      "times_overtaken": 7,
+      "net_overtakes": -2
+    },
+    {
+      "driver": "STR",
+      "team": "Aston Martin",
+      "color": "#229971",
+      "overtakes_made": 14,
+      "times_overtaken": 17,
+      "net_overtakes": -3
+    },
+    {
+      "driver": "PIA",
+      "team": "McLaren",
+      "color": "#F47600",
+      "overtakes_made": 8,
+      "times_overtaken": 11,
+      "net_overtakes": -3
+    },
+    {
+      "driver": "HAM",
+      "team": "Ferrari",
+      "color": "#ED1131",
+      "overtakes_made": 7,
+      "times_overtaken": 10,
+      "net_overtakes": -3
+    },
+    {
+      "driver": "OCO",
+      "team": "Haas F1 Team",
+      "color": "#9C9FA2",
+      "overtakes_made": 17,
+      "times_overtaken": 22,
+      "net_overtakes": -5
+    },
+    {
+      "driver": "VER",
+      "team": "Red Bull Racing",
+      "color": "#4781D7",
+      "overtakes_made": 1,
+      "times_overtaken": 14,
+      "net_overtakes": -13
+    }
+  ],
+  "top_duels": [
+    {
+      "attacker": "GAS",
+      "defender": "LIN",
+      "passes": 5
+    },
+    {
+      "attacker": "ALO",
+      "defender": "ALB",
+      "passes": 4
+    },
+    {
+      "attacker": "ALO",
+      "defender": "OCO",
+      "passes": 4
+    },
+    {
+      "attacker": "LEC",
+      "defender": "PIA",
+      "passes": 4
+    },
+    {
+      "attacker": "LIN",
+      "defender": "BOR",
+      "passes": 4
+    },
+    {
+      "attacker": "SAI",
+      "defender": "ALB",
+      "passes": 4
+    },
+    {
+      "attacker": "SAI",
+      "defender": "OCO",
+      "passes": 4
+    },
+    {
+      "attacker": "TSU",
+      "defender": "LIN",
+      "passes": 4
+    },
+    {
+      "attacker": "ALB",
+      "defender": "LIN",
+      "passes": 3
+    },
+    {
+      "attacker": "ALB",
+      "defender": "OCO",
+      "passes": 3
+    }
+  ]
+}

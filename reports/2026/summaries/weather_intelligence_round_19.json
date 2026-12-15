@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Mexico City Grand Prix",
-  "generated_at_utc": "2026-12-01T23:09:49.715106+00:00",
-  "latitude": 19.4042,
-  "longitude": -99.0907,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:06:26.531121+00:00",
   "target_date": "2026-11-01",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 23.9,
+    "track_temp_c": 41.6,
+    "humidity_pct": 40.2,
+    "wind_speed_ms": 1.8,
+    "samples": 205
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Mexico City Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Mexico City Grand Prix: Air 23.9\u00b0C, Track 41.6\u00b0C, Humidity 40.2%, Wind 1.8 m/s, Rain samples 0.0%.",
+  "warnings": []
 }
