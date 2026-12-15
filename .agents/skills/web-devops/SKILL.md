@@ -277,14 +277,15 @@ Security has two mandatory layers: infrastructure and application. Both must be 
 - **NGINX Rift CVE-2026-42945** (CVSS 9.2, actively exploited, PoC public): 18-year-old heap overflow in `ngx_http_rewrite_module` — upgrade to NGINX ≥1.30.1 immediately; replace unnamed captures with named captures if patching is delayed; verify ASLR is enabled
 - **GitHub Actions `pull_request_target` "Pwn Request"** (Grafana 2025/2026, TanStack CVE-2026-45321): never combine `pull_request_target` with `checkout` of fork code — secrets are exposed to the attacker; use `pull_request` for all workflows that run code
 - **VS Code extension supply chain** (Nx Console / GitHub breach May 2026, TeamPCP): disable `extensions.autoUpdate` on all developer machines; audit installed extensions; auto-updates on a 2.2M-install extension were live 11 minutes — enough to compromise thousands of machines
-- Dependency scanning: `pnpm audit`, `pip-audit`, Dependabot / Renovate; integrate Socket, Snyk, or Aikido for PR-level supply chain monitoring** always track MFA state server-side; issue the full session token only after server-side OTP validation; use a short-lived `MFA_PENDING` intermediate token between password check and OTP check; enforce MFA for all auth paths including OAuth/password-reset; rate-limit OTP endpoints strictly (≤5 attempts per user per 15 min); encrypt TOTP secrets at rest; hash recovery codes; use `otpauth` library (not `speakeasy` — unmaintained)
+- Dependency scanning: `pnpm audit`, `pip-audit`, Dependabot / Renovate; integrate Socket, Snyk, or Aikido for PR-level supply chain monitoring
+- **MFA:** always track MFA state server-side; issue the full session token only after server-side OTP validation; use a short-lived `MFA_PENDING` intermediate token between password check and OTP check; enforce MFA for all auth paths including OAuth/password-reset; rate-limit OTP endpoints strictly (≤5 attempts per user per 15 min); encrypt TOTP secrets at rest; hash recovery codes; use `otpauth` library (not `speakeasy` — unmaintained)
 - **Supply chain attack defense:** installing (not just importing) a compromised package is enough to execute malicious code — `preinstall`/`postinstall` scripts run automatically on `npm install`, `yarn install`, and `bun install`; **migrate to pnpm v11** (scripts blocked + 1-day cooldown by default, zero config); for pnpm v10 add `minimumReleaseAge: "1440"` manually; for npm use `ignore-scripts=true`; for yarn use `enableScripts: false`; for bun use `trustedDependencies` allowlist; always commit lockfiles and install with `--frozen-lockfile` in CI
 - Enable a WAF in production (Cloudflare, AWS WAF, GCP Cloud Armor)
 - Never log sensitive values; rotate secrets regularly; add `SECURITY.md` to every project
 
 **Application (always apply — full depth in `references/security.md`):**
-- Hash passwords with **Argon2id** or bcrypt (cost ≥ 12) — never MD5/SHA-1
-- Enforce password strength server-side (use `zxcvbn`)
+- Hash passwords with **Argon2id** (bcrypt cost ≥ 12 only for legacy systems) — never MD5/SHA-1/SHA-256, never reversible encryption
+- Password policy per NIST SP 800-63B-4: minimum 15 characters (8 with MFA), accept at least 64, check against a breached/common-password blocklist, **no composition rules and no forced periodic rotation**; use `zxcvbn` only as a UI strength meter
 - Store session tokens in **httpOnly + Secure + SameSite cookies** — never `localStorage`
 - Invalidate sessions **server-side** on logout — clearing the cookie alone is insufficient
 - JWT: access token expiry ≤ 1h; refresh tokens rotated on every use with reuse detection
@@ -297,6 +298,7 @@ Security has two mandatory layers: infrastructure and application. Both must be 
 - Implement a **backup strategy** (3-2-1 rule); encrypt backups; test restores on a schedule
 
 → See `references/security.md` for full implementations, code patterns, and the pre-launch security checklist.
+→ See `references/security-web.md` for a strict nonce-based CSP in Next.js (`proxy.ts`), Prisma raw-query rules and Playwright security tests (headers, cookies, BOLA, rate limits).
 
 ### Testing
 - **Unit tests**: Vitest (T3/Vite-based), Jest (Node.js), pytest (Python)

@@ -150,19 +150,24 @@ Never trust an incoming webhook payload without verifying it came from the claim
 import crypto from "crypto";
 
 function verifyWebhookSignature(
-  rawBody: string,             // MUST be raw bytes — parse after verification, not before
-  signatureHeader: string,
+  rawBody: Buffer,             // MUST be raw bytes — parse after verification, not before
+  timestamp: string,           // x-partner-timestamp header; MUST be covered by the signature
+  signatureHeader: string,     // hex HMAC-SHA256 of `${timestamp}.${rawBody}`
   webhookSecret: string,
 ): boolean {
-  const expectedSig = crypto
-    .createHmac("sha256", webhookSecret)
-    .update(rawBody)
-    .digest("hex");
+  // Replay window first: 5 minutes, and reject non-numeric timestamps
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > 300) return false;
 
-  return crypto.timingSafeEqual(   // timing-safe — prevents timing oracle attacks
-    Buffer.from(signatureHeader),
-    Buffer.from(expectedSig),
-  );
+  const expected = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(`${timestamp}.`)
+    .update(rawBody)
+    .digest();
+  const given = Buffer.from(signatureHeader, "hex");
+
+  // timingSafeEqual THROWS on unequal lengths, so compare lengths first
+  return given.length === expected.length && crypto.timingSafeEqual(expected, given);
 }
 
 // Express — critical: use express.raw() BEFORE express.json() for webhook routes
@@ -171,20 +176,16 @@ app.post(
   "/webhooks/partner",
   express.raw({ type: "application/json" }),
   (req, res) => {
-    const signature = req.headers["x-partner-signature"] as string;
-    const rawBody = req.body.toString("utf8");
+    const signature = String(req.headers["x-partner-signature"] ?? "");
+    const timestamp = String(req.headers["x-partner-timestamp"] ?? "");
+    const rawBody = req.body as Buffer; // express.raw() yields a Buffer
 
-    if (!verifyWebhookSignature(rawBody, signature, process.env.WEBHOOK_SECRET!)) {
+    // Checks the signature AND the replay window (the timestamp is part of the signed data)
+    if (!verifyWebhookSignature(rawBody, timestamp, signature, process.env.WEBHOOK_SECRET!)) {
       return res.status(401).json({ error: "Invalid signature" });
     }
 
-    // Timestamp validation — reject stale payloads (prevents replay attacks)
-    const timestamp = Number(req.headers["x-partner-timestamp"]);
-    if (Math.abs(Date.now() / 1000 - timestamp) > 300) {  // 5-minute window
-      return res.status(400).json({ error: "Timestamp too old" });
-    }
-
-    const event = JSON.parse(rawBody);
+    const event = JSON.parse(rawBody.toString("utf8"));
     // Acknowledge FAST — process asynchronously to prevent timeout retries
     queue.enqueue(event);
     res.status(200).send();
@@ -200,23 +201,29 @@ from fastapi import Header, HTTPException, Request, Response
 async def receive_webhook(request: Request) -> Response:
     raw_body = await request.body()
     signature = request.headers.get("x-partner-signature", "")
-    timestamp = request.headers.get("x-partner-timestamp", "0")
+    timestamp = request.headers.get("x-partner-timestamp", "")
 
-    # Verify signature
-    expected = hmac.new(
-        settings.WEBHOOK_SECRET.encode(), raw_body, hashlib.sha256
-    ).hexdigest()
-    if not hmac.compare_digest(signature, expected):
-        raise HTTPException(status_code=401, detail="Invalid signature")
-
-    # Reject stale timestamps (replay protection)
-    if abs(time.time() - int(timestamp)) > 300:
+    # Replay protection: reject malformed or stale timestamps (the timestamp is signed below)
+    try:
+        age = abs(time.time() - int(timestamp))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid timestamp")
+    if age > 300:
         raise HTTPException(status_code=400, detail="Stale timestamp")
+
+    # Verify signature over "<timestamp>.<raw body>"; compare as bytes (constant time, no TypeError)
+    expected = hmac.new(
+        settings.WEBHOOK_SECRET.encode(), timestamp.encode() + b"." + raw_body, hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(signature.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Invalid signature")
 
     event = json.loads(raw_body)
     await queue.enqueue(event)    # async processing — never block the response
     return Response(status_code=200)
 ```
+
+**Why the timestamp is signed:** if only the body is signed, an attacker who captures one valid request can replay it with a fresh `x-partner-timestamp` and pass the freshness check. If a provider signs only the body, do not rely on its timestamp header; enforce replay protection with event-ID deduplication (next section) instead.
 
 ### Idempotent Processing — Handle Duplicates (Mandatory)
 

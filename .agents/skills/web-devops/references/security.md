@@ -8,23 +8,26 @@ API hardening, and operational security patterns across all stacks in this skill
 
 ## 1. Password Security
 
-Never store plaintext passwords. Never use MD5 or SHA-1 for password hashing — they are
-cryptographically broken for this purpose.
+Never store plaintext passwords. Never reversibly encrypt them. Never use MD5, SHA-1, or any
+fast general-purpose hash (SHA-256 included) for password hashing: use a slow, salted password
+KDF. Parameter tables (OWASP, RFC 9106, IETF draft) and the full hashing-vs-encryption
+guidance live in the `devsecops` skill, section 9.
 
-**Hashing — use Argon2id (preferred) or bcrypt:**
+**Hashing — use Argon2id; bcrypt only for legacy systems:**
 ```typescript
 // Node.js — argon2 (preferred, winner of Password Hashing Competition)
 import argon2 from "argon2";
 
 const hash = await argon2.hash(password, {
   type: argon2.argon2id,
-  memoryCost: 65536,   // 64 MB
+  memoryCost: 65536,   // 64 MiB: RFC 9106 second recommended set (m=64 MiB, t=3, p=4); OWASP minimum is 19 MiB, t=2, p=1
   timeCost: 3,
   parallelism: 4,
 });
 const valid = await argon2.verify(hash, candidatePassword);
 
-// Alternatively: bcrypt (widely used, still acceptable)
+// Legacy only: bcrypt (OWASP: when Argon2id/scrypt are unavailable). It truncates input at 72 bytes,
+// so cap password bytes at 72 for bcrypt systems. Never pre-hash with plain SHA-256/512.
 import bcrypt from "bcryptjs";
 const hash = await bcrypt.hash(password, 12); // cost factor ≥ 12
 const valid = await bcrypt.compare(candidatePassword, hash);
@@ -38,23 +41,35 @@ hashed = pwd_context.hash(password)
 valid = pwd_context.verify(candidate, hashed)
 ```
 
-**Password strength validation — enforce on the server, not just the client:**
+**Password policy — enforce on the server, not just the client.** Follows NIST SP 800-63B-4
+section 3.1.1.2: length plus a blocklist, and NO composition rules ("SHALL NOT impose other
+composition rules (e.g., requiring mixtures of different character types)"). No periodic
+rotation either; force a change only on evidence of compromise.
 ```typescript
-// Use zxcvbn for realistic strength estimation (not just regex rules)
-import { zxcvbn } from "@zxcvbn-ts/core";
+const MIN_LENGTH_SINGLE_FACTOR = 15; // password is the only authenticator
+const MIN_LENGTH_WITH_MFA = 8; // password is one factor of MFA
+const MAX_LENGTH = 128; // NIST: permit at least 64; cap to bound hashing cost (DoS)
 
-const result = zxcvbn(password);
-if (result.score < 3) {
-  throw new Error("Password is too weak");
+export function validatePassword(
+  password: string,
+  mfaEnabled: boolean,
+  isBlocklisted: (password: string) => boolean, // breached / common / service-name list
+): void {
+  const length = [...password].length; // Unicode code points, as NIST counts them
+  const min = mfaEnabled ? MIN_LENGTH_WITH_MFA : MIN_LENGTH_SINGLE_FACTOR;
+  if (length < min || length > MAX_LENGTH) {
+    throw new Error(`Password must be ${min}-${MAX_LENGTH} characters`);
+  }
+  // Compare the ENTIRE password to the blocklist, not substrings.
+  if (isBlocklisted(password)) {
+    throw new Error("Password is too common or appears in a known breach");
+  }
 }
-
-// Minimum baseline rules (apply alongside zxcvbn):
-const MIN_LENGTH = 12;
-const hasUpper = /[A-Z]/.test(password);
-const hasLower = /[a-z]/.test(password);
-const hasDigit = /\d/.test(password);
-const hasSpecial = /[^A-Za-z0-9]/.test(password);
 ```
+Accept spaces and Unicode (passphrases), and allow paste and password-manager autofill.
+`zxcvbn` is fine as an advisory strength meter in the UI, but it is not a substitute for the
+length and blocklist checks above, and character-class rules (upper/lower/digit/symbol) must
+not be enforced.
 
 **Breach checking — optional but recommended for high-security apps:**
 Use the HaveIBeenPwned Passwords API (k-anonymity model — only sends first 5 chars of SHA-1 hash).
@@ -868,7 +883,7 @@ Not all package managers are equally protected. This is the current state:
 |---|---|---|---|
 | **pnpm v11** | ❌ Blocked by default | ✅ 1-day (`minimumReleaseAge`) | **Use this. Best default protection.** |
 | **pnpm v10** | ❌ Blocked by default | ❌ Must configure manually | Good — add `minimumReleaseAge: "1440"` |
-| **npm** | ✅ Allowed by default | ❌ None | Requires explicit `ignore-scripts=true` |
+| **npm** | ✅ Allowed by default | ⚠️ Opt-in only: `min-release-age` (days, npm 11.10+), off by default | Requires explicit `ignore-scripts=true`; add `min-release-age=1` or higher |
 | **yarn (classic/berry)** | ✅ Allowed by default | ❌ None | Requires `enableScripts: false` in `.yarnrc.yml` |
 | **bun** | ✅ Allowed by default | ❌ None | Requires `trustedDependencies` allowlist in `bunfig.toml` |
 
@@ -1512,8 +1527,8 @@ Use this before going to production on any project:
 - [ ] `pnpm audit` / `npm audit` in CI blocks on high severity
 
 **Authentication & Authorization**
-- [ ] Passwords hashed with Argon2id or bcrypt (cost ≥ 12)
-- [ ] Password strength enforced server-side
+- [ ] Passwords hashed with Argon2id (bcrypt cost ≥ 12 only for legacy); never reversibly encrypted or fast-hashed
+- [ ] Password policy enforced server-side: length ≥ 15 (≥ 8 with MFA), blocklist check, no composition rules, no forced rotation
 - [ ] Session tokens in httpOnly + Secure + SameSite cookies
 - [ ] Session invalidated server-side on logout
 - [ ] JWT expiry ≤ 1h; refresh tokens rotated on use
