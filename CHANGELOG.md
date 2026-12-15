@@ -9,6 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.4.0] - 2026-12-14
+
+### Added
+- **OpenF1 Full Endpoint Expansion (`src/f1_predictions/ingestion/openf1_client.py`)**:
+  - Added proactive monotonic rate limiting (`<= 2.5 req/s`, honoring OpenF1's
+    `3 req/s` cap and `Retry-After` on HTTP `429`).
+  - Added 6 new endpoint fetchers (+ `/v1/laps` window helper): `/v1/stints`,
+    `/v1/weather`, `/v1/car_data`, `/v1/location`, `/v1/overtakes`, and
+    `/v1/team_radio`.
+  - Added post-race resilience fallbacks in `scripts/master_pipeline.py` for
+    tyre stints (`/v1/stints`), measured weather (`/v1/weather`), and
+    fastest-lap telemetry + GPS geometry (`/v1/laps` + `/v1/car_data` +
+    `/v1/location` in `telemetry_track.py`, `track_source="openf1_location"`).
+- **Racecraft & Pit-Wall Team Radio Dashboard (`dashboard/`)**:
+  - Added `OvertakesRacecraft.tsx` (total overtakes, net balance diverging bars,
+    and head-to-head duel chips) and `TeamRadioPanel.tsx` (driver-filtered
+    pit-wall MP3 audio player with lazy `<audio preload="none">`) on
+    `/race/[round]`.
+  - Backfilled 2026 season artifacts (`22` overtakes rounds, `17` team radio
+    rounds, OpenF1 weather fallbacks) and published **514 validated artifacts**
+    to `f1-dashboard` via `scripts/backfill_openf1_enrichment.py`.
+- **Causal 2027 Racecraft Features (`src/f1_predictions/features/racecraft.py`)**:
+  - Added strictly causal (`race_date < target_race_date`) priors
+    (`driver_overtake_rate_5r`, Bayesian-shrunk `driver_defensive_hold_rate_5r`,
+    and `circuit_overtaking_index`) ready for 2027 retraining without altering
+    frozen 2026 model weights.
+
+### Security
+- **Strict Team Radio URL & CSP Hardening**: Added Pydantic v2 contracts
+  `OvertakesPayload` and `TeamRadioPayload` (`artifact_schemas.py`) enforcing
+  `^https://livetiming\.formula1\.com/.+\.mp3$`, mirrored client-side in
+  `TeamRadioPanel.tsx`, and added `media-src 'self' https://livetiming.formula1.com`
+  to `Content-Security-Policy` in `dashboard/next.config.js` (asserted in
+  Playwright E2E).
+
 ## [7.3.0] - 2026-12-13
 
 ### Security & Infrastructure

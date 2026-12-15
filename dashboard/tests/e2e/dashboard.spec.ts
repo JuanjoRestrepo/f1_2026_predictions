@@ -16,6 +16,7 @@ test.describe("F1 2026 Dashboard E2E", () => {
     const csp = response?.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("media-src 'self' https://livetiming.formula1.com");
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     await expect(page.getByText("2026 Championship Standings")).toBeVisible();
     await expect(page.getByText("23 / 23")).toBeVisible();
@@ -60,6 +61,8 @@ test.describe("F1 2026 Dashboard E2E", () => {
       page.getByRole("heading", { name: "Abu Dhabi Grand Prix", exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Finishing Order").first()).toBeVisible();
+    await expect(page.getByText("Overtakes & Racecraft").first()).toBeVisible();
+    await expect(page.getByText("Pit-Wall Team Radio").first()).toBeVisible();
     await page.locator("#back-to-main-page-button").click();
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     expect(errors).toEqual([]);

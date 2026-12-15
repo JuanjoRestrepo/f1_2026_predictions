@@ -1,0 +1,228 @@
+{
+  "event": "Chinese Grand Prix",
+  "year": 2026,
+  "round": 2,
+  "total_overtakes": 279,
+  "drivers": [
+    {
+      "driver": "SAI",
+      "team": "Williams",
+      "color": "#1868DB",
+      "overtakes_made": 21,
+      "times_overtaken": 13,
+      "net_overtakes": 8
+    },
+    {
+      "driver": "LAW",
+      "team": "Racing Bulls",
+      "color": "#6C98FF",
+      "overtakes_made": 18,
+      "times_overtaken": 11,
+      "net_overtakes": 7
+    },
+    {
+      "driver": "BOT",
+      "team": "Cadillac",
+      "color": "#909090",
+      "overtakes_made": 21,
+      "times_overtaken": 15,
+      "net_overtakes": 6
+    },
+    {
+      "driver": "PER",
+      "team": "Cadillac",
+      "color": "#909090",
+      "overtakes_made": 21,
+      "times_overtaken": 15,
+      "net_overtakes": 6
+    },
+    {
+      "driver": "BEA",
+      "team": "Haas F1 Team",
+      "color": "#9C9FA2",
+      "overtakes_made": 17,
+      "times_overtaken": 11,
+      "net_overtakes": 6
+    },
+    {
+      "driver": "LIN",
+      "team": "Racing Bulls",
+      "color": "#6C98FF",
+      "overtakes_made": 19,
+      "times_overtaken": 16,
+      "net_overtakes": 3
+    },
+    {
+      "driver": "STR",
+      "team": "Aston Martin",
+      "color": "#229971",
+      "overtakes_made": 8,
+      "times_overtaken": 6,
+      "net_overtakes": 2
+    },
+    {
+      "driver": "ALO",
+      "team": "Aston Martin",
+      "color": "#229971",
+      "overtakes_made": 17,
+      "times_overtaken": 16,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "HAD",
+      "team": "Red Bull Racing",
+      "color": "#4781D7",
+      "overtakes_made": 16,
+      "times_overtaken": 15,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "COL",
+      "team": "Alpine",
+      "color": "#00A1E8",
+      "overtakes_made": 14,
+      "times_overtaken": 13,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "GAS",
+      "team": "Alpine",
+      "color": "#00A1E8",
+      "overtakes_made": 10,
+      "times_overtaken": 9,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "HAM",
+      "team": "Ferrari",
+      "color": "#ED1131",
+      "overtakes_made": 10,
+      "times_overtaken": 9,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "RUS",
+      "team": "Mercedes",
+      "color": "#00D7B6",
+      "overtakes_made": 6,
+      "times_overtaken": 5,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "ANT",
+      "team": "Mercedes",
+      "color": "#00D7B6",
+      "overtakes_made": 2,
+      "times_overtaken": 1,
+      "net_overtakes": 1
+    },
+    {
+      "driver": "HUL",
+      "team": "Audi",
+      "color": "#F50537",
+      "overtakes_made": 21,
+      "times_overtaken": 21,
+      "net_overtakes": 0
+    },
+    {
+      "driver": "LEC",
+      "team": "Ferrari",
+      "color": "#ED1131",
+      "overtakes_made": 10,
+      "times_overtaken": 11,
+      "net_overtakes": -1
+    },
+    {
+      "driver": "OCO",
+      "team": "Haas F1 Team",
+      "color": "#9C9FA2",
+      "overtakes_made": 26,
+      "times_overtaken": 29,
+      "net_overtakes": -3
+    },
+    {
+      "driver": "BOR",
+      "team": "Audi",
+      "color": "#F50537",
+      "overtakes_made": 0,
+      "times_overtaken": 5,
+      "net_overtakes": -5
+    },
+    {
+      "driver": "VER",
+      "team": "Red Bull Racing",
+      "color": "#4781D7",
+      "overtakes_made": 22,
+      "times_overtaken": 30,
+      "net_overtakes": -8
+    },
+    {
+      "driver": "NOR",
+      "team": "McLaren",
+      "color": "#F47600",
+      "overtakes_made": 0,
+      "times_overtaken": 14,
+      "net_overtakes": -14
+    },
+    {
+      "driver": "PIA",
+      "team": "McLaren",
+      "color": "#F47600",
+      "overtakes_made": 0,
+      "times_overtaken": 14,
+      "net_overtakes": -14
+    }
+  ],
+  "top_duels": [
+    {
+      "attacker": "HAM",
+      "defender": "LEC",
+      "passes": 5
+    },
+    {
+      "attacker": "LEC",
+      "defender": "HAM",
+      "passes": 5
+    },
+    {
+      "attacker": "LIN",
+      "defender": "OCO",
+      "passes": 4
+    },
+    {
+      "attacker": "ALO",
+      "defender": "SAI",
+      "passes": 3
+    },
+    {
+      "attacker": "BEA",
+      "defender": "HAD",
+      "passes": 3
+    },
+    {
+      "attacker": "BOT",
+      "defender": "ALO",
+      "passes": 3
+    },
+    {
+      "attacker": "BOT",
+      "defender": "OCO",
+      "passes": 3
+    },
+    {
+      "attacker": "BOT",
+      "defender": "VER",
+      "passes": 3
+    },
+    {
+      "attacker": "HUL",
+      "defender": "VER",
+      "passes": 3
+    },
+    {
+      "attacker": "LIN",
+      "defender": "VER",
+      "passes": 3
+    }
+  ]
+}

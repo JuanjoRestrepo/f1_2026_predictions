@@ -13,6 +13,8 @@ import { ChampionshipProgression } from "../../components/ChampionshipProgressio
 import { TelemetryAndTrackMap } from "../../components/TelemetryAndTrackMap";
 import { CircuitDNA } from "../../components/CircuitDNA";
 import { ConstructorsBattle } from "../../components/ConstructorsBattle";
+import { OvertakesRacecraft } from "../../components/OvertakesRacecraft";
+import { TeamRadioPanel } from "../../components/TeamRadioPanel";
 import { RaceSelector } from "../../components/RaceSelector";
 import {
   getRaceSummary,
@@ -27,6 +29,8 @@ import {
   getPitStopEfficiency,
   getChampionshipStandings,
   getTelemetryTrack,
+  getOvertakes,
+  getTeamRadio,
   getCircuitDna,
   getDriverCircuitHistory,
   getAvailableRaces,
@@ -39,6 +43,8 @@ import {
   type PitStopEfficiencyData,
   type ChampionshipStandingsData,
   type TelemetryTrackData,
+  type OvertakesData,
+  type TeamRadioData,
   type CircuitDnaRow,
   type DriverCircuitHistoryRow,
   type RaceInfo
@@ -67,6 +73,8 @@ interface RacePageProps {
   pitStopEfficiency: PitStopEfficiencyData | null;
   championshipStandings: ChampionshipStandingsData | null;
   telemetryTrack: TelemetryTrackData | null;
+  overtakes: OvertakesData | null;
+  teamRadio: TeamRadioData | null;
   circuitDna: CircuitDnaRow | null;
   driverCircuitHistory: Record<string, DriverCircuitHistoryRow>;
 }
@@ -108,6 +116,8 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
   const pitStopEfficiency = getPitStopEfficiency(year, roundNum);
   const championshipStandings = getChampionshipStandings(year, roundNum);
   const telemetryTrack = getTelemetryTrack(year, roundNum);
+  const overtakes = getOvertakes(year, roundNum);
+  const teamRadio = getTeamRadio(year, roundNum);
   const circuitDna =
     getCircuitDna(year)?.find((row) => row.round === roundNum) ?? null;
   const allDriverHistory = getDriverCircuitHistory(year) ?? [];
@@ -133,7 +143,7 @@ export async function getStaticProps({ params }: { params: { round: string } }) 
   }
 
   return {
-    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack, circuitDna, driverCircuitHistory },
+    props: { race, availableRaces, fullCalendar, markdownReport, predictedMarkdownReport, predictions, actualResults, predictedFastest, actualFastest, lapPositions, predictedLapPositions, tyreData, predictedTyreData, gapToLeader, pitStopEfficiency, championshipStandings, telemetryTrack, overtakes, teamRadio, circuitDna, driverCircuitHistory },
     revalidate: 3600,
   };
 }
@@ -156,6 +166,8 @@ export default function RacePage({
   pitStopEfficiency,
   championshipStandings,
   telemetryTrack,
+  overtakes,
+  teamRadio,
   circuitDna,
   driverCircuitHistory
 }: RacePageProps) {
@@ -405,6 +417,30 @@ export default function RacePage({
               </h3>
               <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
                 <PitStopEfficiency data={pitStopEfficiency} />
+              </div>
+            </div>
+          )}
+
+          {/* ── Overtakes & Racecraft (OpenF1 · post-race only) ───────────────── */}
+          {overtakes && overtakes.drivers.length > 0 && (
+            <div>
+              <h3 className="text-sm md:text-base font-bold uppercase tracking-widest text-f1red mb-4">
+                Overtakes &amp; Racecraft
+              </h3>
+              <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
+                <OvertakesRacecraft data={overtakes} />
+              </div>
+            </div>
+          )}
+
+          {/* ── Pit-Wall Team Radio (OpenF1 · post-race only) ─────────────────── */}
+          {teamRadio && teamRadio.clips.length > 0 && (
+            <div>
+              <h3 className="text-sm md:text-base font-bold uppercase tracking-widest text-f1red mb-4">
+                Pit-Wall Team Radio
+              </h3>
+              <div className="rounded-xl bg-f1dark border border-white/5 p-6 shadow-xl">
+                <TeamRadioPanel data={teamRadio} />
               </div>
             </div>
           )}

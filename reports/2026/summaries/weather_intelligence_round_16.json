@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Bahrain Grand Prix",
-  "generated_at_utc": "2026-12-01T23:01:38.403952+00:00",
-  "latitude": 26.0325,
-  "longitude": 50.5106,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:05:19.676114+00:00",
   "target_date": "2026-10-04",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 26.8,
+    "track_temp_c": 34.4,
+    "humidity_pct": 82.7,
+    "wind_speed_ms": 1.8,
+    "samples": 254
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Bahrain Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 31.5,
+  "risk_level": "high",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Bahrain Grand Prix: Air 26.8\u00b0C, Track 34.4\u00b0C, Humidity 82.7%, Wind 1.8 m/s, Rain samples 31.5%.",
+  "warnings": []
 }

@@ -142,3 +142,216 @@ def test_build_pit_stop_efficiency_aggregates_by_team() -> None:
     }
     # Transit estimate is 18.0 s, so 16.50 s clamps stationary_s to 0.0
     assert teams["Red Bull Racing"]["stops"][0]["stationary_s"] == 0.0
+
+
+def test_build_stints_tyre_fallback_and_weather_fallback() -> None:
+    """OpenF1 /stints and /weather fallbacks produce valid dashboard payloads."""
+    from f1_predictions.ingestion.openf1_client import (
+        build_stints_tyre_fallback,
+        build_weather_fallback,
+    )
+
+    drivers_meta = [
+        {
+            "driver_number": 16,
+            "name_acronym": "LEC",
+            "full_name": "CHARLES LECLERC",
+            "team_name": "Ferrari",
+            "team_colour": "E8002D",
+        }
+    ]
+    stints = [
+        {
+            "driver_number": 16,
+            "stint_number": 1,
+            "lap_start": 1,
+            "lap_end": 21,
+            "compound": "SOFT",
+        },
+        {
+            "driver_number": 16,
+            "stint_number": 2,
+            "lap_start": 22,
+            "lap_end": 58,
+            "compound": "HARD",
+        },
+    ]
+    tyre = build_stints_tyre_fallback(
+        stints, drivers_meta, "Abu Dhabi Grand Prix", 2026
+    )
+    assert tyre["total_laps"] == 58
+    assert tyre["source"] == "openf1_stints_fallback"
+    assert tyre["drivers"][0]["driver"] == "LEC"
+    assert len(tyre["drivers"][0]["stints"]) == 2
+
+    weather = build_weather_fallback(
+        [
+            {
+                "air_temperature": 26.8,
+                "track_temperature": 32.6,
+                "humidity": 64.0,
+                "wind_speed": 1.0,
+                "rainfall": 0,
+            },
+            {
+                "air_temperature": 27.2,
+                "track_temperature": 33.4,
+                "humidity": 66.0,
+                "wind_speed": 2.0,
+                "rainfall": 0,
+            },
+        ],
+        "Abu Dhabi Grand Prix",
+        2026,
+        target_date="2026-12-06",
+    )
+    assert weather["provider"] == "openf1_weather"
+    assert weather["race_day"]["air_temp_c"] == 27.0
+    assert weather["race_day"]["track_temp_c"] == 33.0
+    assert weather["risk_level"] == "low"
+
+
+def test_build_overtakes_racecraft_and_team_radio_filters_urls() -> None:
+    """Overtakes computes net delta/duels; team_radio filters untrusted URLs."""
+    from f1_predictions.ingestion.openf1_client import (
+        build_overtakes_racecraft,
+        build_team_radio,
+    )
+
+    drivers_meta = [
+        {
+            "driver_number": 3,
+            "name_acronym": "VER",
+            "full_name": "MAX VERSTAPPEN",
+            "team_name": "Red Bull Racing",
+            "team_colour": "3671C6",
+        },
+        {
+            "driver_number": 4,
+            "name_acronym": "NOR",
+            "full_name": "LANDO NORRIS",
+            "team_name": "McLaren",
+            "team_colour": "FF8000",
+        },
+    ]
+    overtakes = [
+        {"overtaking_driver_number": 3, "overtaken_driver_number": 4},
+        {"overtaking_driver_number": 3, "overtaken_driver_number": 4},
+        {"overtaking_driver_number": 4, "overtaken_driver_number": 3},
+    ]
+    ov = build_overtakes_racecraft(
+        overtakes, drivers_meta, "Abu Dhabi Grand Prix", 2026, 23
+    )
+    assert ov["total_overtakes"] == 3
+    assert ov["drivers"][0]["driver"] == "VER"
+    assert ov["drivers"][0]["net_overtakes"] == 1
+    assert ov["top_duels"][0] == {"attacker": "VER", "defender": "NOR", "passes": 2}
+
+    laps = [
+        {
+            "driver_number": 3,
+            "lap_number": 1,
+            "date_start": "2026-12-06T13:03:00+00:00",
+        },
+        {
+            "driver_number": 3,
+            "lap_number": 2,
+            "date_start": "2026-12-06T13:04:30+00:00",
+        },
+    ]
+    radio_rows = [
+        {
+            "driver_number": 3,
+            "date": "2026-12-06T13:04:45+00:00",
+            "recording_url": (
+                "https://livetiming.formula1.com/static/2026/TeamRadio/VER.mp3"
+            ),
+        },
+        {
+            "driver_number": 3,
+            "date": "2026-12-06T13:05:00+00:00",
+            "recording_url": "https://evil.example.com/inject.mp3",
+        },
+    ]
+    tr = build_team_radio(
+        radio_rows, drivers_meta, laps, "Abu Dhabi Grand Prix", 2026, 23
+    )
+    assert tr["clip_count"] == 1
+    assert tr["clips"][0]["driver"] == "VER"
+    assert tr["clips"][0]["lap"] == 2
+
+
+def test_openf1_telemetry_fallback_builds_samples() -> None:
+    """build_telemetry_and_track falls back to OpenF1 car_data + location."""
+    from f1_predictions.ingestion.telemetry_track import build_telemetry_and_track
+
+    laps = [
+        {
+            "driver_number": 3,
+            "lap_number": 42,
+            "lap_duration": 86.5,
+            "date_start": "2026-12-06T14:10:00+00:00",
+            "is_pit_out_lap": False,
+        }
+    ]
+    car_rows = [
+        {
+            "date": f"2026-12-06T14:10:{i:02d}+00:00",
+            "speed": 200 + i * 10,
+            "throttle": 100,
+            "brake": 0,
+            "n_gear": 7,
+            "drs": None,
+        }
+        for i in range(10)
+    ]
+    loc_rows = [
+        {
+            "date": f"2026-12-06T14:10:{i:02d}+00:00",
+            "x": float(i * 100),
+            "y": float(i * 50),
+        }
+        for i in range(10)
+    ]
+    drivers_meta = [
+        {
+            "driver_number": 3,
+            "name_acronym": "VER",
+            "team_name": "Red Bull Racing",
+            "team_colour": "3671C6",
+        }
+    ]
+
+    with (
+        patch(
+            "f1_predictions.ingestion.telemetry_track.fetch_tum_track_geometry",
+            return_value=None,
+        ),
+        patch(
+            "f1_predictions.ingestion.openf1_client.fetch_laps",
+            return_value=laps,
+        ),
+        patch(
+            "f1_predictions.ingestion.openf1_client.fetch_car_data",
+            return_value=car_rows,
+        ),
+        patch(
+            "f1_predictions.ingestion.openf1_client.fetch_location",
+            return_value=loc_rows,
+        ),
+    ):
+        artifact = build_telemetry_and_track(
+            session=None,
+            event_name="Abu Dhabi Grand Prix",
+            year=2026,
+            round_number=23,
+            is_post_race=True,
+            openf1_session_key=11436,
+            openf1_drivers_meta=drivers_meta,
+        )
+
+    assert artifact is not None
+    assert artifact["track_source"] == "openf1_location"
+    assert len(artifact["drivers"]) == 1
+    assert artifact["drivers"][0]["driver"] == "VER"
+    assert len(artifact["drivers"][0]["samples"]) > 0

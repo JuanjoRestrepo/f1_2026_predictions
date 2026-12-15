@@ -54,7 +54,17 @@
 | `v7.0.0` | 2026-12-11 | `bbed78d` | 2026 Season Finale (23/23, 46/46 Gemini) & 2027 Lakehouse / ML / API / Dashboard Platform |
 | `v7.1.0` | 2026-12-13 | `4279e10` | OWASP Top 10 / API Top 10 hardening (Zip Slip, FastAPI bounds/auth, Markdown XSS, CSP, Gitleaks & pnpm audit) |
 | `v7.2.0` | 2026-12-13 | `659615f` | MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync |
-| **`v7.3.0`** | **2026-12-13** | _HEAD_ | **Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow** |
+| `v7.3.0` | 2026-12-13 | `2f5b73a` | Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow |
+| **`v7.4.0`** | **2026-12-14** | _HEAD_ | **OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI** |
+
+---
+
+## [v7.4.0] - 2026-12-14
+### 📡 OpenF1 6-Endpoint Expansion, Telemetry Fallbacks, Racecraft & Pit-Wall Radio
+- **OpenF1 Client (`openf1_client.py`):** Added monotonic `<= 2.5 req/s` rate limiting + `Retry-After` backoff and 6 new endpoints (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) plus `/laps` time-windowing.
+- **FastF1 Resilience Fallbacks:** Automatic OpenF1 fallbacks for tyre stints (`build_stints_tyre_fallback`), measured post-race weather (`build_weather_fallback`), and fastest-lap telemetry + GPS outline (`telemetry_track.py`, `track_source="openf1_location"`).
+- **Dashboard Racecraft & Pit-Wall Radio:** Added `OvertakesRacecraft.tsx` (net balance leaderboard + top duels) and `TeamRadioPanel.tsx` (official F1 MP3 audio clips with driver filters) on `/race/[round]`, backed by `media-src 'self' https://livetiming.formula1.com` CSP and strict Pydantic v2 URL validation.
+- **Causal 2027 Racecraft Features & 2026 Backfill:** Added `src/f1_predictions/features/racecraft.py` (leakage-free 2027 priors without retraining 2026 weights) and backfilled 2026 (`22` overtakes rounds, `17` team radio rounds, `514` validated artifacts published to `f1-dashboard`).
 
 ---
 

@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Las Vegas Grand Prix",
-  "generated_at_utc": "2026-12-01T23:15:08.625779+00:00",
-  "latitude": 36.1147,
-  "longitude": -115.1728,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:06:34.558467+00:00",
   "target_date": "2026-11-21",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 11.9,
+    "track_temp_c": 14.0,
+    "humidity_pct": 31.8,
+    "wind_speed_ms": 0.7,
+    "samples": 148
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Las Vegas Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Las Vegas Grand Prix: Air 11.9\u00b0C, Track 14.0\u00b0C, Humidity 31.8%, Wind 0.7 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

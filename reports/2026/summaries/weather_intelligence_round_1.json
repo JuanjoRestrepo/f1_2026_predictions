@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Australian Grand Prix",
-  "generated_at_utc": "2026-12-01T22:21:54.297612+00:00",
-  "latitude": -37.8497,
-  "longitude": 144.968,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:02:49.921010+00:00",
   "target_date": "2026-03-08",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 24.2,
+    "track_temp_c": 36.1,
+    "humidity_pct": 54.0,
+    "wind_speed_ms": 2.6,
+    "samples": 148
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Australian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Australian Grand Prix: Air 24.2\u00b0C, Track 36.1\u00b0C, Humidity 54.0%, Wind 2.6 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

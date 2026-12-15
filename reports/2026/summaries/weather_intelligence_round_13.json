@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Italian Grand Prix",
-  "generated_at_utc": "2026-12-01T22:53:32.368531+00:00",
-  "latitude": 45.6156,
-  "longitude": 9.2811,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:05:08.177336+00:00",
   "target_date": "2026-09-06",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 32.2,
+    "track_temp_c": 55.0,
+    "humidity_pct": 37.7,
+    "wind_speed_ms": 1.3,
+    "samples": 176
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Italian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Italian Grand Prix: Air 32.2\u00b0C, Track 55.0\u00b0C, Humidity 37.7%, Wind 1.3 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

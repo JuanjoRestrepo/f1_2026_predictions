@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "British Grand Prix",
-  "generated_at_utc": "2026-12-01T22:42:59.297546+00:00",
-  "latitude": 52.0786,
-  "longitude": -1.0169,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:04:12.817800+00:00",
   "target_date": "2026-07-05",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 24.8,
+    "track_temp_c": 40.0,
+    "humidity_pct": 49.9,
+    "wind_speed_ms": 1.8,
+    "samples": 156
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for British Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for British Grand Prix: Air 24.8\u00b0C, Track 40.0\u00b0C, Humidity 49.9%, Wind 1.8 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

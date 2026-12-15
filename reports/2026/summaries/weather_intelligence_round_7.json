@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Barcelona Grand Prix",
-  "generated_at_utc": "2026-12-01T22:37:45.034156+00:00",
-  "latitude": null,
-  "longitude": null,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:04:05.098153+00:00",
   "target_date": "2026-06-14",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 30.5,
+    "track_temp_c": 50.3,
+    "humidity_pct": 28.9,
+    "wind_speed_ms": 2.6,
+    "samples": 150
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Barcelona Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No circuit coordinates configured for Barcelona Grand Prix."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Barcelona Grand Prix: Air 30.5\u00b0C, Track 50.3\u00b0C, Humidity 28.9%, Wind 2.6 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

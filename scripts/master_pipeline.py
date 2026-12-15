@@ -29,10 +29,19 @@ from f1_predictions.ingestion.jolpica_client import (
 )
 from f1_predictions.ingestion.openf1_client import (
     build_gap_to_leader,
+    build_overtakes_racecraft,
     build_pit_stop_efficiency,
+    build_stints_tyre_fallback,
+    build_team_radio,
+    build_weather_fallback,
     fetch_intervals,
+    fetch_laps,
+    fetch_overtakes,
     fetch_pit_stops,
     fetch_race_control,
+    fetch_stints,
+    fetch_team_radio,
+    fetch_weather,
     get_session_key,
 )
 from f1_predictions.ingestion.telemetry_track import build_telemetry_and_track
@@ -1479,10 +1488,12 @@ def main() -> None:
     except Exception as exc:
         logger.warning("Jolpica standings fetch failed (non-fatal): %s", exc)
 
-    # ── OpenF1: gap-to-leader + pit-stop efficiency (post-race only) ──────────
-    # OpenF1 historical data is free but only available after the session
-    # completes.  Pre-race: skip entirely.  Post-race: resolve the session key
-    # once and reuse it for all three endpoint calls.  Non-fatal.
+    # ── OpenF1: intervals, pit stops, overtakes, team radio & fallbacks ──────
+    # OpenF1 historical data is free once the session completes. Resolve the
+    # session key once and reuse it across all OpenF1 endpoints + telemetry
+    # fallback.  Non-fatal.
+    openf1_session_key: int | None = None
+    openf1_drivers_meta: list[dict[str, Any]] = []
     if is_post_race:
         try:
             logger.info(
@@ -1491,12 +1502,15 @@ def main() -> None:
             session_key = get_session_key(
                 args.year, args.round, event_name=race_info["name"]
             )
+            openf1_session_key = session_key
             if session_key is not None:
-                # Fetch all three OpenF1 endpoints in sequence; each is
-                # individually non-fatal inside the client functions.
+                # Fetch OpenF1 endpoints in sequence (client enforces <=2.5 req/s).
                 intervals_data = fetch_intervals(session_key)
                 pit_data = fetch_pit_stops(session_key)
                 rc_data = fetch_race_control(session_key)
+                overtakes_data = fetch_overtakes(session_key)
+                radio_data = fetch_team_radio(session_key)
+                laps_data = fetch_laps(session_key) if radio_data else []
 
                 # Resolve driver abbreviations from OpenF1 /drivers endpoint.
                 # On failure, abbreviations fall back to driver numbers (graceful).
@@ -1506,6 +1520,7 @@ def main() -> None:
                     drivers_meta = _get("/drivers", {"session_key": session_key})
                 except Exception:
                     drivers_meta = []
+                openf1_drivers_meta = drivers_meta
 
                 if intervals_data:
                     gap_data = build_gap_to_leader(
@@ -1549,6 +1564,92 @@ def main() -> None:
                         "OpenF1 pit data empty for session_key=%d — skipping pit artifact.",
                         session_key,
                     )
+
+                if overtakes_data:
+                    overtakes_artifact = build_overtakes_racecraft(
+                        overtakes=overtakes_data,
+                        drivers_meta=drivers_meta,
+                        event_name=race_info["name"],
+                        year=args.year,
+                        round_number=args.round,
+                    )
+                    save_artifact(
+                        overtakes_artifact,
+                        f"overtakes_round_{args.round}.json",
+                        args.year,
+                        race_info["dir"],
+                    )
+                    logger.info("Overtakes artifact written for R%02d", args.round)
+
+                if radio_data:
+                    radio_artifact = build_team_radio(
+                        radio_rows=radio_data,
+                        drivers_meta=drivers_meta,
+                        laps_rows=laps_data,
+                        event_name=race_info["name"],
+                        year=args.year,
+                        round_number=args.round,
+                    )
+                    if radio_artifact["clips"]:
+                        save_artifact(
+                            radio_artifact,
+                            f"team_radio_round_{args.round}.json",
+                            args.year,
+                            race_info["dir"],
+                        )
+                        logger.info(
+                            "Team radio artifact written for R%02d (%d clips)",
+                            args.round,
+                            radio_artifact["clip_count"],
+                        )
+
+                # Resilience fallback: if FastF1 tyre intelligence is missing,
+                # reconstruct stints from OpenF1 /v1/stints.
+                tyre_summary_path = (
+                    settings.reports_dir
+                    / str(args.year)
+                    / "summaries"
+                    / f"tyre_intelligence_round_{args.round}.json"
+                )
+                if not tyre_summary_path.exists():
+                    stints_data = fetch_stints(session_key)
+                    if stints_data:
+                        tyre_fallback = build_stints_tyre_fallback(
+                            stints=stints_data,
+                            drivers_meta=drivers_meta,
+                            event_name=race_info["name"],
+                            year=args.year,
+                        )
+                        save_artifact(
+                            tyre_fallback,
+                            f"tyre_intelligence_round_{args.round}.json",
+                            args.year,
+                            race_info["dir"],
+                        )
+                        logger.info(
+                            "OpenF1 stints fallback written for R%02d", args.round
+                        )
+
+                # Resilience fallback: if external weather forecast was unavailable,
+                # persist measured post-race weather from OpenF1 /v1/weather.
+                if getattr(weather_intelligence, "provider", "") == "unavailable":
+                    of1_weather = fetch_weather(session_key)
+                    if of1_weather:
+                        weather_fallback = build_weather_fallback(
+                            weather_rows=of1_weather,
+                            event_name=race_info["name"],
+                            year=args.year,
+                            target_date=race_info.get("event_date"),
+                        )
+                        save_artifact(
+                            weather_fallback,
+                            f"weather_intelligence_round_{args.round}.json",
+                            args.year,
+                            race_info["dir"],
+                        )
+                        logger.info(
+                            "OpenF1 weather fallback written for R%02d", args.round
+                        )
             else:
                 logger.warning(
                     "OpenF1 session_key not found for %d R%02d — skipping OpenF1 artifacts.",
@@ -1558,9 +1659,10 @@ def main() -> None:
         except Exception as exc:
             logger.warning("OpenF1 artifact generation failed (non-fatal): %s", exc)
 
-    # ── FastF1 Telemetry + TUM Racetrack DB geometry (pre- and post-race) ─────
+    # ── FastF1 Telemetry + TUM Racetrack DB geometry (with OpenF1 fallback) ───
     # Pre-race: emits TUM circuit geometry (drivers=[]).
-    # Post-race: adds resampled fastest-lap telemetry for top-5 finishers.
+    # Post-race: adds resampled fastest-lap telemetry for top-5 finishers,
+    # falling back to OpenF1 /laps + /car_data + /location if FastF1 fails.
     try:
         logger.info("Building telemetry & track map artifact for R%02d", args.round)
         telemetry_track = build_telemetry_and_track(
@@ -1569,6 +1671,8 @@ def main() -> None:
             year=args.year,
             round_number=args.round,
             is_post_race=is_post_race,
+            openf1_session_key=openf1_session_key,
+            openf1_drivers_meta=openf1_drivers_meta,
         )
         if telemetry_track is not None:
             save_artifact(

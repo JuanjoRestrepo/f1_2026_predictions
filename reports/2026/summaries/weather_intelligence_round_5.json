@@ -1,17 +1,20 @@
 {
-  "provider": "unavailable",
+  "provider": "openf1_weather",
   "event_name": "Canadian Grand Prix",
-  "generated_at_utc": "2026-12-01T22:32:31.666508+00:00",
-  "latitude": 45.5,
-  "longitude": -73.5228,
+  "year": 2026,
+  "generated_at_utc": "2026-12-15T04:03:31.790321+00:00",
   "target_date": "2026-05-24",
-  "race_day": null,
+  "race_day": {
+    "air_temp_c": 12.8,
+    "track_temp_c": 17.8,
+    "humidity_pct": 71.7,
+    "wind_speed_ms": 3.0,
+    "samples": 160
+  },
   "forecast_days": [],
-  "rain_probability": null,
-  "risk_level": "unknown",
-  "confidence": "unavailable",
-  "summary": "No external weather forecast is available for Canadian Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
-  "warnings": [
-    "No external weather API key configured."
-  ]
+  "rain_probability": 0.0,
+  "risk_level": "low",
+  "confidence": "measured_post_race",
+  "summary": "Measured OpenF1 race conditions for Canadian Grand Prix: Air 12.8\u00b0C, Track 17.8\u00b0C, Humidity 71.7%, Wind 3.0 m/s, Rain samples 0.0%.",
+  "warnings": []
 }

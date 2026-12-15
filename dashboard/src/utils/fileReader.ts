@@ -894,3 +894,83 @@ export function getSprintVsRaceSummary(year: number): SprintVsRaceRow[] | null {
     return null;
   }
 }
+
+export interface OvertakesDriverRow {
+  driver: string;
+  team: string;
+  color: string;
+  overtakes_made: number;
+  times_overtaken: number;
+  net_overtakes: number;
+}
+
+export interface OvertakeDuelRow {
+  attacker: string;
+  defender: string;
+  passes: number;
+}
+
+export interface OvertakesData {
+  event: string;
+  year: number;
+  round: number;
+  total_overtakes: number;
+  drivers: OvertakesDriverRow[];
+  top_duels: OvertakeDuelRow[];
+}
+
+export interface TeamRadioClip {
+  driver: string;
+  full_name: string;
+  team: string;
+  color: string;
+  date: string;
+  lap: number | null;
+  recording_url: string;
+}
+
+export interface TeamRadioData {
+  event: string;
+  year: number;
+  round: number;
+  clip_count: number;
+  clips: TeamRadioClip[];
+}
+
+/**
+ * Reads ``summaries/overtakes_round_<round>.json`` built from OpenF1 ``/v1/overtakes``.
+ */
+export function getOvertakes(year: number, round: number): OvertakesData | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      "summaries",
+      `overtakes_round_${round}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, "utf8")) as OvertakesData;
+  } catch (error) {
+    console.error("Failed to read overtakes data:", error);
+    return null;
+  }
+}
+
+/**
+ * Reads ``summaries/team_radio_round_<round>.json`` built from OpenF1 ``/v1/team_radio``.
+ */
+export function getTeamRadio(year: number, round: number): TeamRadioData | null {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      "summaries",
+      `team_radio_round_${round}.json`
+    );
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, "utf8")) as TeamRadioData;
+  } catch (error) {
+    console.error("Failed to read team radio data:", error);
+    return null;
+  }
+}
