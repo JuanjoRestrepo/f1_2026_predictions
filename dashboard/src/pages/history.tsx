@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
-import { ArrowLeft, Database } from "lucide-react";
+import { ArrowLeft, Trophy } from "lucide-react";
 import { HistoricalAnalyticsHub } from "../components/HistoricalAnalyticsHub";
 import {
   getConstructorDominance,
@@ -50,18 +50,19 @@ export default function HistoryPage({
       </Head>
 
       <nav className="border-b border-gray-800 bg-black/60 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 min-h-16 py-2.5 sm:py-0 flex items-center justify-between gap-3">
           <Link
             id="back-to-main-page-button"
             href="/"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-sm text-gray-200 hover:text-white hover:border-f1red/60 transition"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-xs sm:text-sm text-gray-200 hover:text-white hover:border-f1red/60 whitespace-nowrap transition"
           >
             <ArrowLeft size={16} />
-            Back to Main Dashboard
+            <span className="sm:hidden">Dashboard</span>
+            <span className="hidden sm:inline">Back to Main Dashboard</span>
           </Link>
-          <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
-            <Database size={14} className="text-f1red" />
-            <span>main.f1_history · 1950–2026</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-gray-400 whitespace-nowrap">
+            <Trophy size={14} className="text-f1red shrink-0" />
+            <span>F1 Archive · 1950–2026</span>
           </div>
         </div>
       </nav>
@@ -69,7 +70,7 @@ export default function HistoryPage({
       <main className="max-w-7xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-3 border-b border-gray-800 pb-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-f1red/10 border border-f1red/30 text-f1red text-xs font-mono uppercase tracking-wider">
-            77 Seasons · Databricks Lakehouse Gold Marts
+            77 Seasons · Formula 1 Championship Archive
           </div>
           <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white">
             F1 Historical Intelligence Hub

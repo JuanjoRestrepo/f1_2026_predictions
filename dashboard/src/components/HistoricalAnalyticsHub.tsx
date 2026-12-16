@@ -226,16 +226,11 @@ export const HistoricalAnalyticsHub: React.FC<HistoricalAnalyticsHubProps> = ({
         <div className="rounded-xl border border-gray-800 bg-black/40 p-8 text-center">
           <Award className="mx-auto mb-3 text-f1red" size={28} />
           <h3 className="text-lg font-bold text-white mb-1">
-            Historical Gold Marts Ready on Next Cloud Sync
+            Historical Archive Updating
           </h3>
           <p className="text-sm text-gray-400 max-w-xl mx-auto">
-            Run the Databricks Star Schema enrichment export to publish{" "}
-            <code className="text-gray-200">driver_standings_2026.json</code>,{" "}
-            <code className="text-gray-200">
-              constructor_standings_2026.json
-            </code>
-            , and all-time dominance tables from{" "}
-            <code className="text-gray-200">main.f1_history</code>.
+            Official 1950–2026 championship standings and all-time records are
+            currently syncing. Please check back shortly.
           </p>
         </div>
       )}
@@ -252,8 +247,8 @@ export const HistoricalAnalyticsHub: React.FC<HistoricalAnalyticsHubProps> = ({
                   : "World Constructors' Championship"}
               </h2>
               <p className="text-xs font-mono text-gray-400">
-                FIA-accurate GP wins &amp; podiums separated from Sprint
-                sessions · Source: main.f1_history
+                Official Grand Prix wins &amp; podiums separated from Sprint
+                sessions
               </p>
             </div>
             <label className="flex items-center gap-2 text-xs font-mono uppercase text-gray-400">

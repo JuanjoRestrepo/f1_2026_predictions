@@ -36,7 +36,7 @@ export function SprintVsRacePanel({ rows }: SprintVsRacePanelProps) {
             Sprint vs Grand Prix Efficiency
           </h2>
           <p className="text-sm text-gray-400">
-            Powered by unified RACE + SPRINT Star Schema results in Unity Catalog Gold.
+            Official Grand Prix &amp; Sprint points breakdown across the Sprint era (2021–2026).
           </p>
         </div>
 

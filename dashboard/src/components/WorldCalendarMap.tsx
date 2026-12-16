@@ -127,7 +127,7 @@ export function WorldCalendarMap({ circuits }: WorldCalendarMapProps) {
             World Championship Circuit Intelligence
           </h2>
           <p className="text-sm text-gray-400">
-            Click or hover any circuit pin to inspect hybrid-era DNA metrics from Unity Catalog Gold.
+            Click or hover any circuit pin to inspect hybrid-era overtaking, pole conversion, and attrition profiles.
           </p>
         </div>
 
