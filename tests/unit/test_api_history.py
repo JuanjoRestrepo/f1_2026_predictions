@@ -144,6 +144,181 @@ def _seed_gold_artifacts(tmp_path: Path) -> Path:
         ),
         encoding="utf-8",
     )
+
+    (season_dir / "driver_standings_2026.json").write_text(
+        json.dumps(
+            [
+                {
+                    "season": 2025,
+                    "standing": 2,
+                    "driver_id": "max_verstappen",
+                    "full_name": "Max Verstappen",
+                    "nationality": "Dutch",
+                    "driver_region": "Europe",
+                    "primary_constructor_id": "red_bull",
+                    "primary_constructor_name": "Red Bull",
+                    "gp_starts": 24,
+                    "gp_wins": 7,
+                    "gp_podiums": 14,
+                    "gp_poles": 6,
+                    "sprint_starts": 6,
+                    "sprint_wins": 2,
+                    "sprint_podiums": 4,
+                    "total_points": 410.0,
+                    "points_share_pct": 17.5,
+                    "gap_to_champion": 12.0,
+                    "is_champion": False,
+                },
+                {
+                    "season": 2026,
+                    "standing": 1,
+                    "driver_id": "max_verstappen",
+                    "full_name": "Max Verstappen",
+                    "nationality": "Dutch",
+                    "driver_region": "Europe",
+                    "primary_constructor_id": "red_bull",
+                    "primary_constructor_name": "Red Bull",
+                    "gp_starts": 23,
+                    "gp_wins": 9,
+                    "gp_podiums": 16,
+                    "gp_poles": 8,
+                    "sprint_starts": 6,
+                    "sprint_wins": 3,
+                    "sprint_podiums": 5,
+                    "total_points": 450.0,
+                    "points_share_pct": 19.2,
+                    "gap_to_champion": 0.0,
+                    "is_champion": True,
+                },
+                {
+                    "season": 2026,
+                    "standing": 2,
+                    "driver_id": "hamilton",
+                    "full_name": "Lewis Hamilton",
+                    "nationality": "British",
+                    "driver_region": "Europe",
+                    "primary_constructor_id": "ferrari",
+                    "primary_constructor_name": "Ferrari",
+                    "gp_starts": 23,
+                    "gp_wins": 5,
+                    "gp_podiums": 13,
+                    "gp_poles": 4,
+                    "sprint_starts": 6,
+                    "sprint_wins": 1,
+                    "sprint_podiums": 2,
+                    "total_points": 388.0,
+                    "points_share_pct": 16.5,
+                    "gap_to_champion": 62.0,
+                    "is_champion": False,
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    (season_dir / "constructor_standings_2026.json").write_text(
+        json.dumps(
+            [
+                {
+                    "season": 2026,
+                    "standing": 1,
+                    "constructor_id": "mercedes",
+                    "constructor_name": "Mercedes",
+                    "nationality": "German",
+                    "constructor_region": "Europe",
+                    "gp_entries": 46,
+                    "gp_wins": 10,
+                    "gp_podiums": 22,
+                    "gp_poles": 8,
+                    "sprint_points": 35.0,
+                    "total_points": 690.0,
+                    "reliability_finish_rate_pct": 93.4,
+                    "points_share_pct": 29.4,
+                    "gap_to_champion": 0.0,
+                    "is_champion": True,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    (season_dir / "driver_dominance_2026.json").write_text(
+        json.dumps(
+            [
+                {
+                    "driver_id": "hamilton",
+                    "full_name": "Lewis Hamilton",
+                    "nationality": "British",
+                    "driver_region": "Europe",
+                    "first_season": 2007,
+                    "last_season": 2026,
+                    "seasons_active": 20,
+                    "gp_starts": 380,
+                    "total_championships": 7,
+                    "gp_wins": 105,
+                    "gp_podiums": 202,
+                    "gp_poles": 104,
+                    "sprint_wins": 1,
+                    "career_points": 5000.0,
+                    "win_rate_pct": 27.6,
+                    "podium_rate_pct": 53.2,
+                    "titles_per_season_pct": 35.0,
+                    "greatness_score": 2356,
+                    "era_adjusted_dominance_index": 124.8,
+                },
+                {
+                    "driver_id": "fangio",
+                    "full_name": "Juan Manuel Fangio",
+                    "nationality": "Argentine",
+                    "driver_region": "South America",
+                    "first_season": 1950,
+                    "last_season": 1958,
+                    "seasons_active": 8,
+                    "gp_starts": 51,
+                    "total_championships": 5,
+                    "gp_wins": 24,
+                    "gp_podiums": 35,
+                    "gp_poles": 29,
+                    "sprint_wins": 0,
+                    "career_points": 277.6,
+                    "win_rate_pct": 47.06,
+                    "podium_rate_pct": 68.63,
+                    "titles_per_season_pct": 62.5,
+                    "greatness_score": 845,
+                    "era_adjusted_dominance_index": 204.2,
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    (season_dir / "constructor_dominance_2026.json").write_text(
+        json.dumps(
+            [
+                {
+                    "constructor_id": "ferrari",
+                    "constructor_name": "Ferrari",
+                    "nationality": "Italian",
+                    "constructor_region": "Europe",
+                    "first_season": 1950,
+                    "last_season": 2026,
+                    "seasons_active": 77,
+                    "gp_entries": 2400,
+                    "total_championships": 16,
+                    "gp_wins": 248,
+                    "gp_podiums": 830,
+                    "gp_poles": 253,
+                    "career_points": 10800.0,
+                    "reliability_finish_rate_pct": 78.4,
+                    "win_rate_pct": 10.33,
+                    "podium_rate_pct": 34.58,
+                    "greatness_score": 6570,
+                    "era_adjusted_dominance_index": 72.1,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
     return tmp_path
 
 
@@ -214,3 +389,50 @@ def test_get_constructor_reliability(client: TestClient) -> None:
 
     missing = client.get("/api/v1/constructors/ghost_team/reliability")
     assert missing.status_code == 404
+
+
+@pytest.mark.unit
+def test_get_driver_and_constructor_standings(client: TestClient) -> None:
+    d_resp = client.get("/api/v1/standings/drivers?season=2026")
+    assert d_resp.status_code == 200
+    d_body = d_resp.json()
+    assert d_body["season"] == 2026
+    assert d_body["total_drivers"] == 2
+    assert d_body["standings"][0]["driver_id"] == "max_verstappen"
+    assert d_body["standings"][0]["is_champion"] is True
+
+    c_resp = client.get("/api/v1/standings/constructors?season=2026")
+    assert c_resp.status_code == 200
+    assert c_resp.json()["standings"][0]["constructor_id"] == "mercedes"
+
+    assert client.get("/api/v1/standings/drivers?season=1950").status_code == 404
+    assert client.get("/api/v1/standings/constructors?season=1950").status_code == 404
+
+
+@pytest.mark.unit
+def test_get_all_time_dominance_and_rivalries(client: TestClient) -> None:
+    by_greatness = client.get(
+        "/api/v1/dominance?entity=drivers&sort_by=greatness_score"
+    )
+    assert by_greatness.status_code == 200
+    assert by_greatness.json()["items"][0]["entity_id"] == "hamilton"
+
+    by_era = client.get(
+        "/api/v1/dominance?entity=drivers&sort_by=era_adjusted_dominance_index"
+    )
+    assert by_era.status_code == 200
+    assert by_era.json()["items"][0]["entity_id"] == "fangio"
+
+    ctors = client.get("/api/v1/dominance?entity=constructors")
+    assert ctors.status_code == 200
+    assert ctors.json()["items"][0]["entity_id"] == "ferrari"
+
+    riv = client.get(
+        "/api/v1/rivalries?drivers=max_verstappen,hamilton&from_season=2025&to_season=2026"
+    )
+    assert riv.status_code == 200
+    r_body = riv.json()
+    assert len(r_body["drivers"]) == 2
+    assert len(r_body["drivers"][0]["seasons"]) == 2
+
+    assert client.get("/api/v1/rivalries?drivers=nobody").status_code == 404
