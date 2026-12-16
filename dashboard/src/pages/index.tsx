@@ -184,6 +184,12 @@ export default function Home({
             </span>
           </div>
           <div className="flex items-center gap-4">
+            <Link
+              href="/history"
+              className="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-gray-200 hover:text-white border border-gray-700 hover:border-f1red/60 rounded-lg text-xs font-mono uppercase tracking-wider transition"
+            >
+              History Hub (1950–2026)
+            </Link>
             <div className="px-3 py-1 bg-green-500/10 text-green-500 border border-green-500/20 rounded-full text-xs font-mono flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
               SYSTEM ONLINE

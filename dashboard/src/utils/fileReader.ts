@@ -974,3 +974,136 @@ export function getTeamRadio(year: number, round: number): TeamRadioData | null 
     return null;
   }
 }
+
+// ── Historical Championship Standings & Dominance (1950–2026+) ────────────────
+
+export interface HistoricalDriverStandingRow {
+  season: number;
+  standing: number;
+  driver_id: string;
+  full_name: string;
+  nationality: string;
+  driver_region: string;
+  primary_constructor_id: string | null;
+  primary_constructor_name: string | null;
+  gp_starts: number;
+  gp_wins: number;
+  gp_podiums: number;
+  gp_poles: number;
+  sprint_starts: number;
+  sprint_wins: number;
+  sprint_podiums: number;
+  total_points: number;
+  points_share_pct: number;
+  gap_to_champion: number;
+  is_champion: boolean;
+}
+
+export interface HistoricalConstructorStandingRow {
+  season: number;
+  standing: number;
+  constructor_id: string;
+  constructor_name: string;
+  nationality: string;
+  constructor_region: string;
+  gp_entries: number;
+  gp_wins: number;
+  gp_podiums: number;
+  gp_poles: number;
+  sprint_points: number;
+  total_points: number;
+  reliability_finish_rate_pct: number;
+  points_share_pct: number;
+  gap_to_champion: number;
+  is_champion: boolean;
+}
+
+export interface DriverDominanceRow {
+  driver_id: string;
+  full_name: string;
+  nationality: string;
+  driver_region: string;
+  first_season: number;
+  last_season: number;
+  seasons_active: number;
+  gp_starts: number;
+  total_championships: number;
+  gp_wins: number;
+  gp_podiums: number;
+  gp_poles: number;
+  sprint_wins: number;
+  career_points: number;
+  win_rate_pct: number;
+  podium_rate_pct: number;
+  titles_per_season_pct: number;
+  greatness_score: number;
+  era_adjusted_dominance_index: number;
+}
+
+export interface ConstructorDominanceRow {
+  constructor_id: string;
+  constructor_name: string;
+  nationality: string;
+  constructor_region: string;
+  first_season: number;
+  last_season: number;
+  seasons_active: number;
+  gp_entries: number;
+  total_championships: number;
+  gp_wins: number;
+  gp_podiums: number;
+  gp_poles: number;
+  career_points: number;
+  reliability_finish_rate_pct: number;
+  win_rate_pct: number;
+  podium_rate_pct: number;
+  greatness_score: number;
+  era_adjusted_dominance_index: number;
+}
+
+function readGoldArrayArtifact<T>(year: number, prefix: string): T[] {
+  try {
+    const filePath = path.join(
+      getReportsDirectory(),
+      year.toString(),
+      `${prefix}_${year}.json`
+    );
+    if (!fs.existsSync(filePath)) return [];
+    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch (error) {
+    console.error(`Failed to read ${prefix} artifact:`, error);
+    return [];
+  }
+}
+
+export function getHistoricalDriverStandings(
+  year: number
+): HistoricalDriverStandingRow[] {
+  return readGoldArrayArtifact<HistoricalDriverStandingRow>(
+    year,
+    "driver_standings"
+  );
+}
+
+export function getHistoricalConstructorStandings(
+  year: number
+): HistoricalConstructorStandingRow[] {
+  return readGoldArrayArtifact<HistoricalConstructorStandingRow>(
+    year,
+    "constructor_standings"
+  );
+}
+
+export function getDriverDominance(year: number): DriverDominanceRow[] {
+  return readGoldArrayArtifact<DriverDominanceRow>(year, "driver_dominance");
+}
+
+export function getConstructorDominance(
+  year: number
+): ConstructorDominanceRow[] {
+  return readGoldArrayArtifact<ConstructorDominanceRow>(
+    year,
+    "constructor_dominance"
+  );
+}

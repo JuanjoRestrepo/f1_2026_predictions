@@ -67,4 +67,23 @@ test.describe("F1 2026 Dashboard E2E", () => {
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("history hub renders 1950-2026 analytics page and navigates home cleanly", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/history");
+    await expect(
+      page.getByRole("heading", { name: /F1 Historical Intelligence Hub/i }),
+    ).toBeVisible();
+    await expect(page.locator("#back-to-main-page-button")).toBeVisible();
+    await page.locator("#back-to-main-page-button").click();
+    await expect(page.getByText("2026 Season Calendar")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

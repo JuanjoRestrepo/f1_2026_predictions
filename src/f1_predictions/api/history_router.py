@@ -136,6 +136,126 @@ class ConstructorReliabilityResponse(BaseModel):
     sprint_dnf_rate: float = 0.0
 
 
+class DriverStandingItem(BaseModel):
+    """FIA-accurate single-season driver championship standing."""
+
+    season: int
+    standing: int
+    driver_id: str
+    full_name: str
+    nationality: str = ""
+    driver_region: str = ""
+    primary_constructor_id: str | None = None
+    primary_constructor_name: str | None = None
+    gp_starts: int = 0
+    gp_wins: int = 0
+    gp_podiums: int = 0
+    gp_poles: int = 0
+    sprint_starts: int = 0
+    sprint_wins: int = 0
+    sprint_podiums: int = 0
+    total_points: float = 0.0
+    points_share_pct: float = 0.0
+    gap_to_champion: float = 0.0
+    is_champion: bool = False
+
+
+class DriverStandingsResponse(BaseModel):
+    """Season World Drivers' Championship standings response."""
+
+    season: int
+    total_drivers: int
+    standings: list[DriverStandingItem]
+
+
+class ConstructorStandingItem(BaseModel):
+    """FIA-accurate single-season constructor championship standing."""
+
+    season: int
+    standing: int
+    constructor_id: str
+    constructor_name: str
+    nationality: str = ""
+    constructor_region: str = ""
+    gp_entries: int = 0
+    gp_wins: int = 0
+    gp_podiums: int = 0
+    gp_poles: int = 0
+    sprint_points: float = 0.0
+    total_points: float = 0.0
+    reliability_finish_rate_pct: float = 0.0
+    points_share_pct: float = 0.0
+    gap_to_champion: float = 0.0
+    is_champion: bool = False
+
+
+class ConstructorStandingsResponse(BaseModel):
+    """Season World Constructors' Championship standings response."""
+
+    season: int
+    total_constructors: int
+    standings: list[ConstructorStandingItem]
+
+
+class DominanceItem(BaseModel):
+    """Unified Hall-of-Fame dominance record for a driver or constructor."""
+
+    entity_id: str
+    name: str
+    nationality: str = ""
+    region: str = ""
+    first_season: int
+    last_season: int
+    seasons_active: int
+    starts_or_entries: int
+    total_championships: int
+    gp_wins: int
+    gp_podiums: int
+    gp_poles: int
+    career_points: float
+    win_rate_pct: float
+    podium_rate_pct: float
+    greatness_score: int
+    era_adjusted_dominance_index: float
+
+
+class DominanceResponse(BaseModel):
+    """All-time Hall of Fame dominance ranking response."""
+
+    entity: Literal["drivers", "constructors"]
+    sort_by: Literal["greatness_score", "era_adjusted_dominance_index"]
+    total: int
+    items: list[DominanceItem]
+
+
+class RivalrySeasonPoint(BaseModel):
+    """One driver's championship finish in a specific season for rivalry comparison."""
+
+    season: int
+    standing: int
+    total_points: float
+    points_share_pct: float
+    gp_wins: int
+    gp_podiums: int
+    is_champion: bool
+
+
+class RivalryDriverSeries(BaseModel):
+    """Multi-season trajectory for one driver in a head-to-head rivalry."""
+
+    driver_id: str
+    full_name: str
+    seasons: list[RivalrySeasonPoint]
+
+
+class RivalryResponse(BaseModel):
+    """Multi-driver head-to-head championship trajectory response."""
+
+    from_season: int
+    to_season: int
+    drivers: list[RivalryDriverSeries]
+
+
 # ── Artifact Repository Adapter ───────────────────────────────────────────────
 
 
@@ -144,6 +264,10 @@ _ALLOWED_ARTIFACTS: Final[dict[str, str]] = {
     "driver_circuit_history": "driver_circuit_history",
     "sprint_vs_race": "sprint_vs_race",
     "constructor_reliability": "constructor_reliability",
+    "driver_standings": "driver_standings",
+    "constructor_standings": "constructor_standings",
+    "driver_dominance": "driver_dominance",
+    "constructor_dominance": "constructor_dominance",
 }
 
 _ALLOWED_SEASONS: Final[dict[int, str]] = {
@@ -367,3 +491,206 @@ async def get_constructor_reliability(
             detail=f"Constructor reliability not found for '{constructor_id}'.",
         )
     return ConstructorReliabilityResponse.model_validate(match)
+
+
+@router.get("/standings/drivers", response_model=DriverStandingsResponse)
+async def get_driver_standings(
+    season: Annotated[int, Query(ge=1950, le=2035)] = 2026,
+    bundle_season: Annotated[int, Query(ge=2024, le=2035)] = 2026,
+) -> DriverStandingsResponse:
+    """Return FIA-accurate World Drivers' Championship standings for a season."""
+    rows = _get_gold_rows("driver_standings", bundle_season)
+    matched = [
+        DriverStandingItem.model_validate(r)
+        for r in rows
+        if int(r.get("season", 0)) == season
+    ]
+    if not matched:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Driver standings not found for season={season}.",
+        )
+    matched.sort(key=lambda item: (item.standing, -item.total_points))
+    return DriverStandingsResponse(
+        season=season,
+        total_drivers=len(matched),
+        standings=matched,
+    )
+
+
+@router.get("/standings/constructors", response_model=ConstructorStandingsResponse)
+async def get_constructor_standings(
+    season: Annotated[int, Query(ge=1950, le=2035)] = 2026,
+    bundle_season: Annotated[int, Query(ge=2024, le=2035)] = 2026,
+) -> ConstructorStandingsResponse:
+    """Return FIA-accurate World Constructors' Championship standings for a season."""
+    rows = _get_gold_rows("constructor_standings", bundle_season)
+    matched = [
+        ConstructorStandingItem.model_validate(r)
+        for r in rows
+        if int(r.get("season", 0)) == season
+    ]
+    if not matched:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Constructor standings not found for season={season}.",
+        )
+    matched.sort(key=lambda item: (item.standing, -item.total_points))
+    return ConstructorStandingsResponse(
+        season=season,
+        total_constructors=len(matched),
+        standings=matched,
+    )
+
+
+@router.get("/dominance", response_model=DominanceResponse)
+async def get_all_time_dominance(
+    entity: Literal["drivers", "constructors"] = "drivers",
+    sort_by: Literal[
+        "greatness_score", "era_adjusted_dominance_index"
+    ] = "greatness_score",
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    bundle_season: Annotated[int, Query(ge=2024, le=2035)] = 2026,
+) -> DominanceResponse:
+    """Return Hall-of-Fame dominance rankings for drivers or constructors."""
+    artifact = "driver_dominance" if entity == "drivers" else "constructor_dominance"
+    rows = _get_gold_rows(artifact, bundle_season)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"All-time dominance data unavailable for entity='{entity}'.",
+        )
+
+    items: list[DominanceItem] = []
+    for r in rows:
+        if entity == "drivers":
+            items.append(
+                DominanceItem(
+                    entity_id=str(r.get("driver_id", "")),
+                    name=str(r.get("full_name", "")),
+                    nationality=str(r.get("nationality", "")),
+                    region=str(r.get("driver_region", "")),
+                    first_season=int(r.get("first_season", 1950)),
+                    last_season=int(r.get("last_season", 1950)),
+                    seasons_active=int(r.get("seasons_active", 1)),
+                    starts_or_entries=int(r.get("gp_starts", 0)),
+                    total_championships=int(r.get("total_championships", 0)),
+                    gp_wins=int(r.get("gp_wins", 0)),
+                    gp_podiums=int(r.get("gp_podiums", 0)),
+                    gp_poles=int(r.get("gp_poles", 0)),
+                    career_points=float(r.get("career_points", 0.0)),
+                    win_rate_pct=float(r.get("win_rate_pct", 0.0)),
+                    podium_rate_pct=float(r.get("podium_rate_pct", 0.0)),
+                    greatness_score=int(r.get("greatness_score", 0)),
+                    era_adjusted_dominance_index=float(
+                        r.get("era_adjusted_dominance_index", 0.0)
+                    ),
+                )
+            )
+        else:
+            items.append(
+                DominanceItem(
+                    entity_id=str(r.get("constructor_id", "")),
+                    name=str(r.get("constructor_name", "")),
+                    nationality=str(r.get("nationality", "")),
+                    region=str(r.get("constructor_region", "")),
+                    first_season=int(r.get("first_season", 1950)),
+                    last_season=int(r.get("last_season", 1950)),
+                    seasons_active=int(r.get("seasons_active", 1)),
+                    starts_or_entries=int(r.get("gp_entries", 0)),
+                    total_championships=int(r.get("total_championships", 0)),
+                    gp_wins=int(r.get("gp_wins", 0)),
+                    gp_podiums=int(r.get("gp_podiums", 0)),
+                    gp_poles=int(r.get("gp_poles", 0)),
+                    career_points=float(r.get("career_points", 0.0)),
+                    win_rate_pct=float(r.get("win_rate_pct", 0.0)),
+                    podium_rate_pct=float(r.get("podium_rate_pct", 0.0)),
+                    greatness_score=int(r.get("greatness_score", 0)),
+                    era_adjusted_dominance_index=float(
+                        r.get("era_adjusted_dominance_index", 0.0)
+                    ),
+                )
+            )
+
+    items.sort(
+        key=lambda x: (
+            x.greatness_score
+            if sort_by == "greatness_score"
+            else x.era_adjusted_dominance_index
+        ),
+        reverse=True,
+    )
+    sliced = items[:limit]
+    return DominanceResponse(
+        entity=entity,
+        sort_by=sort_by,
+        total=len(sliced),
+        items=sliced,
+    )
+
+
+@router.get("/rivalries", response_model=RivalryResponse)
+async def get_driver_rivalries(
+    drivers: Annotated[
+        str,
+        Query(
+            min_length=2,
+            description="Comma-separated driver IDs (e.g. max_verstappen,hamilton).",
+        ),
+    ] = "max_verstappen,hamilton",
+    from_season: Annotated[int, Query(ge=1950, le=2035)] = 2015,
+    to_season: Annotated[int, Query(ge=1950, le=2035)] = 2026,
+    bundle_season: Annotated[int, Query(ge=2024, le=2035)] = 2026,
+) -> RivalryResponse:
+    """Return multi-season head-to-head WDC trajectories for 1-4 drivers."""
+    requested = [d.strip().lower() for d in drivers.split(",") if d.strip()][:4]
+    if not requested:
+        raise HTTPException(
+            status_code=400, detail="Provide at least one driver_id in 'drivers'."
+        )
+
+    rows = _get_gold_rows("driver_standings", bundle_season)
+    grouped: dict[str, list[dict[str, Any]]] = {d: [] for d in requested}
+    for r in rows:
+        did = str(r.get("driver_id", "")).strip().lower()
+        yr = int(r.get("season", 0))
+        if did in grouped and from_season <= yr <= to_season:
+            grouped[did].append(r)
+
+    series: list[RivalryDriverSeries] = []
+    for did in requested:
+        d_rows = sorted(grouped[did], key=lambda item: int(item.get("season", 0)))
+        if not d_rows:
+            continue
+        series.append(
+            RivalryDriverSeries(
+                driver_id=did,
+                full_name=str(d_rows[-1].get("full_name", did)),
+                seasons=[
+                    RivalrySeasonPoint(
+                        season=int(r.get("season", 0)),
+                        standing=int(r.get("standing", 0)),
+                        total_points=float(r.get("total_points", 0.0)),
+                        points_share_pct=float(r.get("points_share_pct", 0.0)),
+                        gp_wins=int(r.get("gp_wins", 0)),
+                        gp_podiums=int(r.get("gp_podiums", 0)),
+                        is_champion=bool(r.get("is_champion", False)),
+                    )
+                    for r in d_rows
+                ],
+            )
+        )
+
+    if not series:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "No championship rivalry data found for the requested drivers/range."
+            ),
+        )
+
+    return RivalryResponse(
+        from_season=from_season,
+        to_season=to_season,
+        drivers=series,
+    )
