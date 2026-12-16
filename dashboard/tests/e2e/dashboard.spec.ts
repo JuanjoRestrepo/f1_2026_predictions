@@ -81,9 +81,39 @@ test.describe("F1 2026 Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", { name: /F1 Historical Intelligence Hub/i }),
     ).toBeVisible();
+    // Guard against internal infrastructure disclosure in public-facing UI.
+    const historyBody = await page.locator("body").innerText();
+    for (const forbidden of [
+      "main.f1_history",
+      "Unity Catalog",
+      "Databricks Lakehouse",
+      "Gold Marts",
+      "Star Schema",
+    ]) {
+      expect(historyBody).not.toContain(forbidden);
+    }
     await expect(page.locator("#back-to-main-page-button")).toBeVisible();
     await page.locator("#back-to-main-page-button").click();
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("mobile navbar keeps brand title separated from History link without overlap", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const brandBox = await page.locator("#nav-brand-title").boundingBox();
+    const historyBox = await page
+      .locator("#nav-history-hub-link")
+      .boundingBox();
+    expect(brandBox).not.toBeNull();
+    expect(historyBox).not.toBeNull();
+    if (brandBox && historyBox) {
+      expect(brandBox.x + brandBox.width).toBeLessThan(historyBox.x);
+    }
+    const homeBody = await page.locator("body").innerText();
+    expect(homeBody).not.toContain("Unity Catalog");
+    expect(homeBody).not.toContain("Star Schema");
   });
 });

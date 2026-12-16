@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy } from "lucide-react";
+import { Calendar, ChevronRight, Activity, MapPin, Clock, Trophy, History } from "lucide-react";
 import { ModelAccuracyChart } from "../components/ModelAccuracyChart";
 import { WorldCalendarMap } from "../components/WorldCalendarMap";
 import { SprintVsRacePanel } from "../components/SprintVsRacePanel";
@@ -176,23 +176,26 @@ export default function Home({
 
       {/* Navigation */}
       <nav className="border-b border-gray-800 bg-black/50 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-6 bg-f1red transform skew-x-[-15deg]"></div>
-            <span className="font-bold text-xl tracking-tight text-white">
+        <div className="max-w-7xl mx-auto px-4 min-h-16 py-2.5 sm:py-0 flex items-center justify-between gap-3">
+          <div id="nav-brand-title" className="flex items-center gap-2 shrink-0">
+            <div className="w-2 h-6 bg-f1red transform skew-x-[-15deg] shrink-0"></div>
+            <span className="font-bold text-base sm:text-xl tracking-tight text-white whitespace-nowrap">
               F1<span className="text-gray-500">2026</span> PREDICTIONS
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
+              id="nav-history-hub-link"
               href="/history"
-              className="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-gray-200 hover:text-white border border-gray-700 hover:border-f1red/60 rounded-lg text-xs font-mono uppercase tracking-wider transition"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-gray-200 hover:text-white border border-gray-700 hover:border-f1red/60 rounded-lg text-[11px] sm:text-xs font-mono uppercase tracking-wider whitespace-nowrap transition"
             >
-              History Hub (1950–2026)
+              <History size={14} className="text-f1red shrink-0" />
+              <span className="sm:hidden">History</span>
+              <span className="hidden sm:inline">History Hub (1950–2026)</span>
             </Link>
-            <div className="px-3 py-1 bg-green-500/10 text-green-500 border border-green-500/20 rounded-full text-xs font-mono flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              SYSTEM ONLINE
+            <div className="px-2.5 sm:px-3 py-1 bg-green-500/10 text-green-500 border border-green-500/20 rounded-full text-[11px] sm:text-xs font-mono flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></span>
+              <span className="hidden md:inline">SYSTEM </span>ONLINE
             </div>
           </div>
         </div>
