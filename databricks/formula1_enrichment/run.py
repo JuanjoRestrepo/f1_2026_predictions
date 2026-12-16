@@ -36,6 +36,7 @@ DEFAULT_EXPECTED_HOST = "https://dbc-10b40c30-2dab.cloud.databricks.com"
 
 # Schema-creation DDL executed before table steps (has no row count).
 SETUP_STEP = "00_setup_schema.sql"
+CONTROL_SETUP_STEP = "07_control_batch_table.sql"
 
 # Ordered list of (sql_file, table) pairs. Order matters: gold depends on silver.
 STEPS: tuple[tuple[str, str], ...] = (
@@ -295,6 +296,132 @@ def _optimize_and_audit(
         print(f"  OPTIMIZE {table}: delta_version={version} ({operation})")
 
 
+def _assert_non_empty(table: str, row_count: int) -> None:
+    """Raise if a materialized table has zero rows."""
+    if row_count <= 0:
+        raise RuntimeError(f"DQ assertion failed: {table} has 0 rows")
+
+
+def _run_incremental_season_sync(
+    client: WorkspaceClient,
+    warehouse_id: str,
+    *,
+    season: int,
+    round_number: int | None,
+    optimize: bool,
+) -> int:
+    """Incrementally merge one Jolpica season/round into ``main.f1_history``."""
+    project_root = SQL_DIR.parents[1]
+    src_dir = project_root / "src"
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+
+    from f1_predictions.databricks.incremental_merge import (
+        build_claim_batch_sql,
+        build_complete_batch_sql,
+        build_fail_batch_sql,
+        build_inline_values_merge_sql,
+        fetch_jolpica_season_bundle,
+    )
+
+    pipeline_name = "main_f1_history_incremental"
+    _execute(
+        client,
+        warehouse_id,
+        (SQL_DIR / SETUP_STEP).read_text(encoding="utf-8").strip(),
+    )
+    _execute(
+        client,
+        warehouse_id,
+        (SQL_DIR / CONTROL_SETUP_STEP).read_text(encoding="utf-8").strip(),
+    )
+
+    print(f"Fetching Jolpica-F1 bundle for season={season}, round={round_number} ...")
+    bundle = fetch_jolpica_season_bundle(season, round_number=round_number)
+    if bundle.total_rows == 0:
+        print(f"No Jolpica rows returned for season={season} round={round_number}.")
+        return 0
+
+    print(
+        f"Claiming batch {bundle.batch_id} ({bundle.total_rows} Silver rows: "
+        f"{len(bundle.races)} races, {len(bundle.results)} results, "
+        f"{len(bundle.sprints)} sprints) ..."
+    )
+    _execute(
+        client,
+        warehouse_id,
+        build_claim_batch_sql(
+            pipeline_name=pipeline_name,
+            batch_id=bundle.batch_id,
+            season=season,
+            round_number=round_number,
+            source="jolpica",
+            job_run_id="local_cli",
+        ),
+    )
+
+    entity_batches: tuple[tuple[str, tuple[dict[str, object], ...]], ...] = (
+        ("main.f1_history.silver_circuits", bundle.circuits),
+        ("main.f1_history.silver_drivers", bundle.drivers),
+        ("main.f1_history.silver_constructors", bundle.constructors),
+        ("main.f1_history.silver_races", bundle.races),
+        ("main.f1_history.silver_results", bundle.results),
+        ("main.f1_history.silver_sprints", bundle.sprints),
+    )
+
+    try:
+        chunk_size = 75
+        for table_name, rows in entity_batches:
+            if not rows:
+                continue
+            for start in range(0, len(rows), chunk_size):
+                chunk = rows[start : start + chunk_size]
+                merge_sql = build_inline_values_merge_sql(table_name, chunk)
+                _execute(client, warehouse_id, merge_sql)
+            print(f"  MERGED {len(rows):,} row(s) into {table_name}")
+
+        gold_steps = tuple((fname, tbl) for fname, tbl in STEPS if ".gold_" in tbl)
+        for filename, table in gold_steps:
+            statement = (SQL_DIR / filename).read_text(encoding="utf-8").strip()
+            print(f"Refreshing Gold {filename} ...")
+            _execute(client, warehouse_id, statement)
+            row_count = _count(client, warehouse_id, table)
+            _assert_non_empty(table, row_count)
+            if table in TABLE_PRIMARY_KEYS:
+                _assert_table_quality(
+                    client, warehouse_id, table, TABLE_PRIMARY_KEYS[table]
+                )
+            print(f"  {table}: {row_count:,} rows (DQ OK)")
+
+        if optimize:
+            gold_tables = tuple(tbl for _, tbl in gold_steps)
+            _optimize_and_audit(client, warehouse_id, gold_tables)
+
+        _execute(
+            client,
+            warehouse_id,
+            build_complete_batch_sql(
+                pipeline_name=pipeline_name,
+                batch_id=bundle.batch_id,
+                rows_processed=bundle.total_rows,
+            ),
+        )
+        print(f"Batch {bundle.batch_id} COMPLETED ({bundle.total_rows:,} rows merged).")
+    except Exception as exc:
+        _execute(
+            client,
+            warehouse_id,
+            build_fail_batch_sql(
+                pipeline_name=pipeline_name,
+                batch_id=bundle.batch_id,
+                error_message=f"{type(exc).__name__}: {exc}",
+            ),
+        )
+        raise
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Build every curated table, run DQ checks, and report row counts.
 
@@ -330,7 +457,40 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("DATABRICKS_EXPECTED_HOST", DEFAULT_EXPECTED_HOST),
         help="Expected Databricks workspace URL; aborts on mismatch.",
     )
+    parser.add_argument(
+        "--incremental-season",
+        type=int,
+        default=None,
+        help=(
+            "Incrementally MERGE a completed season (e.g. 2026 or 2027) from "
+            "Jolpica-F1 into main.f1_history.silver_* via pipeline_batch_control."
+        ),
+    )
+    parser.add_argument(
+        "--round",
+        type=int,
+        default=None,
+        help="Optional single round number when using --incremental-season.",
+    )
     args = parser.parse_args(argv)
+
+    if args.incremental_season is not None:
+        if args.dry_run:
+            print(
+                f"Dry-run incremental MERGE: season={args.incremental_season}, "
+                f"round={args.round} -> main.f1_history (via pipeline_batch_control)"
+            )
+            return 0
+        client = _build_client(profile=args.profile, expected_host=args.expected_host)
+        warehouse_id = _warehouse_id(client)
+        _ensure_running(client, warehouse_id)
+        return _run_incremental_season_sync(
+            client,
+            warehouse_id,
+            season=args.incremental_season,
+            round_number=args.round,
+            optimize=bool(args.optimize),
+        )
 
     setup_path = SQL_DIR / SETUP_STEP
     if not setup_path.exists():
@@ -352,6 +512,10 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Running {SETUP_STEP} ...")
     _execute(client, warehouse_id, setup_path.read_text(encoding="utf-8").strip())
+    control_path = SQL_DIR / CONTROL_SETUP_STEP
+    if control_path.exists():
+        print(f"Running {CONTROL_SETUP_STEP} ...")
+        _execute(client, warehouse_id, control_path.read_text(encoding="utf-8").strip())
 
     for filename, table in STEPS:
         statement = (SQL_DIR / filename).read_text(encoding="utf-8").strip()

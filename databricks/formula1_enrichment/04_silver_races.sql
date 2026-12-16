@@ -24,6 +24,9 @@ SELECT
   race_name,
   race_date,
   circuit_id,
-  ingestion_timestamp AS source_ingested_at
+  ingestion_timestamp AS source_ingested_at,
+  concat(CAST(season AS STRING), '_R', lpad(CAST(round AS STRING), 2, '0')) AS batch_id,
+  current_timestamp() AS created_at,
+  current_timestamp() AS updated_at
 FROM deduped
 WHERE rn = 1;

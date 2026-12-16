@@ -37,7 +37,10 @@ SELECT
   CASE
     WHEN d.grid > 0 AND d.positionText <> 'R' THEN d.grid - d.position
   END AS positions_gained,
-  d.ingestion_timestamp AS source_ingested_at
+  d.ingestion_timestamp AS source_ingested_at,
+  concat(CAST(d.season AS STRING), '_R', lpad(CAST(d.round AS STRING), 2, '0')) AS batch_id,
+  current_timestamp() AS created_at,
+  current_timestamp() AS updated_at
 FROM deduped AS d
 LEFT JOIN main.f1_history.silver_races AS r
   ON d.season = r.season
