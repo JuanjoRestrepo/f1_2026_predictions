@@ -79,7 +79,7 @@ test.describe("F1 2026 Dashboard E2E", () => {
 
     await page.goto("/history");
     await expect(
-      page.getByRole("heading", { name: /Formula 1 Historical Intelligence/i }),
+      page.getByRole("heading", { name: /F1 Historical Intelligence Hub/i }),
     ).toBeVisible();
     await expect(page.locator("#back-to-main-page-button")).toBeVisible();
     await page.locator("#back-to-main-page-button").click();

@@ -52,6 +52,7 @@ export default function HistoryPage({
       <nav className="border-b border-gray-800 bg-black/60 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link
+            id="back-to-main-page-button"
             href="/"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 text-sm text-gray-200 hover:text-white hover:border-f1red/60 transition"
           >
