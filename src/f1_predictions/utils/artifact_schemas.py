@@ -215,6 +215,98 @@ class TeamRadioPayload(BaseModel):
     clips: list[TeamRadioClipRow]
 
 
+class DriverStandingRow(BaseModel):
+    """Contract for one row in ``driver_standings_<season>.json``."""
+
+    season: int = Field(ge=1950)
+    standing: int = Field(ge=1)
+    driver_id: str = Field(min_length=1)
+    full_name: str = Field(min_length=1)
+    nationality: str = ""
+    driver_region: str = ""
+    primary_constructor_id: str | None = None
+    primary_constructor_name: str | None = None
+    gp_starts: int = Field(ge=0)
+    gp_wins: int = Field(ge=0)
+    gp_podiums: int = Field(ge=0)
+    gp_poles: int = Field(ge=0)
+    sprint_starts: int = Field(ge=0)
+    sprint_wins: int = Field(ge=0)
+    sprint_podiums: int = Field(ge=0)
+    total_points: float = Field(ge=0.0)
+    points_share_pct: float = Field(ge=0.0)
+    gap_to_champion: float = Field(ge=0.0)
+    is_champion: bool
+
+
+class ConstructorStandingRow(BaseModel):
+    """Contract for one row in ``constructor_standings_<season>.json``."""
+
+    season: int = Field(ge=1950)
+    standing: int = Field(ge=1)
+    constructor_id: str = Field(min_length=1)
+    constructor_name: str = Field(min_length=1)
+    nationality: str = ""
+    constructor_region: str = ""
+    gp_entries: int = Field(ge=0)
+    gp_wins: int = Field(ge=0)
+    gp_podiums: int = Field(ge=0)
+    gp_poles: int = Field(ge=0)
+    sprint_points: float = Field(ge=0.0)
+    total_points: float = Field(ge=0.0)
+    reliability_finish_rate_pct: float = Field(ge=0.0, le=100.0)
+    points_share_pct: float = Field(ge=0.0)
+    gap_to_champion: float = Field(ge=0.0)
+    is_champion: bool
+
+
+class DriverDominanceRow(BaseModel):
+    """Contract for one row in ``driver_dominance_<season>.json``."""
+
+    driver_id: str = Field(min_length=1)
+    full_name: str = Field(min_length=1)
+    nationality: str = ""
+    driver_region: str = ""
+    first_season: int = Field(ge=1950)
+    last_season: int = Field(ge=1950)
+    seasons_active: int = Field(ge=1)
+    gp_starts: int = Field(ge=0)
+    total_championships: int = Field(ge=0)
+    gp_wins: int = Field(ge=0)
+    gp_podiums: int = Field(ge=0)
+    gp_poles: int = Field(ge=0)
+    sprint_wins: int = Field(ge=0)
+    career_points: float = Field(ge=0.0)
+    win_rate_pct: float = Field(ge=0.0, le=100.0)
+    podium_rate_pct: float = Field(ge=0.0, le=100.0)
+    titles_per_season_pct: float = Field(ge=0.0, le=100.0)
+    greatness_score: int = Field(ge=0)
+    era_adjusted_dominance_index: float = Field(ge=0.0)
+
+
+class ConstructorDominanceRow(BaseModel):
+    """Contract for one row in ``constructor_dominance_<season>.json``."""
+
+    constructor_id: str = Field(min_length=1)
+    constructor_name: str = Field(min_length=1)
+    nationality: str = ""
+    constructor_region: str = ""
+    first_season: int = Field(ge=1950)
+    last_season: int = Field(ge=1950)
+    seasons_active: int = Field(ge=1)
+    gp_entries: int = Field(ge=0)
+    total_championships: int = Field(ge=0)
+    gp_wins: int = Field(ge=0)
+    gp_podiums: int = Field(ge=0)
+    gp_poles: int = Field(ge=0)
+    career_points: float = Field(ge=0.0)
+    reliability_finish_rate_pct: float = Field(ge=0.0, le=100.0)
+    win_rate_pct: float = Field(ge=0.0, le=100.0)
+    podium_rate_pct: float = Field(ge=0.0, le=100.0)
+    greatness_score: int = Field(ge=0)
+    era_adjusted_dominance_index: float = Field(ge=0.0)
+
+
 def validate_artifact_file(path: Path) -> None:
     """Validate a dashboard artifact file before uploading to S3/R2.
 
@@ -280,3 +372,27 @@ def validate_artifact_file(path: Path) -> None:
             )
         for row in payload:
             ConstructorReliabilityRow.model_validate(row)
+    elif name.startswith("driver_standings_"):
+        if not isinstance(payload, list):
+            raise ValueError(f"{path}: expected list for driver_standings artifact")
+        for row in payload:
+            DriverStandingRow.model_validate(row)
+    elif name.startswith("constructor_standings_"):
+        if not isinstance(payload, list):
+            raise ValueError(
+                f"{path}: expected list for constructor_standings artifact"
+            )
+        for row in payload:
+            ConstructorStandingRow.model_validate(row)
+    elif name.startswith("driver_dominance_"):
+        if not isinstance(payload, list):
+            raise ValueError(f"{path}: expected list for driver_dominance artifact")
+        for row in payload:
+            DriverDominanceRow.model_validate(row)
+    elif name.startswith("constructor_dominance_"):
+        if not isinstance(payload, list):
+            raise ValueError(
+                f"{path}: expected list for constructor_dominance artifact"
+            )
+        for row in payload:
+            ConstructorDominanceRow.model_validate(row)

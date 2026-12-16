@@ -117,7 +117,7 @@ def test_repository_bundle_pins_personal_workspace_host() -> None:
 @pytest.mark.unit
 def test_enrichment_targets_isolated_main_f1_history_schema() -> None:
     """All enrichment outputs live in main.f1_history to prevent course collisions."""
-    assert len(_RUNNER.STEPS) == 15
+    assert len(_RUNNER.STEPS) == 19
     for filename, table in _RUNNER.STEPS:
         assert table.startswith("main.f1_history."), table
         sql_path = _RUNNER.SQL_DIR / filename

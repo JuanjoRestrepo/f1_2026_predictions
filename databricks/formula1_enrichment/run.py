@@ -67,6 +67,22 @@ STEPS: tuple[tuple[str, str], ...] = (
         "18_gold_sprint_vs_race_summary.sql",
         "main.f1_history.gold_sprint_vs_race_summary",
     ),
+    (
+        "19_gold_driver_standings.sql",
+        "main.f1_history.gold_driver_standings",
+    ),
+    (
+        "20_gold_constructor_standings.sql",
+        "main.f1_history.gold_constructor_standings",
+    ),
+    (
+        "21_gold_driver_dominance.sql",
+        "main.f1_history.gold_driver_dominance",
+    ),
+    (
+        "22_gold_constructor_dominance.sql",
+        "main.f1_history.gold_constructor_dominance",
+    ),
 )
 
 # Primary key columns enforced by post-run DQ assertions (0 nulls, 0 duplicates).
@@ -88,6 +104,10 @@ TABLE_PRIMARY_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "main.f1_history.gold_driver_circuit_history": ("circuit_id", "driver_id"),
     "main.f1_history.gold_sprint_vs_race_summary": ("entity_type", "entity_id"),
+    "main.f1_history.gold_driver_standings": ("season", "driver_id"),
+    "main.f1_history.gold_constructor_standings": ("season", "constructor_id"),
+    "main.f1_history.gold_driver_dominance": ("driver_id",),
+    "main.f1_history.gold_constructor_dominance": ("constructor_id",),
 }
 
 ALLOWED_TABLES: frozenset[str] = frozenset(table for _, table in STEPS)

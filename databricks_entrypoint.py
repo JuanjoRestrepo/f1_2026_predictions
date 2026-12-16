@@ -1113,6 +1113,10 @@ _GOLD_HISTORY_EXPORTS: tuple[tuple[str, str], ...] = (
     ("main.f1_history.gold_driver_circuit_history", "driver_circuit_history"),
     ("main.f1_history.gold_sprint_vs_race_summary", "sprint_vs_race"),
     ("main.f1_history.gold_dim_constructors", "constructor_reliability"),
+    ("main.f1_history.gold_driver_standings", "driver_standings"),
+    ("main.f1_history.gold_constructor_standings", "constructor_standings"),
+    ("main.f1_history.gold_driver_dominance", "driver_dominance"),
+    ("main.f1_history.gold_constructor_dominance", "constructor_dominance"),
 )
 
 
