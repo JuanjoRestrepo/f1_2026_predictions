@@ -2,19 +2,21 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v7.4.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v7.4.0)
+[![Latest Release](https://img.shields.io/badge/Release-v8.0.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.0.0)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
 A production-grade, end-to-end MLOps platform designed to predict Formula 1 race dynamics across the 2026–2027 regulation era. Combines Databricks Lakehouse (Unity Catalog, Lakeflow Jobs, Medallion Star Schema, Liquid Clustering), XGBoost/LightGBM Stacking, FastAPI v1 historical endpoints, Google Gemini race narratives, and a Next.js (`pnpm`) F1 TV-inspired dashboard served 100% from cloud storage.
 
-🌐 **Live Production Dashboard**: [https://f1-2026-predictions-beta.vercel.app/](https://f1-2026-predictions-beta.vercel.app/)
+🌐 **Live Production Dashboard**: [https://f1-2026-predictions-beta.vercel.app/](https://f1-2026-predictions-beta.vercel.app/) · 📊 **1950–2026 Historical Hub**: [/history](https://f1-2026-predictions-beta.vercel.app/history)
 
-📖 **Detailed System Architecture**: Databricks Lakehouse, DLT Medallion layers, `main.f1_history` Star Schema, Quantile Regressors, FastAPI v1, and Next.js ISR architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+📖 **Detailed System Architecture**: Databricks Lakehouse, Incremental Control Plane, DLT Medallion, `main.f1_history` Star Schema (19 tables), Quantile Regressors, FastAPI v1, DABs Lakeview Dashboard, Production Genie Space, and Next.js ISR architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-🏛️ **Isolated Historical Star Schema (`main.f1_history`)**: 15 Silver/Gold Delta tables (Circuit DNA, Race + Sprint unified fact, driver circuit history, Sprint vs GP marts) with DQ assertions and Liquid Clustering in [databricks/formula1_enrichment/README.md](databricks/formula1_enrichment/README.md).
+🏛️ **Isolated Historical Star Schema (`main.f1_history`)**: 19 Silver/Gold Delta tables + stateful `pipeline_batch_control` ledger (1950–2026 FIA WDC/WCC Standings, All-Time Era-Adjusted Dominance, Circuit DNA, Sprint vs GP marts) with DQ assertions and Liquid Clustering in [databricks/formula1_enrichment/README.md](databricks/formula1_enrichment/README.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v7.4.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🤖 **Production Databricks AI/BI Genie Space**: `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`) documented in [docs/GENIE_SPACE_PRODUCTION.md](docs/GENIE_SPACE_PRODUCTION.md).
+
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.0.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -43,11 +45,20 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v7.4.0] (2026-12-14)
+## 🚀 Latest Release — [v8.0.0] (2026-12-16)
 
-> For the complete chronological trace of all releases (`v1.0.0` → `v7.4.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v8.0.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 📡 OpenF1 6-Endpoint Expansion (`v7.4.0`) & End-to-End Security Hardening (`v7.1.0`–`v7.3.0`)
+### 🏛️ Incremental Lakehouse Control Plane, FIA Historical Standings (1950–2026), `/history` Hub & DABs BI/Genie (`v8.0.0`)
+
+- **Stateful Incremental Control Plane & Monotonic Delta `MERGE` (PR #179):** Added `main.f1_history.pipeline_batch_control` (`pending | in_progress | completed | failed`, `rows_processed`, `job_run_id`, `attempt_count`, `error_message`), idempotent Jolpica-F1 → Delta `MERGE` engine (`incremental_merge.py`), `f1_2026_incremental_history_orchestrator_job` (`condition_task` + `AT_LEAST_ONE_FAILED`), `table_update` trigger on `f1_2026_history_enrichment_job` (`PAUSED` off-season), and live backfill of all **23 completed 2026 rounds** (`Batch 2026_R23 COMPLETED`, `26,902` rows across `1950–2026`).
+- **FIA-Accurate Standings & Era-Adjusted Dominance Gold Marts (PR #180):** Materialized `gold_driver_standings` (`3,131` rows), `gold_constructor_standings` (`1,107` rows, official WCC titles gated to `>= 1958`), `gold_driver_dominance` (`137` drivers), and `gold_constructor_dominance` (`58` constructors) fixing Sprint win/podium inflation and adding `era_adjusted_dominance_index` + Pydantic v2 artifact schemas.
+- **Causal Championship Momentum ML Features & Gemini Context (PR #181):** Added 6 strictly causal (`race_date < target_race_date`) `float32` championship momentum features (`driver_prior_wdc_rank`, `constructor_prior_wcc_rank`, `driver_career_titles_prior`, `driver_era_dominance_prior`, `in_season_points_gap_to_leader`, `teammate_points_ratio_prior`) in `historical_affinity.py` and enriched Gemini pre-race context with active World Champions & title gaps.
+- **FastAPI v1 Standings/Dominance/Rivalries & Next.js `/history` Hub (PR #182):** Added `GET /api/v1/standings/drivers`, `/standings/constructors`, `/dominance`, and `/rivalries`, plus the interactive 3-tab `/history` SSG page (Season Standings 1950–2026, All-Time Hall of Fame toggle, Head-to-Head Rivalry Explorer) with Playwright E2E coverage.
+- **DABs 5-Page Lakeview AI/BI Dashboard & Production Genie Space:** Version-controlled `databricks/dashboards/f1_platform_intelligence.lvdash.json` via `resources/dashboards.yml` and provisioned live Production Genie Space `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`, 9 isolated Unity Catalog tables).
+- **Cross-OS DevEx Hardening (PR #172):** Added `.gitattributes` and `scripts/check_env.py --fix` (`env_doctor.py`) for deterministic Windows/macOS `.venv` & interpreter resolution.
+
+### 📡 Previous Milestone — [v7.4.0] (2026-12-14) — OpenF1 6-Endpoint Expansion & Security Hardening
 
 - **OpenF1 Fallbacks & Pit-Wall Intelligence (`v7.4.0`):** Expanded `openf1_client.py` with proactive `<= 2.5 req/s` pacing and 6 new endpoints (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`), automatic FastF1 fallbacks in `master_pipeline.py` & `telemetry_track.py`, causal 2027 racecraft features (`features/racecraft.py`), interactive **`OvertakesRacecraft`** & **`TeamRadioPanel`** UI components (strict `livetiming.formula1.com` URL & `media-src` CSP allowlist), and **514 validated 2026 artifacts** published to `f1-dashboard`.
 

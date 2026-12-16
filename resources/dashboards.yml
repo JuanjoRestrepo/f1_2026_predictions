@@ -1,0 +1,15 @@
+# =============================================================================
+# Databricks Lakeview AI/BI Dashboards — f1_2026_predictions
+#
+# Version-controlled Lakeview dashboard deployed as code via DABs across
+# dev / staging / prod targets, backed by Serverless Starter Warehouse and
+# reading exclusively from our isolated `main.f1_history` & `main.f1_2026_prod`
+# Unity Catalog tables (zero dependency on standalone course catalogs).
+# =============================================================================
+
+resources:
+  dashboards:
+    f1_platform_intelligence_dashboard:
+      display_name: "[${bundle.target}] F1 Predictive Intelligence & Lakehouse Platform"
+      file_path: ../databricks/dashboards/f1_platform_intelligence.lvdash.json
+      warehouse_id: "0b711c5cabf4fbc6"
