@@ -1475,6 +1475,189 @@ def run_enrich() -> None:
     logger.info("ENRICH COMPLETE — executed %d SQL file(s)", len(sql_files))
 
 
+def run_detect_batch(season: int) -> None:
+    """Identify the next pending Jolpica round batch and emit Lakeflow taskValues.
+
+    Reads ``main.f1_history.pipeline_batch_control``, compares against completed
+    rounds available from Jolpica-F1 for ``season``, and publishes ``has_batch``
+    and ``batch_id`` via ``dbutils.jobs.taskValues`` for downstream
+    ``condition_task`` routing.
+    """
+    from pyspark.sql import SparkSession
+
+    from f1_predictions.databricks.incremental_merge import (
+        CONTROL_TABLE,
+        BatchControlRecord,
+        fetch_jolpica_season_bundle,
+        format_round_batch_id,
+        select_next_pending_batch,
+    )
+
+    spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+    sql_dir = PROJECT_ROOT / "databricks" / "formula1_enrichment"
+    for setup_name in ("00_setup_schema.sql", "07_control_batch_table.sql"):
+        setup_path = sql_dir / setup_name
+        if setup_path.exists():
+            spark.sql(setup_path.read_text(encoding="utf-8").strip())
+
+    bundle = fetch_jolpica_season_bundle(season)
+    available = sorted(
+        {format_round_batch_id(season, int(r["round"])) for r in bundle.results}
+    )
+
+    records: list[BatchControlRecord] = []
+    if spark.catalog.tableExists(CONTROL_TABLE):
+        rows = spark.sql(
+            f"SELECT pipeline_name, batch_id, season, round, source, status, "  # noqa: S608
+            f"COALESCE(attempt_count, 1) AS attempt_count, updated_at "
+            f"FROM {CONTROL_TABLE} WHERE pipeline_name = 'main_f1_history_incremental'"
+        ).collect()
+        for row in rows:
+            records.append(
+                BatchControlRecord(
+                    pipeline_name=str(row["pipeline_name"]),
+                    batch_id=str(row["batch_id"]),
+                    season=int(row["season"]),
+                    round_number=int(row["round"])
+                    if row["round"] is not None
+                    else None,
+                    source=str(row["source"]),
+                    status=row["status"],
+                    attempt_count=int(row["attempt_count"]),
+                    updated_at=row["updated_at"],
+                )
+            )
+
+    next_batch = select_next_pending_batch(available, records)
+    has_batch = "true" if next_batch is not None else "false"
+    logger.info(
+        "Batch detection (season=%d): available=%d, next_batch=%s",
+        season,
+        len(available),
+        next_batch,
+    )
+
+    try:
+        from pyspark.dbutils import DBUtils
+
+        dbutils = DBUtils(spark)
+        dbutils.jobs.taskValues.set(key="has_batch", value=has_batch)
+        dbutils.jobs.taskValues.set(key="batch_id", value=next_batch or "")
+    except Exception as exc:
+        logger.warning("dbutils.jobs.taskValues unavailable (%s); logged only.", exc)
+
+
+def run_enrich_incremental(
+    season: int,
+    *,
+    round_number: int | None = None,
+    batch_id: str | None = None,
+) -> None:
+    """Incrementally MERGE a completed season/round into ``main.f1_history``."""
+    from pyspark.sql import SparkSession
+
+    from f1_predictions.databricks.incremental_merge import (
+        build_claim_batch_sql,
+        build_complete_batch_sql,
+        build_fail_batch_sql,
+        build_inline_values_merge_sql,
+        fetch_jolpica_season_bundle,
+    )
+
+    spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+    sql_dir = PROJECT_ROOT / "databricks" / "formula1_enrichment"
+    for setup_name in ("00_setup_schema.sql", "07_control_batch_table.sql"):
+        setup_path = sql_dir / setup_name
+        if setup_path.exists():
+            spark.sql(setup_path.read_text(encoding="utf-8").strip())
+
+    resolved_round = round_number
+    if resolved_round is None and batch_id and "_R" in batch_id:
+        resolved_round = int(batch_id.split("_R", 1)[1])
+
+    bundle = fetch_jolpica_season_bundle(season, round_number=resolved_round)
+    effective_batch_id = batch_id or bundle.batch_id
+    pipeline_name = "main_f1_history_incremental"
+
+    spark.sql(
+        build_claim_batch_sql(
+            pipeline_name=pipeline_name,
+            batch_id=effective_batch_id,
+            season=season,
+            round_number=resolved_round,
+            source="jolpica",
+            job_run_id=os.environ.get("DATABRICKS_JOB_RUN_ID", ""),
+        )
+    )
+
+    entity_batches = (
+        ("main.f1_history.silver_circuits", bundle.circuits),
+        ("main.f1_history.silver_drivers", bundle.drivers),
+        ("main.f1_history.silver_constructors", bundle.constructors),
+        ("main.f1_history.silver_races", bundle.races),
+        ("main.f1_history.silver_results", bundle.results),
+        ("main.f1_history.silver_sprints", bundle.sprints),
+    )
+
+    try:
+        chunk_size = 75
+        for table_name, rows in entity_batches:
+            for start in range(0, len(rows), chunk_size):
+                spark.sql(
+                    build_inline_values_merge_sql(
+                        table_name, rows[start : start + chunk_size]
+                    )
+                )
+            if rows:
+                logger.info("Merged %d rows into %s", len(rows), table_name)
+
+        for sql_file in sorted(sql_dir.glob("[1-9][0-9]_gold_*.sql")):
+            logger.info("Refreshing Gold %s ...", sql_file.name)
+            spark.sql(sql_file.read_text(encoding="utf-8").strip())
+
+        spark.sql(
+            build_complete_batch_sql(
+                pipeline_name=pipeline_name,
+                batch_id=effective_batch_id,
+                rows_processed=bundle.total_rows,
+            )
+        )
+        logger.info(
+            "INCREMENTAL ENRICH COMPLETE — batch=%s, rows=%d",
+            effective_batch_id,
+            bundle.total_rows,
+        )
+    except Exception as exc:
+        spark.sql(
+            build_fail_batch_sql(
+                pipeline_name=pipeline_name,
+                batch_id=effective_batch_id,
+                error_message=f"{type(exc).__name__}: {exc}",
+            )
+        )
+        raise
+
+
+def run_fail_batch(batch_id: str) -> None:
+    """Safety cleanup task for Lakeflow ``AT_LEAST_ONE_FAILED`` branches."""
+    if not batch_id:
+        logger.info("No batch_id provided to fail-batch cleanup; skipping.")
+        return
+    from pyspark.sql import SparkSession
+
+    from f1_predictions.databricks.incremental_merge import build_fail_batch_sql
+
+    spark = SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
+    spark.sql(
+        build_fail_batch_sql(
+            pipeline_name="main_f1_history_incremental",
+            batch_id=batch_id,
+            error_message="Downstream incremental enrichment task failed in Lakeflow.",
+        )
+    )
+    logger.warning("Marked batch %s as failed in pipeline_batch_control.", batch_id)
+
+
 def run_maintain(catalog: str = CATALOG, schema: str = SCHEMA) -> None:
     """Run Delta ``OPTIMIZE``, ``VACUUM``, and ``DESCRIBE HISTORY`` audit.
 
@@ -1589,6 +1772,9 @@ def main() -> None:
             "backfill",
             "simulate",
             "enrich",
+            "detect-batch",
+            "enrich-incremental",
+            "fail-batch",
             "maintain",
         ],
         help="Execution mode: 'ingest' lands FastF1 laps in the raw_telemetry "
@@ -1693,6 +1879,11 @@ def main() -> None:
         action="store_true",
         help="For --run-mode simulate: target the next upcoming race (within 4 days).",
     )
+    parser.add_argument(
+        "--batch-id",
+        default=None,
+        help="Sortable batch ID (YYYY_RNN or YYYY_FULL) for incremental enrich.",
+    )
 
     args = parser.parse_args()
     force = _parse_force(args.force)
@@ -1709,7 +1900,16 @@ def main() -> None:
 
     if (
         not force
-        and args.run_mode not in {"backfill", "simulate", "enrich", "maintain"}
+        and args.run_mode
+        not in {
+            "backfill",
+            "simulate",
+            "enrich",
+            "detect-batch",
+            "enrich-incremental",
+            "fail-batch",
+            "maintain",
+        }
         and not is_race_window_active(args.season)
     ):
         logger.info(
@@ -1781,6 +1981,16 @@ def main() -> None:
         )
     elif args.run_mode == "enrich":
         run_enrich()
+    elif args.run_mode == "detect-batch":
+        run_detect_batch(season=args.season)
+    elif args.run_mode == "enrich-incremental":
+        run_enrich_incremental(
+            season=args.season,
+            round_number=args.round,
+            batch_id=args.batch_id,
+        )
+    elif args.run_mode == "fail-batch":
+        run_fail_batch(batch_id=args.batch_id or "")
     elif args.run_mode == "maintain":
         run_maintain(catalog=args.catalog, schema=args.schema)
 

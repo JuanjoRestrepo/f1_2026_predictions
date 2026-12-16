@@ -18,6 +18,9 @@ SELECT
   lower(trim(constructorId)) AS constructor_id,
   initcap(trim(name)) AS constructor_name,
   initcap(trim(nationality)) AS nationality,
-  ingestion_timestamp AS source_ingested_at
+  ingestion_timestamp AS source_ingested_at,
+  '2025_R24' AS batch_id,
+  current_timestamp() AS created_at,
+  current_timestamp() AS updated_at
 FROM deduped
 WHERE rn = 1;
