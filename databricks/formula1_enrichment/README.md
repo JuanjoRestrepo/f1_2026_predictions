@@ -27,6 +27,11 @@ Curated Medallion Lakehouse (Silver + Gold Star Schema + Circuit DNA + Sprint/Dr
 | Gold | `main.f1_history.gold_fact_session_results` | `CLUSTER BY (season, session_type, circuit_id)` + CDF | Unified RACE + SPRINT fact table with `is_classified` gating, `driver_age_at_race_years`, `is_home_race`, `is_home_region` |
 | Gold | `main.f1_history.gold_driver_circuit_history` | `CLUSTER BY (circuit_id, driver_id)` | Modern (2014+) driver track record per circuit with 3-letter FIA codes |
 | Gold | `main.f1_history.gold_sprint_vs_race_summary` | `CLUSTER BY (entity_type, entity_id)` | Sprint vs Grand Prix points split (2021+) for drivers & constructors |
+| Gold | `main.f1_history.gold_driver_standings` | `CLUSTER BY (season, driver_id)` + CDF | FIA-accurate WDC standings (1950–2026+; Sprint inflation fixed, `points_share_pct`, `gap_to_champion`) |
+| Gold | `main.f1_history.gold_constructor_standings` | `CLUSTER BY (season, constructor_id)` + CDF | FIA-accurate WCC standings (1950–2026+; official WCC titles gated to `season >= 1958`, reliability finish rate) |
+| Gold | `main.f1_history.gold_driver_dominance` | `CLUSTER BY (driver_id)` + CDF | All-time driver Hall of Fame (`greatness_score` + `era_adjusted_dominance_index`) |
+| Gold | `main.f1_history.gold_constructor_dominance` | `CLUSTER BY (constructor_id)` + CDF | All-time constructor Hall of Fame (`greatness_score` + `era_adjusted_dominance_index`) |
+| Control | `main.f1_history.pipeline_batch_control` | `CLUSTER BY (pipeline_name, batch_id)` + CDF | Stateful incremental batch control plane (`pending | in_progress | completed | failed`, `rows_processed`, `attempt_count`, `job_run_id`) |
 
 ## Run
 
@@ -34,8 +39,11 @@ Curated Medallion Lakehouse (Silver + Gold Star Schema + Circuit DNA + Sprint/Dr
 # Dry-run plan
 uv run python databricks/formula1_enrichment/run.py --dry-run
 
-# Materialize all tables + run DQ assertions (0 null PKs, 0 duplicate keys, rows > 0)
+# Full refresh: materialize all 19 Silver/Gold tables + DQ assertions (0 null PKs, 0 duplicate keys, rows > 0)
 uv run python databricks/formula1_enrichment/run.py --profile f1_personal --optimize
+
+# Incremental Jolpica-F1 -> Delta MERGE for a specific season (e.g. 2026 or 2027)
+uv run python databricks/formula1_enrichment/run.py --profile f1_personal --incremental-season 2026 --optimize
 ```
 
-Also governed as a DABs Lakeflow Job (`[prod] F1 History Star Schema Enrichment`) in `resources/manual_jobs.yml`.
+Also governed as DABs Lakeflow Jobs (`[prod] F1 History Star Schema Enrichment` with `table_update` trigger and `[prod] F1 Incremental History Batch Orchestrator`) in `resources/manual_jobs.yml`, and surfaced in the 5-page Lakeview AI/BI Dashboard (`resources/dashboards.yml`) and Production Genie Space (`docs/GENIE_SPACE_PRODUCTION.md`).

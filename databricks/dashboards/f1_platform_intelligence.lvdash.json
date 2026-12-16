@@ -1,0 +1,1501 @@
+{
+  "datasets": [
+    {
+      "name": "ds_wdc_standings",
+      "displayName": "WDC Standings (1950-2026)",
+      "queryLines": [
+        "SELECT season, standing, full_name, nationality, primary_constructor_name, ",
+        "       gp_starts, gp_wins, gp_podiums, sprint_wins, total_points, ",
+        "       points_share_pct, gap_to_champion\n",
+        "FROM main.f1_history.gold_driver_standings\n",
+        "ORDER BY season DESC, standing ASC\n"
+      ]
+    },
+    {
+      "name": "ds_wcc_standings",
+      "displayName": "WCC Standings (1950-2026)",
+      "queryLines": [
+        "SELECT season, standing, constructor_name, nationality, gp_entries, ",
+        "       gp_wins, gp_podiums, sprint_points, total_points, ",
+        "       reliability_finish_rate_pct, points_share_pct\n",
+        "FROM main.f1_history.gold_constructor_standings\n",
+        "ORDER BY season DESC, standing ASC\n"
+      ]
+    },
+    {
+      "name": "ds_driver_dominance",
+      "displayName": "All-Time Dominant Drivers",
+      "queryLines": [
+        "SELECT full_name, nationality, first_season, last_season, gp_starts, ",
+        "       total_championships, gp_wins, gp_podiums, win_rate_pct, ",
+        "       greatness_score, era_adjusted_dominance_index\n",
+        "FROM main.f1_history.gold_driver_dominance\n",
+        "ORDER BY greatness_score DESC\n",
+        "LIMIT 25\n"
+      ]
+    },
+    {
+      "name": "ds_constructor_dominance",
+      "displayName": "All-Time Dominant Constructors",
+      "queryLines": [
+        "SELECT constructor_name, nationality, first_season, last_season, gp_entries, ",
+        "       total_championships, gp_wins, gp_podiums, reliability_finish_rate_pct, ",
+        "       greatness_score, era_adjusted_dominance_index\n",
+        "FROM main.f1_history.gold_constructor_dominance\n",
+        "ORDER BY greatness_score DESC\n",
+        "LIMIT 20\n"
+      ]
+    },
+    {
+      "name": "ds_circuit_dna_2026",
+      "displayName": "2026 Calendar Circuit DNA",
+      "queryLines": [
+        "SELECT round, event_name, circuit_name, country, modern_dna_signature, ",
+        "       ROUND(modern_pole_win_rate * 100, 1) AS pole_win_pct, ",
+        "       ROUND(modern_dnf_rate * 100, 1) AS dnf_pct, ",
+        "       modern_top_winner_driver_name, modern_top_winner_driver_wins\n",
+        "FROM main.f1_history.gold_circuit_dna_2026\n",
+        "ORDER BY round ASC\n"
+      ]
+    },
+    {
+      "name": "ds_sprint_vs_race",
+      "displayName": "Sprint vs Grand Prix Efficiency (2021+)",
+      "queryLines": [
+        "SELECT entity_type, entity_code, entity_name, race_starts, sprint_starts, ",
+        "       race_points, sprint_points, sprint_points_share_pct, ",
+        "       sprint_wins, sprint_avg_positions_gained\n",
+        "FROM main.f1_history.gold_sprint_vs_race_summary\n",
+        "WHERE entity_type = 'driver'\n",
+        "ORDER BY sprint_points DESC\n",
+        "LIMIT 20\n"
+      ]
+    },
+    {
+      "name": "ds_telemetry_gold",
+      "displayName": "Production Telemetry Gold Features",
+      "queryLines": [
+        "SELECT Driver, COUNT(*) AS sessions_ingested, ",
+        "       ROUND(AVG(mean_pace_seconds), 3) AS avg_pace_s, ",
+        "       ROUND(MIN(fastest_lap_seconds), 3) AS best_lap_s, ",
+        "       ROUND(AVG(pace_std_seconds), 3) AS avg_pace_std_s, ",
+        "       ROUND(AVG(tyre_degradation_slope), 4) AS avg_tyre_deg_slope\n",
+        "FROM main.f1_2026_prod.driver_features_gold\n",
+        "GROUP BY Driver\n",
+        "ORDER BY avg_pace_s ASC\n"
+      ]
+    },
+    {
+      "name": "ds_driver_circuit_history",
+      "displayName": "Modern-Era Circuit Specialists (2014+)",
+      "queryLines": [
+        "SELECT circuit_id, driver_code, driver_name, starts, wins, podiums, ",
+        "       poles, avg_finish, total_points, last_season\n",
+        "FROM main.f1_history.gold_driver_circuit_history\n",
+        "WHERE wins >= 2\n",
+        "ORDER BY wins DESC, podiums DESC\n",
+        "LIMIT 30\n"
+      ]
+    },
+    {
+      "name": "ds_batch_control",
+      "displayName": "Incremental Control Plane Ledger",
+      "queryLines": [
+        "SELECT pipeline_name, batch_id, season, round, source, status, ",
+        "       COALESCE(rows_processed, 0) AS rows_processed, ",
+        "       COALESCE(attempt_count, 1) AS attempt_count, ",
+        "       job_run_id, updated_at\n",
+        "FROM main.f1_history.pipeline_batch_control\n",
+        "ORDER BY updated_at DESC, batch_id DESC\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "page_standings",
+      "displayName": "1. Championship Standings (1950-2026)",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "hdr_standings",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# FIA Championship Standings \u2014 Drivers (WDC) & Constructors (WCC)",
+                    "Source: `main.f1_history.gold_driver_standings` & `gold_constructor_standings` (Sprint inflation fixed; 1950\u20132026)."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_wdc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_wdc_standings",
+                  "fields": [
+                    {
+                      "name": "season",
+                      "expression": "`season`"
+                    },
+                    {
+                      "name": "standing",
+                      "expression": "`standing`"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    },
+                    {
+                      "name": "primary_constructor_name",
+                      "expression": "`primary_constructor_name`"
+                    },
+                    {
+                      "name": "gp_wins",
+                      "expression": "`gp_wins`"
+                    },
+                    {
+                      "name": "gp_podiums",
+                      "expression": "`gp_podiums`"
+                    },
+                    {
+                      "name": "sprint_wins",
+                      "expression": "`sprint_wins`"
+                    },
+                    {
+                      "name": "total_points",
+                      "expression": "`total_points`"
+                    },
+                    {
+                      "name": "points_share_pct",
+                      "expression": "`points_share_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "World Drivers' Championship Standings",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "season",
+                    "displayName": "Season"
+                  },
+                  {
+                    "fieldName": "standing",
+                    "displayName": "Pos"
+                  },
+                  {
+                    "fieldName": "full_name",
+                    "displayName": "Driver"
+                  },
+                  {
+                    "fieldName": "primary_constructor_name",
+                    "displayName": "Team"
+                  },
+                  {
+                    "fieldName": "gp_wins",
+                    "displayName": "GP Wins"
+                  },
+                  {
+                    "fieldName": "gp_podiums",
+                    "displayName": "Podiums"
+                  },
+                  {
+                    "fieldName": "sprint_wins",
+                    "displayName": "Sprint W"
+                  },
+                  {
+                    "fieldName": "total_points",
+                    "displayName": "Points"
+                  },
+                  {
+                    "fieldName": "points_share_pct",
+                    "displayName": "Share %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_wcc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_wcc_standings",
+                  "fields": [
+                    {
+                      "name": "season",
+                      "expression": "`season`"
+                    },
+                    {
+                      "name": "standing",
+                      "expression": "`standing`"
+                    },
+                    {
+                      "name": "constructor_name",
+                      "expression": "`constructor_name`"
+                    },
+                    {
+                      "name": "gp_wins",
+                      "expression": "`gp_wins`"
+                    },
+                    {
+                      "name": "gp_podiums",
+                      "expression": "`gp_podiums`"
+                    },
+                    {
+                      "name": "sprint_points",
+                      "expression": "`sprint_points`"
+                    },
+                    {
+                      "name": "total_points",
+                      "expression": "`total_points`"
+                    },
+                    {
+                      "name": "reliability_finish_rate_pct",
+                      "expression": "`reliability_finish_rate_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "World Constructors' Championship Standings",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "season",
+                    "displayName": "Season"
+                  },
+                  {
+                    "fieldName": "standing",
+                    "displayName": "Pos"
+                  },
+                  {
+                    "fieldName": "constructor_name",
+                    "displayName": "Constructor"
+                  },
+                  {
+                    "fieldName": "gp_wins",
+                    "displayName": "GP Wins"
+                  },
+                  {
+                    "fieldName": "gp_podiums",
+                    "displayName": "Podiums"
+                  },
+                  {
+                    "fieldName": "sprint_points",
+                    "displayName": "Sprint Pts"
+                  },
+                  {
+                    "fieldName": "total_points",
+                    "displayName": "Total Pts"
+                  },
+                  {
+                    "fieldName": "reliability_finish_rate_pct",
+                    "displayName": "Finish Rate %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "page_dominance",
+      "displayName": "2. All-Time Dominance & Hall of Fame",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "hdr_dominance",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# All-Time Dominance \u2014 Raw FIA Greatness vs Era-Adjusted Index",
+                    "Compares career volume (`greatness_score`) with calendar-normalized efficiency (`era_adjusted_dominance_index`)."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_driver_dom",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_driver_dominance",
+                  "fields": [
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    },
+                    {
+                      "name": "total_championships",
+                      "expression": "`total_championships`"
+                    },
+                    {
+                      "name": "gp_wins",
+                      "expression": "`gp_wins`"
+                    },
+                    {
+                      "name": "gp_podiums",
+                      "expression": "`gp_podiums`"
+                    },
+                    {
+                      "name": "win_rate_pct",
+                      "expression": "`win_rate_pct`"
+                    },
+                    {
+                      "name": "greatness_score",
+                      "expression": "`greatness_score`"
+                    },
+                    {
+                      "name": "era_adjusted_dominance_index",
+                      "expression": "`era_adjusted_dominance_index`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 25 All-Time Drivers",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "full_name",
+                    "displayName": "Driver"
+                  },
+                  {
+                    "fieldName": "total_championships",
+                    "displayName": "Titles"
+                  },
+                  {
+                    "fieldName": "gp_wins",
+                    "displayName": "GP Wins"
+                  },
+                  {
+                    "fieldName": "gp_podiums",
+                    "displayName": "Podiums"
+                  },
+                  {
+                    "fieldName": "win_rate_pct",
+                    "displayName": "Win %"
+                  },
+                  {
+                    "fieldName": "greatness_score",
+                    "displayName": "Greatness"
+                  },
+                  {
+                    "fieldName": "era_adjusted_dominance_index",
+                    "displayName": "Era Index"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 7,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_driver_titles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_driver_dominance",
+                  "fields": [
+                    {
+                      "name": "sum(total_championships)",
+                      "expression": "SUM(`total_championships`)"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "World Titles Distribution (Top 25 Drivers)",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(total_championships)",
+                  "displayName": "Titles",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "full_name",
+                  "displayName": "Driver",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 1,
+            "width": 5,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_driver_era",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_driver_dominance",
+                  "fields": [
+                    {
+                      "name": "era_adjusted_dominance_index",
+                      "expression": "`era_adjusted_dominance_index`"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Era-Adjusted Dominance Index (Top 25 Drivers)",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "era_adjusted_dominance_index",
+                  "displayName": "Era Index",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "full_name",
+                  "displayName": "Driver",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "era_adjusted_dominance_index",
+                  "displayName": "Era Index",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "plasma"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_constructor_greatness",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_constructor_dominance",
+                  "fields": [
+                    {
+                      "name": "greatness_score",
+                      "expression": "`greatness_score`"
+                    },
+                    {
+                      "name": "constructor_name",
+                      "expression": "`constructor_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "All-Time Constructor Greatness Score (Top 20)",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "greatness_score",
+                  "displayName": "Greatness Score",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "constructor_name",
+                  "displayName": "Constructor",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "greatness_score",
+                  "displayName": "Greatness Score",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "plasma"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "page_circuit_dna",
+      "displayName": "3. Circuit DNA & Sprint Intelligence",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "hdr_circuit",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# 2026 Calendar Circuit DNA & Sprint Specialization (2021+)",
+                    "Hybrid-era overtaking & attrition signatures alongside Sprint-era driver efficiency."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_circuit_dna",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_circuit_dna_2026",
+                  "fields": [
+                    {
+                      "name": "round",
+                      "expression": "`round`"
+                    },
+                    {
+                      "name": "event_name",
+                      "expression": "`event_name`"
+                    },
+                    {
+                      "name": "circuit_name",
+                      "expression": "`circuit_name`"
+                    },
+                    {
+                      "name": "modern_dna_signature",
+                      "expression": "`modern_dna_signature`"
+                    },
+                    {
+                      "name": "pole_win_pct",
+                      "expression": "`pole_win_pct`"
+                    },
+                    {
+                      "name": "dnf_pct",
+                      "expression": "`dnf_pct`"
+                    },
+                    {
+                      "name": "modern_top_winner_driver_name",
+                      "expression": "`modern_top_winner_driver_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "2026 Calendar Circuit DNA Signatures",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "round",
+                    "displayName": "R"
+                  },
+                  {
+                    "fieldName": "event_name",
+                    "displayName": "Grand Prix"
+                  },
+                  {
+                    "fieldName": "circuit_name",
+                    "displayName": "Circuit"
+                  },
+                  {
+                    "fieldName": "modern_dna_signature",
+                    "displayName": "DNA Signature"
+                  },
+                  {
+                    "fieldName": "pole_win_pct",
+                    "displayName": "Pole\u2192Win %"
+                  },
+                  {
+                    "fieldName": "dnf_pct",
+                    "displayName": "DNF %"
+                  },
+                  {
+                    "fieldName": "modern_top_winner_driver_name",
+                    "displayName": "Modern King"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_pole_win",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_circuit_dna_2026",
+                  "fields": [
+                    {
+                      "name": "pole_win_pct",
+                      "expression": "`pole_win_pct`"
+                    },
+                    {
+                      "name": "event_name",
+                      "expression": "`event_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Pole-to-Win Conversion % by 2026 Circuit",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "pole_win_pct",
+                  "displayName": "Pole\u2192Win %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "event_name",
+                  "displayName": "Grand Prix",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "pole_win_pct",
+                  "displayName": "Pole\u2192Win %",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "plasma"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_sprint_pts",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sprint_vs_race",
+                  "fields": [
+                    {
+                      "name": "sprint_points",
+                      "expression": "`sprint_points`"
+                    },
+                    {
+                      "name": "entity_name",
+                      "expression": "`entity_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top Sprint Points Scorers (2021+ Era)",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "sprint_points",
+                  "displayName": "Sprint Points",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "entity_name",
+                  "displayName": "Driver",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "sprint_points",
+                  "displayName": "Sprint Points",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "plasma"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "page_telemetry_mlops",
+      "displayName": "4. Telemetry & MLOps Gold Features",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "hdr_telemetry",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Production Telemetry Gold Layer & Circuit Specialists",
+                    "Live Lakeflow DLT Gold aggregates (`main.f1_2026_prod.driver_features_gold`) feeding Unity Catalog `@champion`."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_telemetry_gold",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_telemetry_gold",
+                  "fields": [
+                    {
+                      "name": "Driver",
+                      "expression": "`Driver`"
+                    },
+                    {
+                      "name": "sessions_ingested",
+                      "expression": "`sessions_ingested`"
+                    },
+                    {
+                      "name": "avg_pace_s",
+                      "expression": "`avg_pace_s`"
+                    },
+                    {
+                      "name": "best_lap_s",
+                      "expression": "`best_lap_s`"
+                    },
+                    {
+                      "name": "avg_pace_std_s",
+                      "expression": "`avg_pace_std_s`"
+                    },
+                    {
+                      "name": "avg_tyre_deg_slope",
+                      "expression": "`avg_tyre_deg_slope`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "2026 Production Driver Pace & Tyre Degradation Features",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "Driver",
+                    "displayName": "Driver"
+                  },
+                  {
+                    "fieldName": "sessions_ingested",
+                    "displayName": "Sessions"
+                  },
+                  {
+                    "fieldName": "avg_pace_s",
+                    "displayName": "Mean Pace (s)"
+                  },
+                  {
+                    "fieldName": "best_lap_s",
+                    "displayName": "Best Lap (s)"
+                  },
+                  {
+                    "fieldName": "avg_pace_std_s",
+                    "displayName": "Pace Std (s)"
+                  },
+                  {
+                    "fieldName": "avg_tyre_deg_slope",
+                    "displayName": "Tyre Deg Slope"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_specialists",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_driver_circuit_history",
+                  "fields": [
+                    {
+                      "name": "circuit_id",
+                      "expression": "`circuit_id`"
+                    },
+                    {
+                      "name": "driver_code",
+                      "expression": "`driver_code`"
+                    },
+                    {
+                      "name": "driver_name",
+                      "expression": "`driver_name`"
+                    },
+                    {
+                      "name": "starts",
+                      "expression": "`starts`"
+                    },
+                    {
+                      "name": "wins",
+                      "expression": "`wins`"
+                    },
+                    {
+                      "name": "podiums",
+                      "expression": "`podiums`"
+                    },
+                    {
+                      "name": "avg_finish",
+                      "expression": "`avg_finish`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Modern-Era Multi-Time Circuit Winners (2014+)",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "circuit_id",
+                    "displayName": "Circuit"
+                  },
+                  {
+                    "fieldName": "driver_code",
+                    "displayName": "Code"
+                  },
+                  {
+                    "fieldName": "driver_name",
+                    "displayName": "Driver"
+                  },
+                  {
+                    "fieldName": "starts",
+                    "displayName": "Starts"
+                  },
+                  {
+                    "fieldName": "wins",
+                    "displayName": "Wins"
+                  },
+                  {
+                    "fieldName": "podiums",
+                    "displayName": "Podiums"
+                  },
+                  {
+                    "fieldName": "avg_finish",
+                    "displayName": "Avg Finish"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "page_control_plane",
+      "displayName": "5. Incremental Control Plane & Batch Health",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "hdr_control",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Stateful Incremental Batch Control Plane (`pipeline_batch_control`)",
+                    "Audit ledger of monotonic Delta `MERGE` ingestion runs (`pending | in_progress | completed | failed`)."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tbl_batches",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_batch_control",
+                  "fields": [
+                    {
+                      "name": "pipeline_name",
+                      "expression": "`pipeline_name`"
+                    },
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "season",
+                      "expression": "`season`"
+                    },
+                    {
+                      "name": "round",
+                      "expression": "`round`"
+                    },
+                    {
+                      "name": "source",
+                      "expression": "`source`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "rows_processed",
+                      "expression": "`rows_processed`"
+                    },
+                    {
+                      "name": "attempt_count",
+                      "expression": "`attempt_count`"
+                    },
+                    {
+                      "name": "updated_at",
+                      "expression": "`updated_at`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Incremental Batch Execution Ledger",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "pipeline_name",
+                    "displayName": "Pipeline"
+                  },
+                  {
+                    "fieldName": "batch_id",
+                    "displayName": "Batch ID"
+                  },
+                  {
+                    "fieldName": "season",
+                    "displayName": "Season"
+                  },
+                  {
+                    "fieldName": "round",
+                    "displayName": "Round"
+                  },
+                  {
+                    "fieldName": "source",
+                    "displayName": "Source"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "rows_processed",
+                    "displayName": "Rows"
+                  },
+                  {
+                    "fieldName": "attempt_count",
+                    "displayName": "Attempts"
+                  },
+                  {
+                    "fieldName": "updated_at",
+                    "displayName": "Updated UTC"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_batch_rows",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_batch_control",
+                  "fields": [
+                    {
+                      "name": "rows_processed",
+                      "expression": "`rows_processed`"
+                    },
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Silver Rows Processed per Incremental Batch",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "rows_processed",
+                  "displayName": "Rows Processed",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "batch_id",
+                  "displayName": "Batch ID",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "rows_processed",
+                  "displayName": "Rows Processed",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "plasma"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 7,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_batch_status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_batch_control",
+                  "fields": [
+                    {
+                      "name": "sum(rows_processed)",
+                      "expression": "SUM(`rows_processed`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Rows by Batch Status",
+                  "fields": []
+                }
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(rows_processed)",
+                  "displayName": "Rows",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "status",
+                  "displayName": "Status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 7,
+            "width": 5,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

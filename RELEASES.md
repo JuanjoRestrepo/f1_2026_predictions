@@ -55,7 +55,19 @@
 | `v7.1.0` | 2026-12-13 | `4279e10` | OWASP Top 10 / API Top 10 hardening (Zip Slip, FastAPI bounds/auth, Markdown XSS, CSP, Gitleaks & pnpm audit) |
 | `v7.2.0` | 2026-12-13 | `659615f` | MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync |
 | `v7.3.0` | 2026-12-13 | `2f5b73a` | Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow |
-| **`v7.4.0`** | **2026-12-14** | _HEAD_ | **OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI** |
+| `v7.4.0` | 2026-12-14 | `daf9203` | OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI |
+| **`v8.0.0`** | **2026-12-16** | _HEAD_ | **Incremental Control Plane & Monotonic `MERGE`, FIA 1950–2026 Standings/Dominance Marts, Causal Momentum Features, FastAPI v1 + `/history` Hub, DABs Lakeview Dashboard & Production Genie Space** |
+
+---
+
+## [v8.0.0] - 2026-12-16
+### 🏛️ Incremental Lakehouse Control Plane, FIA Historical Standings (1950–2026), `/history` Hub & DABs AI/BI
+- **Incremental Control Plane & 2026 Backfill (PR #179):** Added `main.f1_history.pipeline_batch_control` (`pending | in_progress | completed | failed`), idempotent Jolpica-F1 → Delta `MERGE` (`incremental_merge.py`), `f1_2026_incremental_history_orchestrator_job` (`condition_task` + `AT_LEAST_ONE_FAILED`), `table_update` trigger on `f1_2026_history_enrichment_job` (`PAUSED` off-season), and live 23-round 2026 backfill (`26,902` rows spanning `1950–2026`).
+- **FIA Standings & Era-Adjusted Dominance Gold Marts (PR #180):** Materialized `gold_driver_standings` (`3,131` rows), `gold_constructor_standings` (`1,107` rows, official WCC titles `>= 1958`), `gold_driver_dominance` (`137` drivers), and `gold_constructor_dominance` (`58` constructors) with Pydantic v2 artifact schemas and DQ assertions.
+- **Causal Championship Momentum ML Features (PR #181):** Added 6 strictly causal (`race_date < target_race_date`) `float32` championship momentum features in `historical_affinity.py` + enriched Gemini pre-race World Champion & title-gap context.
+- **FastAPI v1 & Next.js `/history` Hub (PR #182):** Added `GET /api/v1/standings/drivers`, `/standings/constructors`, `/dominance`, and `/rivalries`, plus interactive 3-tab `/history` SSG page (Season Standings 1950–2026, All-Time Hall of Fame, Head-to-Head Rivalries) with Playwright E2E coverage.
+- **DABs 5-Page Lakeview Dashboard & Production Genie Space:** Added `resources/dashboards.yml` + `databricks/dashboards/f1_platform_intelligence.lvdash.json` and provisioned live Production Genie Space `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`, documented in `docs/GENIE_SPACE_PRODUCTION.md`).
+- **Cross-OS DevEx Hardening (PR #172):** Added `.gitattributes` and `scripts/check_env.py --fix` (`env_doctor.py`).
 
 ---
 

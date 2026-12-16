@@ -336,5 +336,10 @@ def test_repository_bundle_is_valid() -> None:
     report = validate(REPO_ROOT)
 
     assert report.ok, _messages(report)
-    assert report.resource_counts == {"jobs": 8, "pipelines": 1, "volumes": 3}
+    assert report.resource_counts == {
+        "dashboards": 1,
+        "jobs": 8,
+        "pipelines": 1,
+        "volumes": 3,
+    }
     assert report.tasks == 23

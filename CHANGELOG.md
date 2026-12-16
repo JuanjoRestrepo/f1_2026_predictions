@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-16
+
+### Added
+- **Stateful Incremental Control Plane & Monotonic Delta `MERGE` (PR #179)**:
+  - Added `databricks/formula1_enrichment/07_control_batch_table.sql` (`main.f1_history.pipeline_batch_control` with single canonical `status`: `pending | in_progress | completed | failed`, `rows_processed`, `job_run_id`, `attempt_count`, `error_message`) and audit columns (`batch_id`, `created_at`, `updated_at`) across all 6 Silver tables (`01`–`06`).
+  - Added `src/f1_predictions/databricks/incremental_merge.py` (strictly typed, allowlisted Delta `MERGE` builder, 0 Bandit/CodeQL issues) and unit tests (`tests/unit/test_incremental_merge.py`).
+  - Wired `--incremental-season` in `databricks/formula1_enrichment/run.py`, `--run-mode {detect-batch, enrich-incremental, fail-batch}` in `databricks_entrypoint.py`, `table_update` trigger on `f1_2026_history_enrichment_job`, and `f1_2026_incremental_history_orchestrator_job` (`condition_task` + `AT_LEAST_ONE_FAILED`, `PAUSED` off-season) in `resources/manual_jobs.yml`.
+  - Backfilled all **23 completed 2026 rounds** live from Jolpica-F1 (`Batch 2026_R23 COMPLETED`, `733` Silver rows → `26,902` rows in `gold_fact_session_results` spanning `1950–2026`).
+- **FIA-Accurate Championship Standings & Era-Adjusted Dominance Marts (PR #180)**:
+  - Added `19_gold_driver_standings.sql` (`3,131` rows), `20_gold_constructor_standings.sql` (`1,107` rows, official WCC titles gated to `season >= 1958`), `21_gold_driver_dominance.sql` (`137` drivers), and `22_gold_constructor_dominance.sql` (`58` constructors) with Liquid Clustering, Delta CDF, and DQ assertions.
+  - Fixed Sprint-session inflation on Grand Prix `gp_starts`/`gp_wins`/`gp_podiums` while preserving FIA combined `total_points`, and added `era_adjusted_dominance_index`.
+  - Added 4 Pydantic v2 export schemas in `src/f1_predictions/utils/artifact_schemas.py` and wired all 4 JSON marts into `_GOLD_HISTORY_EXPORTS` (`databricks_entrypoint.py`).
+- **Causal Championship Momentum ML Features & Gemini Context (PR #181)**:
+  - Added `CHAMPIONSHIP_MOMENTUM_FEATURES` (6 strictly causal `float32` features: `driver_prior_wdc_rank`, `constructor_prior_wcc_rank`, `driver_career_titles_prior`, `driver_era_dominance_prior`, `in_season_points_gap_to_leader`, `teammate_points_ratio_prior`) via `add_championship_momentum_features()` in `src/f1_predictions/features/historical_affinity.py` with temporal leakage firewall tests.
+  - Enriched `build_gemini_affinity_context()` with active World Champions on the grid and live title-battle points gaps.
+- **FastAPI v1 Standings/Dominance/Rivalries & Next.js `/history` Hub (PR #182)**:
+  - Added `GET /api/v1/standings/drivers`, `GET /api/v1/standings/constructors`, `GET /api/v1/dominance`, and `GET /api/v1/rivalries` in `src/f1_predictions/api/history_router.py` with compile-time artifact allowlists and full unit tests.
+  - Created interactive 3-tab SSG route `/history` (`dashboard/src/pages/history.tsx` + `HistoricalAnalyticsHub.tsx`: Season Standings 1950–2026, All-Time Hall of Fame Greatness vs Era-Adjusted Index, Head-to-Head Rivalry Explorer), top-navbar navigation link on `index.tsx`, `#back-to-main-page-button`, and Playwright E2E coverage.
+- **DABs 5-Page Lakeview AI/BI Dashboard & Production Genie Space**:
+  - Added version-controlled 5-page Lakeview dashboard `databricks/dashboards/f1_platform_intelligence.lvdash.json` managed via `resources/dashboards.yml` (`1` dashboard, `8` jobs, `1` pipeline, `3` volumes, `23` tasks).
+  - Provisioned isolated Production Genie Space `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`, 9 Unity Catalog tables, FIA glossary, live-verified) documented in `docs/GENIE_SPACE_PRODUCTION.md`.
+- **Cross-OS Environment Hardening (PR #172)**:
+  - Added `.gitattributes` and `src/f1_predictions/utils/env_doctor.py` + `scripts/check_env.py --fix` for deterministic Windows/macOS `.venv` resolution.
+
 ## [7.4.0] - 2026-12-14
 
 ### Added
