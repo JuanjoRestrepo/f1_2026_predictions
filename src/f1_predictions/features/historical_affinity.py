@@ -49,6 +49,22 @@ HISTORICAL_AFFINITY_FEATURES: Final[tuple[str, ...]] = (
     "is_home_region",
 )
 
+# Ordered tuple of 6 strictly causal championship momentum & dominance features
+# produced by ``add_championship_momentum_features`` (Workstream C / v8.0.0).
+CHAMPIONSHIP_MOMENTUM_FEATURES: Final[tuple[str, ...]] = (
+    "driver_prior_wdc_rank",
+    "constructor_prior_wcc_rank",
+    "driver_career_titles_prior",
+    "driver_era_dominance_prior",
+    "in_season_points_gap_to_leader",
+    "teammate_points_ratio_prior",
+)
+
+_DEFAULT_WDC_RANK: Final[float] = 12.0
+_DEFAULT_WCC_RANK: Final[float] = 6.0
+_TEAMMATE_RATIO_PRIOR_NUM: Final[float] = 5.0
+_TEAMMATE_RATIO_PRIOR_DENOM: Final[float] = 10.0
+
 # Bayesian shrinkage priors chosen so rookies / first-time circuit entrants
 # smoothly revert toward modern F1 grid baselines rather than extreme 0/1 values.
 _DEFAULT_GRID_AGE_YEARS: Final[float] = 26.5
@@ -425,6 +441,249 @@ def add_historical_affinity_features(
     return result
 
 
+def add_championship_momentum_features(
+    df: pd.DataFrame,
+    race_context: RaceContext,
+    driver_standings: pd.DataFrame | None = None,
+    constructor_standings: pd.DataFrame | None = None,
+    fact_history: pd.DataFrame | None = None,
+    *,
+    driver_col: str = "driver_id",
+    constructor_col: str = "constructor_id",
+) -> pd.DataFrame:
+    """Append 6 strictly causal championship momentum & dominance features.
+
+    Enforces two independent temporal firewalls so zero future information can
+    ever leak into model training or pre-race inference:
+      1. Season-level standings & career titles filter ``season < target_season``.
+      2. In-season title gap & teammate points ratio filter
+         ``season == target_season AND race_date < target_race_date``.
+
+    Args:
+        df: Target race/lap feature DataFrame containing driver and constructor
+            identifiers.
+        race_context: Target race metadata (``target_race_date`` defines the
+            causal cutoff).
+        driver_standings: Optional ``main.f1_history.gold_driver_standings``
+            DataFrame.
+        constructor_standings: Optional
+            ``main.f1_history.gold_constructor_standings`` DataFrame.
+        fact_history: Optional ``main.f1_history.gold_fact_session_results``
+            DataFrame for strictly prior in-season points accumulation.
+        driver_col: Driver identifier column in ``df``.
+        constructor_col: Constructor identifier column in ``df``.
+
+    Returns:
+        Copy of ``df`` with all 6 :data:`CHAMPIONSHIP_MOMENTUM_FEATURES`
+        appended as finite ``float32`` columns.
+
+    Raises:
+        TypeError: If ``df`` is not a ``pd.DataFrame``.
+    """
+    if not isinstance(df, pd.DataFrame):
+        msg = f"Expected df to be pd.DataFrame, got {type(df).__name__}"
+        raise TypeError(msg)
+
+    result = df.copy()
+    result["driver_prior_wdc_rank"] = np.float32(_DEFAULT_WDC_RANK)
+    result["constructor_prior_wcc_rank"] = np.float32(_DEFAULT_WCC_RANK)
+    result["driver_career_titles_prior"] = np.float32(0.0)
+    result["driver_era_dominance_prior"] = np.float32(0.0)
+    result["in_season_points_gap_to_leader"] = np.float32(0.0)
+    result["teammate_points_ratio_prior"] = np.float32(0.5)
+
+    if result.empty:
+        return result
+
+    resolved_drv_col = (
+        driver_col
+        if driver_col in result.columns
+        else ("Driver" if "Driver" in result.columns else None)
+    )
+    resolved_ctor_col = (
+        constructor_col
+        if constructor_col in result.columns
+        else ("Team" if "Team" in result.columns else None)
+    )
+    if resolved_drv_col is None:
+        return result
+
+    target_ts = _to_timestamp(race_context.target_race_date)
+    target_season = int(target_ts.year)
+    driver_keys = _normalize_key(result[resolved_drv_col])
+    ctor_keys = (
+        _normalize_key(result[resolved_ctor_col])
+        if resolved_ctor_col is not None
+        else pd.Series("", index=result.index)
+    )
+
+    # 1. Strictly prior-season WDC rank, career titles & era-adjusted dominance
+    if (
+        driver_standings is not None
+        and not driver_standings.empty
+        and {"season", "driver_id"}.issubset(driver_standings.columns)
+    ):
+        prior_ds = driver_standings.loc[
+            pd.to_numeric(driver_standings["season"], errors="coerce") < target_season
+        ].copy()
+        if not prior_ds.empty:
+            prior_ds["_drv_key"] = _normalize_key(prior_ds["driver_id"])
+            if "standing" in prior_ds.columns:
+                latest_rows = prior_ds.sort_values("season").drop_duplicates(
+                    subset=["_drv_key"], keep="last"
+                )
+                rank_map = (
+                    latest_rows.set_index("_drv_key")["standing"]
+                    .astype(float)
+                    .to_dict()
+                )
+                result["driver_prior_wdc_rank"] = (
+                    driver_keys.map(rank_map)
+                    .fillna(_DEFAULT_WDC_RANK)
+                    .astype("float32")
+                )
+
+            if "is_champion" in prior_ds.columns:
+                titles_series = (
+                    prior_ds.groupby("_drv_key")["is_champion"].sum().astype(float)
+                )
+                result["driver_career_titles_prior"] = (
+                    driver_keys.map(titles_series.to_dict())
+                    .fillna(0.0)
+                    .astype("float32")
+                )
+
+            # Causal era-adjusted dominance computed exclusively on season < target
+            gp_starts = (
+                prior_ds.groupby("_drv_key")["gp_starts"].sum()
+                if "gp_starts" in prior_ds.columns
+                else pd.Series(dtype=float)
+            )
+            gp_wins = (
+                prior_ds.groupby("_drv_key")["gp_wins"].sum()
+                if "gp_wins" in prior_ds.columns
+                else pd.Series(dtype=float)
+            )
+            gp_podiums = (
+                prior_ds.groupby("_drv_key")["gp_podiums"].sum()
+                if "gp_podiums" in prior_ds.columns
+                else pd.Series(dtype=float)
+            )
+            seasons_cnt = prior_ds.groupby("_drv_key")["season"].nunique()
+            avg_share = (
+                prior_ds.groupby("_drv_key")["points_share_pct"].mean()
+                if "points_share_pct" in prior_ds.columns
+                else pd.Series(0.0, index=seasons_cnt.index)
+            )
+            titles_cnt = (
+                prior_ds.groupby("_drv_key")["is_champion"].sum()
+                if "is_champion" in prior_ds.columns
+                else pd.Series(0.0, index=seasons_cnt.index)
+            )
+            if not gp_starts.empty:
+                dom_map: dict[str, float] = {}
+                for drv, starts_val in gp_starts.items():
+                    s_f = float(starts_val)
+                    w_rate = (
+                        100.0 * float(gp_wins.get(drv, 0.0)) / s_f if s_f > 0 else 0.0
+                    )
+                    p_rate = (
+                        100.0 * float(gp_podiums.get(drv, 0.0)) / s_f
+                        if s_f > 0
+                        else 0.0
+                    )
+                    n_seasons = max(float(seasons_cnt.get(drv, 1.0)), 1.0)
+                    t_rate = 100.0 * float(titles_cnt.get(drv, 0.0)) / n_seasons
+                    share = float(avg_share.get(drv, 0.0))
+                    dom_map[str(drv)] = round(
+                        w_rate * 1.5 + p_rate * 0.5 + t_rate * 1.2 + share, 2
+                    )
+                result["driver_era_dominance_prior"] = (
+                    driver_keys.map(dom_map).fillna(0.0).astype("float32")
+                )
+
+    # 2. Strictly prior-season WCC constructor rank
+    if (
+        constructor_standings is not None
+        and not constructor_standings.empty
+        and resolved_ctor_col is not None
+        and {"season", "constructor_id", "standing"}.issubset(
+            constructor_standings.columns
+        )
+    ):
+        prior_cs = constructor_standings.loc[
+            pd.to_numeric(constructor_standings["season"], errors="coerce")
+            < target_season
+        ].copy()
+        if not prior_cs.empty:
+            prior_cs["_ctor_key"] = _normalize_key(prior_cs["constructor_id"])
+            latest_cs = prior_cs.sort_values("season").drop_duplicates(
+                subset=["_ctor_key"], keep="last"
+            )
+            wcc_map = (
+                latest_cs.set_index("_ctor_key")["standing"].astype(float).to_dict()
+            )
+            result["constructor_prior_wcc_rank"] = (
+                ctor_keys.map(wcc_map).fillna(_DEFAULT_WCC_RANK).astype("float32")
+            )
+
+    # 3. Strictly prior in-season title gap & Bayesian teammate points share
+    if fact_history is not None and not fact_history.empty:
+        prior_fact = _filter_strictly_prior(fact_history, target_ts)
+        if not prior_fact.empty and "season" in prior_fact.columns:
+            in_season = prior_fact.loc[
+                pd.to_numeric(prior_fact["season"], errors="coerce") == target_season
+            ].copy()
+            if (
+                not in_season.empty
+                and "driver_id" in in_season.columns
+                and "points" in in_season.columns
+            ):
+                in_season["_drv_key"] = _normalize_key(in_season["driver_id"])
+                drv_pts = (
+                    in_season.groupby("_drv_key")["points"]
+                    .sum()
+                    .fillna(0.0)
+                    .astype(float)
+                )
+                if not drv_pts.empty:
+                    leader_pts = float(drv_pts.max())
+                    gap_map = {
+                        str(drv): max(0.0, leader_pts - float(pts))
+                        for drv, pts in drv_pts.items()
+                    }
+                    result["in_season_points_gap_to_leader"] = (
+                        driver_keys.map(gap_map).fillna(leader_pts).astype("float32")
+                    )
+
+                if "constructor_id" in in_season.columns:
+                    in_season["_ctor_key"] = _normalize_key(in_season["constructor_id"])
+                    team_pts = (
+                        in_season.groupby("_ctor_key")["points"]
+                        .sum()
+                        .fillna(0.0)
+                        .astype(float)
+                    )
+                    ratios: list[float] = []
+                    for d_key, c_key in zip(driver_keys, ctor_keys, strict=True):
+                        d_p = float(drv_pts.get(d_key, 0.0))
+                        t_p = float(team_pts.get(c_key, 0.0))
+                        ratio = (d_p + _TEAMMATE_RATIO_PRIOR_NUM) / (
+                            max(t_p, d_p) + _TEAMMATE_RATIO_PRIOR_DENOM
+                        )
+                        ratios.append(min(max(ratio, 0.0), 1.0))
+                    result["teammate_points_ratio_prior"] = np.asarray(
+                        ratios, dtype=np.float32
+                    )
+
+    logger.info(
+        "Added %d causal championship momentum features for season=%d",
+        len(CHAMPIONSHIP_MOMENTUM_FEATURES),
+        target_season,
+    )
+    return result
+
+
 def build_gemini_affinity_context(
     enriched_df: pd.DataFrame,
     race_context: RaceContext,
@@ -476,5 +735,28 @@ def build_gemini_affinity_context(
             for _, row in top_affinity.iterrows()
         )
         lines.append(f"- **Top prior circuit podium affinity:** {formatted}")
+
+    if "driver_career_titles_prior" in unique.columns:
+        champs = unique.loc[unique["driver_career_titles_prior"] >= 1.0].sort_values(
+            "driver_career_titles_prior", ascending=False
+        )
+        if not champs.empty:
+            champ_str = ", ".join(
+                f"{row[driver_col]} ({int(row['driver_career_titles_prior'])}x WDC)"
+                for _, row in champs.iterrows()
+            )
+            lines.append(f"- **World Champions on grid:** {champ_str}")
+
+    if "in_season_points_gap_to_leader" in unique.columns:
+        contenders = unique.sort_values("in_season_points_gap_to_leader").head(3)
+        if float(contenders["in_season_points_gap_to_leader"].max()) > 0.0:
+            parts: list[str] = []
+            for _, row in contenders.iterrows():
+                gap_val = float(row["in_season_points_gap_to_leader"])
+                label = "Leader" if gap_val == 0.0 else f"-{gap_val:.0f} pts"
+                parts.append(f"{row[driver_col]} ({label})")
+            lines.append(
+                f"- **Championship battle entering weekend:** {', '.join(parts)}"
+            )
 
     return "\n".join(lines)

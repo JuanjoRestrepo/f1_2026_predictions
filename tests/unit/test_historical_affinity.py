@@ -9,8 +9,10 @@ import pandas as pd
 import pytest
 
 from f1_predictions.features.historical_affinity import (
+    CHAMPIONSHIP_MOMENTUM_FEATURES,
     HISTORICAL_AFFINITY_FEATURES,
     RaceContext,
+    add_championship_momentum_features,
     add_historical_affinity_features,
     build_gemini_affinity_context,
 )
@@ -262,3 +264,151 @@ def test_rejects_non_dataframe_input() -> None:
         add_historical_affinity_features(  # type: ignore[arg-type]
             [{"driver_id": "ant"}], ctx
         )
+    with pytest.raises(TypeError, match=r"Expected df to be pd\.DataFrame"):
+        add_championship_momentum_features(  # type: ignore[arg-type]
+            [{"driver_id": "ant"}], ctx
+        )
+
+
+@pytest.mark.unit
+def test_championship_momentum_features_are_strictly_causal() -> None:
+    """Future seasons and future/same-day rounds must have zero effect on features."""
+    ctx = RaceContext(target_race_date=date(2027, 5, 2), circuit_id="miami")
+    grid = pd.DataFrame(
+        [
+            {"driver_id": "max_verstappen", "constructor_id": "red_bull"},
+            {"driver_id": "hamilton", "constructor_id": "ferrari"},
+            {"driver_id": "antonelli", "constructor_id": "mercedes"},
+        ]
+    )
+
+    driver_standings = pd.DataFrame(
+        [
+            # Strictly prior season (2026) — VALID
+            {
+                "season": 2026,
+                "driver_id": "max_verstappen",
+                "standing": 1,
+                "is_champion": True,
+                "gp_starts": 23,
+                "gp_wins": 10,
+                "gp_podiums": 16,
+                "points_share_pct": 19.0,
+            },
+            {
+                "season": 2026,
+                "driver_id": "hamilton",
+                "standing": 3,
+                "is_champion": False,
+                "gp_starts": 23,
+                "gp_wins": 3,
+                "gp_podiums": 9,
+                "points_share_pct": 12.0,
+            },
+            # Prior title for Hamilton (2020) — VALID
+            {
+                "season": 2020,
+                "driver_id": "hamilton",
+                "standing": 1,
+                "is_champion": True,
+                "gp_starts": 16,
+                "gp_wins": 11,
+                "gp_podiums": 14,
+                "points_share_pct": 21.0,
+            },
+            # Target-year / future rows — MUST BE EXCLUDED (leakage firewall)
+            {
+                "season": 2027,
+                "driver_id": "antonelli",
+                "standing": 1,
+                "is_champion": True,
+                "gp_starts": 24,
+                "gp_wins": 20,
+                "gp_podiums": 24,
+                "points_share_pct": 40.0,
+            },
+        ]
+    )
+    constructor_standings = pd.DataFrame(
+        [
+            {"season": 2026, "constructor_id": "red_bull", "standing": 1},
+            {"season": 2026, "constructor_id": "ferrari", "standing": 2},
+            {"season": 2027, "constructor_id": "mercedes", "standing": 1},  # future!
+        ]
+    )
+    fact_history = pd.DataFrame(
+        [
+            # 2027 R1 (strictly prior to 2027-05-02) — VALID
+            {
+                "season": 2027,
+                "round": 1,
+                "race_date": "2027-03-07",
+                "driver_id": "max_verstappen",
+                "constructor_id": "red_bull",
+                "points": 25.0,
+            },
+            {
+                "season": 2027,
+                "round": 1,
+                "race_date": "2027-03-07",
+                "driver_id": "hamilton",
+                "constructor_id": "ferrari",
+                "points": 18.0,
+            },
+            {
+                "season": 2027,
+                "round": 1,
+                "race_date": "2027-03-07",
+                "driver_id": "leclerc",
+                "constructor_id": "ferrari",
+                "points": 12.0,
+            },
+            # Same-day & future 2027 rounds — MUST BE EXCLUDED
+            {
+                "season": 2027,
+                "round": 5,
+                "race_date": "2027-05-02",
+                "driver_id": "antonelli",
+                "constructor_id": "mercedes",
+                "points": 100.0,
+            },
+        ]
+    )
+
+    out = add_championship_momentum_features(
+        grid,
+        ctx,
+        driver_standings=driver_standings,
+        constructor_standings=constructor_standings,
+        fact_history=fact_history,
+    ).set_index("driver_id")
+
+    for col in CHAMPIONSHIP_MOMENTUM_FEATURES:
+        assert col in out.columns
+        assert not out[col].isna().any()
+
+    # Rookie Antonelli must NOT receive leaked 2027 title or 100 pts!
+    assert out.loc["antonelli", "driver_prior_wdc_rank"] == pytest.approx(12.0)
+    assert out.loc["antonelli", "driver_career_titles_prior"] == pytest.approx(0.0)
+    assert out.loc["antonelli", "constructor_prior_wcc_rank"] == pytest.approx(6.0)
+    assert out.loc["antonelli", "in_season_points_gap_to_leader"] == pytest.approx(25.0)
+
+    # Verstappen leads 2027 entering Miami (gap=0), prior WDC=1, 1 title in fixture
+    assert out.loc["max_verstappen", "driver_prior_wdc_rank"] == pytest.approx(1.0)
+    assert out.loc["max_verstappen", "constructor_prior_wcc_rank"] == pytest.approx(1.0)
+    assert out.loc["max_verstappen", "driver_career_titles_prior"] == pytest.approx(1.0)
+    assert out.loc["max_verstappen", "in_season_points_gap_to_leader"] == pytest.approx(
+        0.0
+    )
+    assert out.loc["max_verstappen", "driver_era_dominance_prior"] > 0.0
+
+    # Hamilton trails by 7 pts and has (18 + 5) / (30 + 10) = 0.575 teammate ratio
+    assert out.loc["hamilton", "in_season_points_gap_to_leader"] == pytest.approx(7.0)
+    assert out.loc["hamilton", "teammate_points_ratio_prior"] == pytest.approx(
+        23.0 / 40.0, abs=1e-4
+    )
+
+    # Gemini prompt context includes World Champions and Championship battle
+    md = build_gemini_affinity_context(out.reset_index(), ctx)
+    assert "World Champions on grid" in md
+    assert "Championship battle entering weekend" in md
