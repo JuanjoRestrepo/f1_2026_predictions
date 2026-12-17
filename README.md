@@ -2,7 +2,7 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v8.0.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.0.0)
+[![Latest Release](https://img.shields.io/badge/Release-v8.1.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.1.0)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
@@ -16,7 +16,7 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🤖 **Production Databricks AI/BI Genie Space**: `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`) documented in [docs/GENIE_SPACE_PRODUCTION.md](docs/GENIE_SPACE_PRODUCTION.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.0.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.1.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -45,11 +45,16 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v8.0.0] (2026-12-16)
+## 🚀 Latest Release — [v8.1.0] (2026-12-16)
 
-> For the complete chronological trace of all releases (`v1.0.0` → `v8.0.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v8.1.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 🏛️ Incremental Lakehouse Control Plane, FIA Historical Standings (1950–2026), `/history` Hub & DABs BI/Genie (`v8.0.0`)
+### 🌍 Natural Earth Vector World Map, Geodesic Season Route & Public UI Polish (`v8.1.0`)
+
+- **Natural Earth 110m Cartography (`WorldCalendarMap.tsx`, PR #186):** Upgraded the homepage World Championship Circuit Intelligence map from hand-drawn equirectangular polygons to bundled Natural Earth 110m vector cartography (`d3-geo` + `topojson-client` + `world-atlas`, zero external tile calls or CSP changes) with `geoNaturalEarth1` projection, dynamic host-country illumination, chronologically sorted great-circle season flight arcs, regional quick-focus presets (`World`, `Europe`, `Americas`, `Middle East`, `Asia-Pacific`), interactive zoom/pan, round stepper, and WCAG 2.2 AA keyboard-accessible circuit pins.
+- **Mobile Navbar & Public-UI Hygiene (PR #184):** Fixed mobile navbar spacing (`390px`) and removed internal infrastructure identifiers from public-facing pages, guarded by Playwright E2E assertions (`5/5` passing).
+
+### 🏛️ Previous Milestone — [v8.0.0] (2026-12-16) — Incremental Lakehouse Control Plane, FIA Historical Standings (1950–2026), `/history` Hub & DABs BI/Genie
 
 - **Stateful Incremental Control Plane & Monotonic Delta `MERGE` (PR #179):** Added `main.f1_history.pipeline_batch_control` (`pending | in_progress | completed | failed`, `rows_processed`, `job_run_id`, `attempt_count`, `error_message`), idempotent Jolpica-F1 → Delta `MERGE` engine (`incremental_merge.py`), `f1_2026_incremental_history_orchestrator_job` (`condition_task` + `AT_LEAST_ONE_FAILED`), `table_update` trigger on `f1_2026_history_enrichment_job` (`PAUSED` off-season), and live backfill of all **23 completed 2026 rounds** (`Batch 2026_R23 COMPLETED`, `26,902` rows across `1950–2026`).
 - **FIA-Accurate Standings & Era-Adjusted Dominance Gold Marts (PR #180):** Materialized `gold_driver_standings` (`3,131` rows), `gold_constructor_standings` (`1,107` rows, official WCC titles gated to `>= 1958`), `gold_driver_dominance` (`137` drivers), and `gold_constructor_dominance` (`58` constructors) fixing Sprint win/podium inflation and adding `era_adjusted_dominance_index` + Pydantic v2 artifact schemas.

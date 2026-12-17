@@ -56,7 +56,17 @@
 | `v7.2.0` | 2026-12-13 | `659615f` | MLflow 3.18.1 + Cryptography 50.0.2 Migration (0 Dependabot Alerts), Trivy v0.36.0 & Docs Sync |
 | `v7.3.0` | 2026-12-13 | `2f5b73a` | Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow |
 | `v7.4.0` | 2026-12-14 | `daf9203` | OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI |
-| **`v8.0.0`** | **2026-12-16** | _HEAD_ | **Incremental Control Plane & Monotonic `MERGE`, FIA 1950–2026 Standings/Dominance Marts, Causal Momentum Features, FastAPI v1 + `/history` Hub, DABs Lakeview Dashboard & Production Genie Space** |
+| `v8.0.0` | 2026-12-16 | `f48a334` | Incremental Control Plane & Monotonic `MERGE`, FIA 1950–2026 Standings/Dominance Marts, Causal Momentum Features, FastAPI v1 + `/history` Hub, DABs Lakeview Dashboard & Production Genie Space |
+| **`v8.1.0`** | **2026-12-16** | _HEAD_ | **Natural Earth 110m Vector Cartography World Map (`d3-geo` + `world-atlas`), Geodesic Season Route, Regional Camera Zoom, Mobile Navbar Polish & Zero Internal-Infra Disclosure** |
+
+---
+
+## [v8.1.0] - 2026-12-16
+### 🌍 Natural Earth Vector World Map, Geodesic Season Route & Public UI Polish
+- **Natural Earth 110m Cartography (`WorldCalendarMap.tsx`, PR #186):** Replaced hardcoded equirectangular continent polygons with bundled Natural Earth 110m TopoJSON (`d3-geo` + `topojson-client` + `world-atlas`, zero external tile servers or CSP changes), using `geoNaturalEarth1` projection, Antarctica cropping, dark ocean radial gradient, and crisp coastline/border meshes.
+- **Host-Country Illumination & Geodesic Route:** Sorted circuits chronologically (`R01 → R23`) to draw true spherical great-circle flight arcs across the antimeridian, highlighting the active arrival leg in F1 red and illuminating the host country polygon in the active circuit's DNA color.
+- **Regional Quick-Focus Presets & Accessibility:** Added one-click camera views (**World · Europe · Americas · Middle East · Asia-Pacific**), `+/−/Reset` zoom and drag-pan, inverse-scaled markers/strokes, viewport-clamped active callout pills, directional label separation for co-located Spanish rounds (`R07`/`R14`), `Prev / Next` round stepping, and WCAG 2.2 AA keyboard navigation. Synced `reports/2026/circuit_dna_2026.json` with coordinates and extended Playwright E2E coverage on `/`.
+- **Mobile Navbar & Public-UI Hygiene (PR #184):** Prevented mobile brand/History overlap at `390px` and removed internal infrastructure naming from public dashboard surfaces, enforced by Playwright E2E guards.
 
 ---
 
