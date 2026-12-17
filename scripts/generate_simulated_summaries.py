@@ -13,6 +13,13 @@ from pathlib import Path
 
 import pandas as pd
 
+from f1_predictions.simulation.strategy_mc import (
+    DEFAULT_MC_BASE_SEED,
+    DEFAULT_MC_SEEDS,
+    build_circuit_sim_config,
+    run_monte_carlo_strategy,
+)
+
 REPORTS_DIR = Path("reports/2026")
 SUMMARIES_DIR = REPORTS_DIR / "summaries"
 
@@ -238,18 +245,28 @@ def generate_predicted_tyre_intelligence(
             }
         )
 
+    sim_cfg = build_circuit_sim_config(event_name, total_laps_override=total_laps)
+    mc_summary = run_monte_carlo_strategy(
+        sim_cfg,
+        n_seeds=DEFAULT_MC_SEEDS,
+        base_seed=DEFAULT_MC_BASE_SEED + round_num * 1_000,
+    )
+
     return {
         "gp": event_name,
         "year": 2026,
         "total_laps": total_laps,
-        "winning_strategy": "AI Optimal 1-Stop (M-H)",
+        "winning_strategy": f"MC Optimal {mc_summary.optimal_strategy_label}",
         "avg_pit_stop": "2.42s (Est.)",
         "proven_strategy_insight": (
-            f"Thermal degradation projections for the {event_name} highlight a primary "
-            f"Medium-to-Hard 1-stop strategy. {p1} and {p2} are projected to control "
-            f"the opening stint before pitting around Lap {stint1}."
+            f"Thermal degradation and CRN Monte Carlo projections ({mc_summary.n_simulations} "
+            f"paired runs) for the {event_name} favor {mc_summary.optimal_strategy_label}, "
+            f"saving {mc_summary.sc_pit_savings_s:.1f}s on Safety Car stops. "
+            f"{p1} and {p2} are projected to control the opening stint before pitting "
+            f"around Lap {stint1}."
         ),
         "drivers": drivers_tyre,
+        "monte_carlo": mc_summary.to_dashboard_dict(),
     }
 
 

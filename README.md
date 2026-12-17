@@ -2,7 +2,7 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v8.1.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.1.0)
+[![Latest Release](https://img.shields.io/badge/Release-v8.2.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.2.0)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
@@ -16,7 +16,7 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🤖 **Production Databricks AI/BI Genie Space**: `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`) documented in [docs/GENIE_SPACE_PRODUCTION.md](docs/GENIE_SPACE_PRODUCTION.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.1.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.2.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -45,11 +45,17 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v8.1.0] (2026-12-16)
+## 🚀 Latest Release — [v8.2.0] (2026-12-16)
 
-> For the complete chronological trace of all releases (`v1.0.0` → `v8.1.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v8.2.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 🌍 Natural Earth Vector World Map, Geodesic Season Route & Public UI Polish (`v8.1.0`)
+### 🎲 CRN Monte Carlo Strategy Engine, Paired Bootstrap Regime Calibration & FIA Invariants (`v8.2.0`)
+
+- **CRN Monte Carlo Race Strategy Engine (`src/f1_predictions/simulation/strategy_mc.py`):** Circuit-parameterized stochastic race simulator using **Common Random Numbers (CRN)** shared weather/SC/VSC schedules, Markov rain transitions, coupled compound↔wetness aquaplaning/overheating physics, 2026 sustainable-fuel budget enforcement (`92.5 kg` / `3.0 kg` reserve), FIA Art. 30.5 post-lap tyre crediting, and a 4-switch `run_sensitivity_audit()` harness.
+- **Paired Bootstrap 95% CIs & Regime Calibration (`bootstrap_metrics.py`, `accuracy_history.py`):** Evaluates 2026 model calibration across realized race regimes (`Dry Green`, `Safety Car / VSC`, `Wet / Mixed`) with 95% percentile bootstrap confidence intervals surfaced in **`ModelAccuracyChart`**.
+- **Dashboard Strategy Distribution & Cloud Sync (`TyreIntelligence.tsx`, `scripts/enrich_strategy_mc.py`):** Added Pydantic v2 `MonteCarloStrategyBlock` + `TyreIntelligencePayload` contracts, enriched all 23 rounds of 2026 predicted tyre summaries (win probabilities, paired 95% CI deltas vs optimal, SC pit-loss savings), published to `f1-dashboard`, and verified with Playwright E2E (`5/5` passing).
+
+### 🌍 Previous Milestone — [v8.1.0] (2026-12-16) — Natural Earth Vector World Map, Geodesic Season Route & Public UI Polish
 
 - **Natural Earth 110m Cartography (`WorldCalendarMap.tsx`, PR #186):** Upgraded the homepage World Championship Circuit Intelligence map from hand-drawn equirectangular polygons to bundled Natural Earth 110m vector cartography (`d3-geo` + `topojson-client` + `world-atlas`, zero external tile calls or CSP changes) with `geoNaturalEarth1` projection, dynamic host-country illumination, chronologically sorted great-circle season flight arcs, regional quick-focus presets (`World`, `Europe`, `Americas`, `Middle East`, `Asia-Pacific`), interactive zoom/pan, round stepper, and WCAG 2.2 AA keyboard-accessible circuit pins.
 - **Mobile Navbar & Public-UI Hygiene (PR #184):** Fixed mobile navbar spacing (`390px`) and removed internal infrastructure identifiers from public-facing pages, guarded by Playwright E2E assertions (`5/5` passing).

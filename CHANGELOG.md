@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.2.0] - 2026-12-16
+
+### Added
+- **Stochastic CRN Monte Carlo Race Strategy Engine (`src/f1_predictions/simulation/strategy_mc.py`)**: Circuit-parameterized stochastic race strategy simulator grounded in `configs/config.yaml` and 2026 sustainable-fuel / Pirelli priors (`bayesian_tyre_model.py`). Uses **Common Random Numbers (CRN)** pre-drawn `EpisodeSchedule` (4-state Markov weather, wet-coupled SC/VSC neutralizations with dynamic pit-loss discounts, AR(1) lap pace noise, dirty air), coupled compound↔wetness aquaplaning/overheating physics (`WetnessPhysics`), strict 2026 fuel reserve (`92.5 kg` / `3.0 kg`) and FIA Art. 30.5 post-lap tyre-credit invariants, plus a 4-switch `run_sensitivity_audit()` harness.
+- **Paired Bootstrap Confidence Intervals & Race-Regime Calibration (`src/f1_predictions/evaluation/bootstrap_metrics.py`, `accuracy_history.py`)**: Deterministic percentile bootstrap 95% CIs (`bootstrap_mean_ci`, `paired_bootstrap_delta`) and realized race-regime classification (`dry_green`, `safety_car`, `wet_mixed`) across all 23 completed 2026 rounds (`model_accuracy_history.json`).
+- **Strategy Enrichment CLI & Pydantic v2 Contracts (`scripts/enrich_strategy_mc.py`, `artifact_schemas.py`)**: Added `MonteCarloStrategyOption`, `MonteCarloStrategyBlock`, and `TyreIntelligencePayload` validation before cloud publishing; enriched all 23 rounds of 2026 predicted tyre summaries and published to `f1-dashboard`.
+- **Dashboard Strategy Distribution & Regime Calibration UI (`TyreIntelligence.tsx`, `ModelAccuracyChart.tsx`)**: Added **Stochastic Strategy Distribution** (win probabilities, paired 95% CI deltas vs optimal, SC pit-loss savings, FIA Art. 30.5 badge) and **Calibration by Race Regime (95% Bootstrap CI)** breakdown with Playwright E2E assertions.
+
+### Changed
+- **WorldCalendarMap Caption Hygiene (PR #188)**: Removed technical projection label from the public map footer caption while keeping all cartography, zoom/pan, and geodesic route logic intact.
+
 ## [8.1.0] - 2026-12-16
 
 ### Changed

@@ -7,6 +7,27 @@ interface ModelAccuracyChartProps {
   data: ModelAccuracyHistoryData;
 }
 
+const REGIME_META: Record<
+  string,
+  { label: string; dotClass: string; borderClass: string }
+> = {
+  dry_green: {
+    label: "Dry Green",
+    dotClass: "bg-emerald-400",
+    borderClass: "border-emerald-500/25",
+  },
+  safety_car: {
+    label: "Safety Car / VSC",
+    dotClass: "bg-amber-400",
+    borderClass: "border-amber-500/25",
+  },
+  wet_mixed: {
+    label: "Wet / Mixed",
+    dotClass: "bg-sky-400",
+    borderClass: "border-sky-500/25",
+  },
+};
+
 export function ModelAccuracyChart({ data }: ModelAccuracyChartProps) {
   const rounds = data.rounds ?? [];
   if (rounds.length === 0) return null;
@@ -60,12 +81,24 @@ export function ModelAccuracyChart({ data }: ModelAccuracyChartProps) {
             <span className="text-cyan-400 font-bold">
               {(data.summary.avg_spearman_rho ?? 0).toFixed(2)}
             </span>
+            {data.summary.spearman_rho_ci95 && (
+              <span className="text-gray-500 ml-1.5 text-[10px]">
+                [{data.summary.spearman_rho_ci95[0].toFixed(2)},{" "}
+                {data.summary.spearman_rho_ci95[1].toFixed(2)}]
+              </span>
+            )}
           </div>
           <div className="px-3 py-1.5 rounded-lg bg-black/40 border border-white/5">
             <span className="text-gray-500 mr-2">Avg Podium:</span>
             <span className="text-emerald-400 font-bold">
               {(data.summary.avg_podium_accuracy_pct ?? 0).toFixed(1)}%
             </span>
+            {data.summary.podium_accuracy_ci95 && (
+              <span className="text-gray-500 ml-1.5 text-[10px]">
+                [{data.summary.podium_accuracy_ci95[0].toFixed(0)}–
+                {data.summary.podium_accuracy_ci95[1].toFixed(0)}%]
+              </span>
+            )}
           </div>
           <div className="px-3 py-1.5 rounded-lg bg-black/40 border border-white/5">
             <span className="text-gray-500 mr-2">Winner Hit:</span>
@@ -146,7 +179,61 @@ export function ModelAccuracyChart({ data }: ModelAccuracyChartProps) {
           <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block" />
           Exact Winner Match
         </span>
+        {data.summary.spearman_rho_ci95 && (
+          <span className="text-gray-500 font-mono">
+            Brackets denote 95% bootstrap CI
+          </span>
+        )}
       </div>
+
+      {/* Race Regime Calibration Breakdown */}
+      {data.by_regime && Object.keys(data.by_regime).length > 0 && (
+        <div className="pt-3 border-t border-white/5 space-y-2">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-gray-400">
+            Calibration by Race Regime (95% Bootstrap CI)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {(["dry_green", "safety_car", "wet_mixed"] as const).map((key) => {
+              const row = data.by_regime?.[key];
+              if (!row || row.rounds === 0) return null;
+              const meta = REGIME_META[key] ?? {
+                label: key,
+                dotClass: "bg-gray-400",
+                borderClass: "border-white/10",
+              };
+              return (
+                <div
+                  key={key}
+                  className={`rounded-lg bg-black/35 border ${meta.borderClass} px-3.5 py-2.5 flex flex-col gap-1`}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white inline-flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full ${meta.dotClass}`} />
+                      {meta.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-gray-400">
+                      {row.rounds} {row.rounds === 1 ? "race" : "races"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-gray-300 pt-0.5">
+                    <span>
+                      ρ <strong className="text-cyan-400">{row.avg_spearman_rho.toFixed(2)}</strong>
+                      {row.spearman_rho_ci95 && (
+                        <span className="text-gray-500 ml-1">
+                          [{row.spearman_rho_ci95[0].toFixed(2)}, {row.spearman_rho_ci95[1].toFixed(2)}]
+                        </span>
+                      )}
+                    </span>
+                    <span>
+                      Podium <strong className="text-emerald-400">{row.avg_podium_accuracy_pct.toFixed(0)}%</strong>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

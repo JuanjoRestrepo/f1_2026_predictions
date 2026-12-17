@@ -107,6 +107,9 @@ class AccuracyRoundRow(BaseModel):
 
     round: int = Field(ge=1)
     event: str
+    regime: str | None = Field(
+        default=None, pattern="^(dry_green|safety_car|wet_mixed)$"
+    )
     spearman_rho: float = Field(ge=-1.0, le=1.0)
     podium_accuracy_pct: float = Field(ge=0.0, le=100.0)
     top10_accuracy_pct: float = Field(ge=0.0, le=100.0)
@@ -119,6 +122,50 @@ class ModelAccuracyHistoryPayload(BaseModel):
     year: int
     rounds: list[AccuracyRoundRow]
     summary: dict[str, Any] = Field(default_factory=dict)
+    by_regime: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+class MonteCarloStrategyOption(BaseModel):
+    """Single candidate strategy evaluated under paired CRN Monte Carlo."""
+
+    strategy_id: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    win_probability_pct: float = Field(ge=0.0, le=100.0)
+    mean_race_time_s: float = Field(gt=0.0)
+    delta_vs_best_s: float
+    ci95_vs_best_s: list[float] = Field(min_length=2, max_length=2)
+    dnf_rate_pct: float = Field(ge=0.0, le=100.0)
+    fia_compliance_pct: float = Field(ge=0.0, le=100.0)
+    avg_pit_stops: float = Field(ge=0.0)
+    sc_vsc_stop_share_pct: float = Field(ge=0.0, le=100.0)
+
+
+class MonteCarloStrategyBlock(BaseModel):
+    """Optional CRN stochastic strategy distribution embedded in tyre summaries."""
+
+    n_simulations: int = Field(ge=1)
+    optimal_strategy_id: str = Field(min_length=1)
+    optimal_strategy_label: str = Field(min_length=1)
+    pit_loss_green_s: float = Field(gt=0.0)
+    pit_loss_sc_s: float = Field(gt=0.0)
+    pit_loss_vsc_s: float = Field(gt=0.0)
+    sc_pit_savings_s: float = Field(ge=0.0)
+    best_vs_runner_up_ci95_s: list[float] = Field(min_length=2, max_length=2)
+    regime_distribution_pct: dict[str, float] = Field(default_factory=dict)
+    options: list[MonteCarloStrategyOption] = Field(min_length=1)
+
+
+class TyreIntelligencePayload(BaseModel):
+    """Contract for ``(predicted_)tyre_intelligence_round_N.json``."""
+
+    gp: str = Field(min_length=1)
+    year: int
+    total_laps: int = Field(default=57, ge=1)
+    winning_strategy: str
+    avg_pit_stop: str
+    proven_strategy_insight: str
+    drivers: list[dict[str, Any]]
+    monte_carlo: MonteCarloStrategyBlock | None = None
 
 
 class CircuitDnaArtifactRow(BaseModel):
@@ -348,6 +395,11 @@ def validate_artifact_file(path: Path) -> None:
         TeamRadioPayload.model_validate(payload)
     elif name == "model_accuracy_history.json":
         ModelAccuracyHistoryPayload.model_validate(payload)
+    elif name.startswith(
+        ("tyre_intelligence_round_", "predicted_tyre_intelligence_round_")
+    ):
+        if isinstance(payload, dict) and payload:
+            TyreIntelligencePayload.model_validate(payload)
     elif name.startswith("circuit_dna_"):
         if not isinstance(payload, list):
             raise ValueError(f"{path}: expected list for circuit_dna artifact")

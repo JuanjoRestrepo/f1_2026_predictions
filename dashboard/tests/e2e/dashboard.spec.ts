@@ -33,6 +33,7 @@ test.describe("F1 2026 Dashboard E2E", () => {
     await expect(page.getByText("5.2×")).toBeVisible();
     await page.getByRole("button", { name: "Reset map view" }).click();
     await expect(page.getByText("1.0×")).toBeVisible();
+    await expect(page.getByText("Calibration by Race Regime (95% Bootstrap CI)")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -57,6 +58,7 @@ test.describe("F1 2026 Dashboard E2E", () => {
       await predictedButtons.nth(i).click();
     }
     await expect(page.getByText("Narrative Synthesis Underway")).toHaveCount(0);
+    await expect(page.getByText("Stochastic Strategy Distribution")).toBeVisible();
     expect(errors).toEqual([]);
   });
 

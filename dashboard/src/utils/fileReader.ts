@@ -456,6 +456,32 @@ export interface DriverTyreData {
   stints: TyreStint[];
 }
 
+export interface MonteCarloStrategyOption {
+  strategy_id: string;
+  label: string;
+  win_probability_pct: number;
+  mean_race_time_s: number;
+  delta_vs_best_s: number;
+  ci95_vs_best_s: [number, number];
+  dnf_rate_pct: number;
+  fia_compliance_pct: number;
+  avg_pit_stops: number;
+  sc_vsc_stop_share_pct: number;
+}
+
+export interface MonteCarloStrategyBlock {
+  n_simulations: number;
+  optimal_strategy_id: string;
+  optimal_strategy_label: string;
+  pit_loss_green_s: number;
+  pit_loss_sc_s: number;
+  pit_loss_vsc_s: number;
+  sc_pit_savings_s: number;
+  best_vs_runner_up_ci95_s: [number, number];
+  regime_distribution_pct: Record<string, number>;
+  options: MonteCarloStrategyOption[];
+}
+
 export interface TyreIntelligenceData {
   gp: string;
   year: number;
@@ -464,6 +490,7 @@ export interface TyreIntelligenceData {
   avg_pit_stop: string;
   proven_strategy_insight: string;
   drivers: DriverTyreData[];
+  monte_carlo?: MonteCarloStrategyBlock | null;
 }
 
 /**
@@ -769,16 +796,29 @@ export function getCircuitDna(year: number): CircuitDnaRow[] | null {
 export interface ModelAccuracyRound {
   round: number;
   event: string;
+  regime?: "dry_green" | "safety_car" | "wet_mixed";
   spearman_rho: number;
   podium_accuracy_pct: number;
   top10_accuracy_pct: number;
   winner_correct: boolean;
 }
 
+export interface RegimeAccuracyRow {
+  rounds: number;
+  avg_spearman_rho: number;
+  spearman_rho_ci95?: [number, number];
+  avg_podium_accuracy_pct: number;
+  podium_accuracy_ci95?: [number, number];
+  avg_top10_accuracy_pct: number;
+  winner_hit_rate_pct: number;
+}
+
 export interface ModelAccuracySummary {
   rounds_evaluated?: number;
   avg_spearman_rho?: number;
+  spearman_rho_ci95?: [number, number];
   avg_podium_accuracy_pct?: number;
+  podium_accuracy_ci95?: [number, number];
   avg_top10_accuracy_pct?: number;
   winner_hit_rate_pct?: number;
 }
@@ -787,6 +827,7 @@ export interface ModelAccuracyHistoryData {
   year: number;
   rounds: ModelAccuracyRound[];
   summary: ModelAccuracySummary;
+  by_regime?: Record<string, RegimeAccuracyRow>;
 }
 
 /**

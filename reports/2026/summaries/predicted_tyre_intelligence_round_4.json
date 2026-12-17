@@ -2,7 +2,7 @@
   "gp": "Miami Grand Prix",
   "year": 2026,
   "total_laps": 57,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 1-Stop (S→H)",
   "avg_pit_stop": "20.5s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "1stop_s_h",
+    "optimal_strategy_label": "1-Stop (S→H)",
+    "pit_loss_green_s": 20.0,
+    "pit_loss_sc_s": 10.0,
+    "pit_loss_vsc_s": 12.8,
+    "sc_pit_savings_s": 10.0,
+    "best_vs_runner_up_ci95_s": [
+      2.64,
+      3.51
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 44.4,
+      "safety_car": 52.0,
+      "wet_mixed": 3.6
+    },
+    "options": [
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 80.0,
+        "mean_race_time_s": 5226.97,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.12,
+        "sc_vsc_stop_share_pct": 12.2
+      },
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 13.2,
+        "mean_race_time_s": 5230.03,
+        "delta_vs_best_s": 3.06,
+        "ci95_vs_best_s": [
+          2.64,
+          3.51
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.1,
+        "sc_vsc_stop_share_pct": 11.6
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 0.8,
+        "mean_race_time_s": 5232.62,
+        "delta_vs_best_s": 6.39,
+        "ci95_vs_best_s": [
+          5.91,
+          6.87
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.09,
+        "sc_vsc_stop_share_pct": 11.8
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 5.6,
+        "mean_race_time_s": 5232.65,
+        "delta_vs_best_s": 5.68,
+        "ci95_vs_best_s": [
+          5.36,
+          5.99
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.12,
+        "sc_vsc_stop_share_pct": 11.1
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.0,
+        "mean_race_time_s": 5238.78,
+        "delta_vs_best_s": 11.81,
+        "ci95_vs_best_s": [
+          11.3,
+          12.32
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.1,
+        "sc_vsc_stop_share_pct": 12.4
+      }
+    ]
+  }
 }

@@ -2,7 +2,7 @@
   "gp": "Mexico City Grand Prix",
   "year": 2026,
   "total_laps": 71,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 2-Stop (S→M→H)",
   "avg_pit_stop": "20.3s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Strategy intelligence for the Mexico City Grand Prix projects a unanimous single-stop Medium-to-Hard (M-H) baseline for the lead pack\u2014ANT, HAM, VER, LEC, and RUS\u2014driven by thermal degradation management across this permanent circuit under conservative dry-weather assumptions. Given a low 19.8-second pit lane time loss, a moderate 40% overtaking difficulty, and a 40% Safety Car probability, engineers will mandate strict thermal control on the opening Medium stint to preserve track position before executing a clean transition to the Hard compound.",
+  "proven_strategy_insight": "Strategy intelligence for the Mexico City Grand Prix projects a unanimous single-stop Medium-to-Hard (M-H) baseline for the lead pack—ANT, HAM, VER, LEC, and RUS—driven by thermal degradation management across this permanent circuit under conservative dry-weather assumptions. Given a low 19.8-second pit lane time loss, a moderate 40% overtaking difficulty, and a 40% Safety Car probability, engineers will mandate strict thermal control on the opening Medium stint to preserve track position before executing a clean transition to the Hard compound.",
   "drivers": [
     {
       "driver": "ANT",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "2stop_s_m_h",
+    "optimal_strategy_label": "2-Stop (S→M→H)",
+    "pit_loss_green_s": 19.8,
+    "pit_loss_sc_s": 9.9,
+    "pit_loss_vsc_s": 12.7,
+    "sc_pit_savings_s": 9.9,
+    "best_vs_runner_up_ci95_s": [
+      2.07,
+      3.31
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 58.8,
+      "safety_car": 38.4,
+      "wet_mixed": 2.8
+    },
+    "options": [
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 94.0,
+        "mean_race_time_s": 5874.79,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.15,
+        "sc_vsc_stop_share_pct": 5.4
+      },
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 4.0,
+        "mean_race_time_s": 5877.52,
+        "delta_vs_best_s": 2.73,
+        "ci95_vs_best_s": [
+          2.07,
+          3.31
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.17,
+        "sc_vsc_stop_share_pct": 4.8
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 1.2,
+        "mean_race_time_s": 5883.27,
+        "delta_vs_best_s": 8.47,
+        "ci95_vs_best_s": [
+          7.98,
+          8.93
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.16,
+        "sc_vsc_stop_share_pct": 4.8
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 0.8,
+        "mean_race_time_s": 5884.24,
+        "delta_vs_best_s": 9.45,
+        "ci95_vs_best_s": [
+          7.93,
+          10.6
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.14,
+        "sc_vsc_stop_share_pct": 5.6
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.0,
+        "mean_race_time_s": 5885.07,
+        "delta_vs_best_s": 10.27,
+        "ci95_vs_best_s": [
+          9.9,
+          10.63
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.15,
+        "sc_vsc_stop_share_pct": 6.0
+      }
+    ]
+  }
 }

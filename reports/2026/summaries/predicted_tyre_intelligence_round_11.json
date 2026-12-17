@@ -2,7 +2,7 @@
   "gp": "Hungarian Grand Prix",
   "year": 2026,
   "total_laps": 70,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 2-Stop (S→M→H)",
   "avg_pit_stop": "20.0s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, the optimal strategy for the Hungarian Grand Prix consolidates into a Medium-to-Hard one-stop sequence for all top five drivers\u2014NOR, BOR, ALB, ANT, and RUS\u2014to effectively manage severe thermal tyre degradation while leveraging a relatively low 19.5-second pit lane loss time. With overtaking difficulty rated at 65% on this permanent circuit, defending track position takes absolute priority through aggressive undercut timing, while strategy units must remain flexible to exploit cheap pit windows during a 40% probability Safety Car intervention.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, the optimal strategy for the Hungarian Grand Prix consolidates into a Medium-to-Hard one-stop sequence for all top five drivers—NOR, BOR, ALB, ANT, and RUS—to effectively manage severe thermal tyre degradation while leveraging a relatively low 19.5-second pit lane loss time. With overtaking difficulty rated at 65% on this permanent circuit, defending track position takes absolute priority through aggressive undercut timing, while strategy units must remain flexible to exploit cheap pit windows during a 40% probability Safety Car intervention.",
   "drivers": [
     {
       "driver": "NOR",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "2stop_s_m_h",
+    "optimal_strategy_label": "2-Stop (S→M→H)",
+    "pit_loss_green_s": 19.5,
+    "pit_loss_sc_s": 9.8,
+    "pit_loss_vsc_s": 12.5,
+    "sc_pit_savings_s": 9.8,
+    "best_vs_runner_up_ci95_s": [
+      8.46,
+      9.35
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 62.8,
+      "safety_car": 32.4,
+      "wet_mixed": 4.8
+    },
+    "options": [
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 93.2,
+        "mean_race_time_s": 5611.79,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.18,
+        "sc_vsc_stop_share_pct": 6.4
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 1.2,
+        "mean_race_time_s": 5620.71,
+        "delta_vs_best_s": 8.91,
+        "ci95_vs_best_s": [
+          8.46,
+          9.35
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.2,
+        "sc_vsc_stop_share_pct": 6.0
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.8,
+        "mean_race_time_s": 5621.16,
+        "delta_vs_best_s": 9.37,
+        "ci95_vs_best_s": [
+          8.87,
+          9.82
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.18,
+        "sc_vsc_stop_share_pct": 6.1
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 1.6,
+        "mean_race_time_s": 5623.38,
+        "delta_vs_best_s": 9.78,
+        "ci95_vs_best_s": [
+          9.25,
+          10.31
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.23,
+        "sc_vsc_stop_share_pct": 6.5
+      },
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 3.2,
+        "mean_race_time_s": 5625.9,
+        "delta_vs_best_s": 14.11,
+        "ci95_vs_best_s": [
+          12.93,
+          15.32
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.62,
+        "sc_vsc_stop_share_pct": 3.4
+      }
+    ]
+  }
 }
