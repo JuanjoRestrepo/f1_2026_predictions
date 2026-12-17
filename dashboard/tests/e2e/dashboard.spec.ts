@@ -20,6 +20,19 @@ test.describe("F1 2026 Dashboard E2E", () => {
     await expect(page.getByText("2026 Season Calendar")).toBeVisible();
     await expect(page.getByText("2026 Championship Standings")).toBeVisible();
     await expect(page.getByText("23 / 23")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "World Championship Circuit Intelligence" }),
+    ).toBeVisible();
+    // Verify Natural Earth vector map renders country paths + regional camera zoom works.
+    const mapSvg = page.getByRole("img", {
+      name: "Interactive 2026 Formula 1 World Calendar Circuit DNA Map",
+    });
+    await expect(mapSvg).toBeVisible();
+    await expect(mapSvg.locator("[data-circuit-pin='true']")).toHaveCount(23);
+    await page.getByRole("button", { name: "Europe", exact: true }).click();
+    await expect(page.getByText("5.2×")).toBeVisible();
+    await page.getByRole("button", { name: "Reset map view" }).click();
+    await expect(page.getByText("1.0×")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
