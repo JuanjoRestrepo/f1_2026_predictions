@@ -1,12 +1,12 @@
 {
-  "gp": "S\u00e3o Paulo Grand Prix",
+  "gp": "São Paulo Grand Prix",
   "year": 2026,
   "total_laps": 71,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 2-Stop (S→M→H)",
   "avg_pit_stop": "20.5s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
-    "event_name": "S\u00e3o Paulo Grand Prix",
+    "event_name": "São Paulo Grand Prix",
     "generated_at_utc": "2026-12-06T02:36:27.188988+00:00",
     "latitude": null,
     "longitude": null,
@@ -16,12 +16,12 @@
     "rain_probability": null,
     "risk_level": "unknown",
     "confidence": "unavailable",
-    "summary": "No external weather forecast is available for S\u00e3o Paulo Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
+    "summary": "No external weather forecast is available for São Paulo Grand Prix; Friday forecast keeps conservative dry-weather assumptions.",
     "warnings": [
-      "No circuit coordinates configured for S\u00e3o Paulo Grand Prix."
+      "No circuit coordinates configured for São Paulo Grand Prix."
     ]
   },
-  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, strategy simulations project a single-stop Medium-to-Hard baseline as optimal for the top five grid positions\u2014ANT, LEC, VER, HAM, and RUS\u2014to effectively limit exposure to thermal tyre degradation across a short 20.0-second pit loss time. Given the low 30% overtake difficulty rendering track position vital, engineers must prioritize early stint thermal management while maintaining flex-windows to exploit the high 65% Safety Car deployment probability at this permanent circuit.",
+  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, strategy simulations project a single-stop Medium-to-Hard baseline as optimal for the top five grid positions—ANT, LEC, VER, HAM, and RUS—to effectively limit exposure to thermal tyre degradation across a short 20.0-second pit loss time. Given the low 30% overtake difficulty rendering track position vital, engineers must prioritize early stint thermal management while maintaining flex-windows to exploit the high 65% Safety Car deployment probability at this permanent circuit.",
   "drivers": [
     {
       "driver": "ANT",
@@ -234,7 +234,7 @@
     },
     {
       "driver": "CAM",
-      "fullName": "Rafael C\u00e2mara",
+      "fullName": "Rafael Câmara",
       "team": "Haas F1 Team",
       "stints": [
         {
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "2stop_s_m_h",
+    "optimal_strategy_label": "2-Stop (S→M→H)",
+    "pit_loss_green_s": 20.0,
+    "pit_loss_sc_s": 10.0,
+    "pit_loss_vsc_s": 12.8,
+    "sc_pit_savings_s": 10.0,
+    "best_vs_runner_up_ci95_s": [
+      3.69,
+      5.1
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 39.2,
+      "safety_car": 56.4,
+      "wet_mixed": 4.4
+    },
+    "options": [
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 88.8,
+        "mean_race_time_s": 5425.77,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.12,
+        "sc_vsc_stop_share_pct": 13.0
+      },
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 6.8,
+        "mean_race_time_s": 5430.16,
+        "delta_vs_best_s": 4.39,
+        "ci95_vs_best_s": [
+          3.69,
+          5.1
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.18,
+        "sc_vsc_stop_share_pct": 9.5
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 1.6,
+        "mean_race_time_s": 5434.54,
+        "delta_vs_best_s": 8.77,
+        "ci95_vs_best_s": [
+          8.23,
+          9.31
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.14,
+        "sc_vsc_stop_share_pct": 11.2
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.8,
+        "mean_race_time_s": 5435.24,
+        "delta_vs_best_s": 9.47,
+        "ci95_vs_best_s": [
+          8.94,
+          9.99
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.12,
+        "sc_vsc_stop_share_pct": 13.4
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 1.2,
+        "mean_race_time_s": 5436.33,
+        "delta_vs_best_s": 10.56,
+        "ci95_vs_best_s": [
+          9.46,
+          11.63
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.18,
+        "sc_vsc_stop_share_pct": 9.5
+      }
+    ]
+  }
 }

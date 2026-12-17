@@ -4,6 +4,7 @@
     {
       "round": 1,
       "event": "Australian Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.7798,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 0.0,
@@ -12,6 +13,7 @@
     {
       "round": 2,
       "event": "Chinese Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.7129,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 10.0,
@@ -20,6 +22,7 @@
     {
       "round": 3,
       "event": "Japanese Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.7287,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 10.0,
@@ -28,6 +31,7 @@
     {
       "round": 4,
       "event": "Miami Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.8795,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 10.0,
@@ -36,6 +40,7 @@
     {
       "round": 5,
       "event": "Canadian Grand Prix",
+      "regime": "wet_mixed",
       "spearman_rho": 0.3247,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 50.0,
@@ -44,6 +49,7 @@
     {
       "round": 6,
       "event": "Monaco Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.2332,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 50.0,
@@ -52,6 +58,7 @@
     {
       "round": 7,
       "event": "Barcelona Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.4997,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 60.0,
@@ -60,6 +67,7 @@
     {
       "round": 8,
       "event": "Austrian Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.6386,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 70.0,
@@ -68,6 +76,7 @@
     {
       "round": 9,
       "event": "British Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.3936,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 60.0,
@@ -76,6 +85,7 @@
     {
       "round": 10,
       "event": "Belgian Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.4241,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 70.0,
@@ -84,6 +94,7 @@
     {
       "round": 11,
       "event": "Hungarian Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.45,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 60.0,
@@ -92,6 +103,7 @@
     {
       "round": 12,
       "event": "Dutch Grand Prix",
+      "regime": "wet_mixed",
       "spearman_rho": 0.6894,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 90.0,
@@ -100,6 +112,7 @@
     {
       "round": 13,
       "event": "Italian Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.7086,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 80.0,
@@ -108,6 +121,7 @@
     {
       "round": 14,
       "event": "Spanish Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.6635,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 70.0,
@@ -116,6 +130,7 @@
     {
       "round": 15,
       "event": "Azerbaijan Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.3224,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 50.0,
@@ -124,6 +139,7 @@
     {
       "round": 16,
       "event": "Bahrain Grand Prix",
+      "regime": "wet_mixed",
       "spearman_rho": 0.31,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 60.0,
@@ -132,6 +148,7 @@
     {
       "round": 17,
       "event": "Singapore Grand Prix",
+      "regime": "safety_car",
       "spearman_rho": 0.3924,
       "podium_accuracy_pct": 0.0,
       "top10_accuracy_pct": 70.0,
@@ -140,6 +157,7 @@
     {
       "round": 18,
       "event": "United States Grand Prix",
+      "regime": "safety_car",
       "spearman_rho": 0.7956,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 80.0,
@@ -148,6 +166,7 @@
     {
       "round": 19,
       "event": "Mexico City Grand Prix",
+      "regime": "dry_green",
       "spearman_rho": 0.8385,
       "podium_accuracy_pct": 100.0,
       "top10_accuracy_pct": 80.0,
@@ -156,6 +175,7 @@
     {
       "round": 20,
       "event": "S\u00e3o Paulo Grand Prix",
+      "regime": "wet_mixed",
       "spearman_rho": 0.8295,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 90.0,
@@ -164,6 +184,7 @@
     {
       "round": 21,
       "event": "Las Vegas Grand Prix",
+      "regime": "safety_car",
       "spearman_rho": 0.7211,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 80.0,
@@ -172,6 +193,7 @@
     {
       "round": 22,
       "event": "Qatar Grand Prix",
+      "regime": "safety_car",
       "spearman_rho": 0.8972,
       "podium_accuracy_pct": 33.3,
       "top10_accuracy_pct": 90.0,
@@ -180,6 +202,7 @@
     {
       "round": 23,
       "event": "Abu Dhabi Grand Prix",
+      "regime": "safety_car",
       "spearman_rho": 0.8577,
       "podium_accuracy_pct": 66.7,
       "top10_accuracy_pct": 90.0,
@@ -189,8 +212,63 @@
   "summary": {
     "rounds_evaluated": 23,
     "avg_spearman_rho": 0.6126,
+    "spearman_rho_ci95": [
+      0.525,
+      0.697
+    ],
     "avg_podium_accuracy_pct": 29.0,
+    "podium_accuracy_ci95": [
+      20.3,
+      39.1
+    ],
     "avg_top10_accuracy_pct": 60.0,
     "winner_hit_rate_pct": 30.4
+  },
+  "by_regime": {
+    "dry_green": {
+      "rounds": 14,
+      "avg_spearman_rho": 0.5909,
+      "spearman_rho_ci95": [
+        0.484,
+        0.69
+      ],
+      "avg_podium_accuracy_pct": 26.2,
+      "podium_accuracy_ci95": [
+        14.3,
+        40.5
+      ],
+      "avg_top10_accuracy_pct": 48.6,
+      "winner_hit_rate_pct": 35.7
+    },
+    "safety_car": {
+      "rounds": 5,
+      "avg_spearman_rho": 0.7328,
+      "spearman_rho_ci95": [
+        0.554,
+        0.861
+      ],
+      "avg_podium_accuracy_pct": 33.3,
+      "podium_accuracy_ci95": [
+        13.3,
+        53.3
+      ],
+      "avg_top10_accuracy_pct": 82.0,
+      "winner_hit_rate_pct": 40.0
+    },
+    "wet_mixed": {
+      "rounds": 4,
+      "avg_spearman_rho": 0.5384,
+      "spearman_rho_ci95": [
+        0.317,
+        0.759
+      ],
+      "avg_podium_accuracy_pct": 33.3,
+      "podium_accuracy_ci95": [
+        33.3,
+        33.3
+      ],
+      "avg_top10_accuracy_pct": 72.5,
+      "winner_hit_rate_pct": 0.0
+    }
   }
 }

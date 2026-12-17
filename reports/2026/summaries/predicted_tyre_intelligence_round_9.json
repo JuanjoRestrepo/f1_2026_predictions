@@ -2,7 +2,7 @@
   "gp": "British Grand Prix",
   "year": 2026,
   "total_laps": 52,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 1-Stop (S→H)",
   "avg_pit_stop": "21.3s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, high thermal degradation across the permanent layout dictates a baseline one-stop strategy, taking advantage of a competitive 20.8-second pit loss penalty. With the top five runners\u2014NOR, BOR, ALB, ANT, and RUS\u2014all projected on identical Medium-to-Hard (M-H) stint profiles, track position will dominate tactical priorities given a 40% overtake difficulty, requiring precise window management to exploit a 50% Safety Car probability.",
+  "proven_strategy_insight": "Operating under conservative dry-weather assumptions, high thermal degradation across the permanent layout dictates a baseline one-stop strategy, taking advantage of a competitive 20.8-second pit loss penalty. With the top five runners—NOR, BOR, ALB, ANT, and RUS—all projected on identical Medium-to-Hard (M-H) stint profiles, track position will dominate tactical priorities given a 40% overtake difficulty, requiring precise window management to exploit a 50% Safety Car probability.",
   "drivers": [
     {
       "driver": "NOR",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "1stop_s_h",
+    "optimal_strategy_label": "1-Stop (S→H)",
+    "pit_loss_green_s": 20.8,
+    "pit_loss_sc_s": 10.4,
+    "pit_loss_vsc_s": 13.3,
+    "sc_pit_savings_s": 10.4,
+    "best_vs_runner_up_ci95_s": [
+      5.36,
+      6.42
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 44.4,
+      "safety_car": 51.2,
+      "wet_mixed": 4.4
+    },
+    "options": [
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 83.6,
+        "mean_race_time_s": 4799.33,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.09,
+        "sc_vsc_stop_share_pct": 13.9
+      },
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 8.8,
+        "mean_race_time_s": 4805.2,
+        "delta_vs_best_s": 5.87,
+        "ci95_vs_best_s": [
+          5.36,
+          6.42
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.08,
+        "sc_vsc_stop_share_pct": 14.4
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 5.6,
+        "mean_race_time_s": 4805.27,
+        "delta_vs_best_s": 5.94,
+        "ci95_vs_best_s": [
+          5.6,
+          6.25
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.09,
+        "sc_vsc_stop_share_pct": 12.5
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 1.6,
+        "mean_race_time_s": 4806.89,
+        "delta_vs_best_s": 6.33,
+        "ci95_vs_best_s": [
+          5.65,
+          6.9
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.1,
+        "sc_vsc_stop_share_pct": 12.7
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.0,
+        "mean_race_time_s": 4813.31,
+        "delta_vs_best_s": 13.98,
+        "ci95_vs_best_s": [
+          13.38,
+          14.6
+        ],
+        "dnf_rate_pct": 0.8,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.08,
+        "sc_vsc_stop_share_pct": 13.5
+      }
+    ]
+  }
 }

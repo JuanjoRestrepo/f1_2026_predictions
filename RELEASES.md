@@ -57,7 +57,18 @@
 | `v7.3.0` | 2026-12-13 | `2f5b73a` | Dockerfile OS Hardening (0 Trivy HIGH/CRITICAL) & Manual Service-Principal DABs Deploy Workflow |
 | `v7.4.0` | 2026-12-14 | `daf9203` | OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI |
 | `v8.0.0` | 2026-12-16 | `f48a334` | Incremental Control Plane & Monotonic `MERGE`, FIA 1950–2026 Standings/Dominance Marts, Causal Momentum Features, FastAPI v1 + `/history` Hub, DABs Lakeview Dashboard & Production Genie Space |
-| **`v8.1.0`** | **2026-12-16** | _HEAD_ | **Natural Earth 110m Vector Cartography World Map (`d3-geo` + `world-atlas`), Geodesic Season Route, Regional Camera Zoom, Mobile Navbar Polish & Zero Internal-Infra Disclosure** |
+| `v8.1.0` | 2026-12-16 | `a1df7b9` | Natural Earth 110m Vector Cartography World Map (`d3-geo` + `world-atlas`), Geodesic Season Route, Regional Camera Zoom, Mobile Navbar Polish & Zero Internal-Infra Disclosure |
+| **`v8.2.0`** | **2026-12-16** | _HEAD_ | **CRN Monte Carlo Stochastic Race Strategy Engine (`strategy_mc.py`), Paired Bootstrap 95% CIs & Regime Calibration (`dry_green`/`safety_car`/`wet_mixed`), FIA Art. 30.5 / 2026 Fuel Sensitivity Audit & Dashboard UI** |
+
+---
+
+## [v8.2.0] - 2026-12-16
+### 🎲 CRN Monte Carlo Stochastic Strategy Engine, Bootstrap Regime Calibration & FIA Invariants
+- **CRN Monte Carlo Strategy Simulator (`src/f1_predictions/simulation/strategy_mc.py`):** Pre-draws shared exogenous race schedules (Markov weather chain, wet-coupled SC/VSC neutralizations, AR(1) lap noise, dirty air) per seed so candidate strategies (`1-Stop M→H`, `1-Stop S→H`, `2-Stop S→M→H`, `2-Stop M→H→M`, `Adaptive Forecast`) are compared via paired Common Random Numbers grounded in `configs/config.yaml`.
+- **Strict Physical & Regulatory Invariants + Sensitivity Audit:** Enforces 2026 sustainable fuel reserve (`92.5 kg` start / `3.0 kg` reserve), coupled compound↔wetness aquaplaning & overheating physics, and FIA Sporting Regulations Art. 30.5 post-lap tyre crediting, verified by `run_sensitivity_audit()` and 11 unit/invariant tests (`tests/unit/test_strategy_mc.py`, `test_bootstrap_metrics.py`).
+- **Paired Bootstrap 95% CIs & Regime Calibration (`bootstrap_metrics.py`, `accuracy_history.py`):** Evaluates all 23 completed 2026 rounds with 95% percentile bootstrap confidence intervals and realized regime breakdown (`dry_green` 14 races, `safety_car` 5 races, `wet_mixed` 4 races).
+- **Dashboard & Cloud Serving (`TyreIntelligence.tsx`, `ModelAccuracyChart.tsx`, `scripts/enrich_strategy_mc.py`):** Added Pydantic v2 `TyreIntelligencePayload` + `MonteCarloStrategyBlock` contracts, enriched all 23 rounds of 2026 predicted tyre summaries, published to `f1-dashboard`, and rendered interactive Strategy Distribution & Regime Calibration cards (5/5 Playwright E2E passing).
+- **World Map Caption Hygiene (PR #188):** Cleaned technical projection text from `WorldCalendarMap.tsx` footer.
 
 ---
 

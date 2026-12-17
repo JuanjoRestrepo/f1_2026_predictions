@@ -1,31 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Fuel, Timer, Lightbulb, Search, MousePointer2 } from "lucide-react";
-
-interface Stint {
-  stint: number;
-  compound: string;
-  laps: number;
-  color: string;
-}
-
-interface DriverTyreData {
-  driver: string;
-  fullName: string;
-  team: string;
-  stints: Stint[];
-}
-
-interface TyreIntelligenceData {
-  gp: string;
-  year: number;
-  total_laps?: number;
-  winning_strategy: string;
-  avg_pit_stop: string;
-  proven_strategy_insight: string;
-  drivers: DriverTyreData[];
-}
+import { Fuel, Timer, Lightbulb, Search, MousePointer2, Activity, ShieldCheck } from "lucide-react";
+import type { TyreIntelligenceData } from "../utils/fileReader";
 
 interface TyreIntelligenceProps {
   data: TyreIntelligenceData;
@@ -69,6 +46,95 @@ export function TyreIntelligence({ data }: TyreIntelligenceProps) {
           </div>
         </div>
       </div>
+
+      {/* Stochastic Monte Carlo Strategy Distribution (CRN + FIA Art. 30.5) */}
+      {data.monte_carlo && data.monte_carlo.options.length > 0 && (
+        <div className="rounded-xl bg-black/35 border border-white/10 p-4 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity size={15} className="text-f1red" aria-hidden="true" />
+              <span className="text-xs font-bold uppercase tracking-wider text-white">
+                Stochastic Strategy Distribution
+              </span>
+              <span className="text-[11px] font-mono text-gray-400">
+                ({data.monte_carlo.n_simulations} paired CRN runs)
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                SC pit save: −{data.monte_carlo.sc_pit_savings_s.toFixed(1)}s
+              </span>
+              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 inline-flex items-center gap-1">
+                <ShieldCheck size={11} aria-hidden="true" />
+                FIA Art. 30.5 enforced
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {data.monte_carlo.options.slice(0, 4).map((opt, idx) => {
+              const isBest = idx === 0;
+              const barPct = Math.max(4, Math.min(100, opt.win_probability_pct));
+              const [ciLo, ciHi] = opt.ci95_vs_best_s;
+              return (
+                <div key={opt.strategy_id} className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-semibold ${
+                          isBest ? "text-white" : "text-gray-300"
+                        }`}
+                      >
+                        {opt.label}
+                      </span>
+                      {isBest && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-f1red/20 text-red-300 border border-f1red/40">
+                          Optimal
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 font-mono text-[11px]">
+                      <span className="text-gray-400">
+                        {isBest
+                          ? "Baseline (0.0s)"
+                          : `+${opt.delta_vs_best_s.toFixed(1)}s [${ciLo >= 0 ? "+" : ""}${ciLo.toFixed(1)}, ${ciHi >= 0 ? "+" : ""}${ciHi.toFixed(1)}]`}
+                      </span>
+                      <span
+                        className={`font-bold w-12 text-right ${
+                          isBest ? "text-emerald-400" : "text-gray-300"
+                        }`}
+                      >
+                        {opt.win_probability_pct.toFixed(1)}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        isBest ? "bg-emerald-500" : "bg-sky-500/60"
+                      }`}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-1 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-gray-400">
+            <span>
+              Pit loss: Green {data.monte_carlo.pit_loss_green_s.toFixed(1)}s · VSC{" "}
+              {data.monte_carlo.pit_loss_vsc_s.toFixed(1)}s · SC{" "}
+              {data.monte_carlo.pit_loss_sc_s.toFixed(1)}s
+            </span>
+            <span>
+              Regimes: Dry {(data.monte_carlo.regime_distribution_pct.dry_green ?? 0).toFixed(0)}% · SC{" "}
+              {(data.monte_carlo.regime_distribution_pct.safety_car ?? 0).toFixed(0)}% · Wet{" "}
+              {(data.monte_carlo.regime_distribution_pct.wet_mixed ?? 0).toFixed(0)}%
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Driver List with Search */}
       <div className="space-y-4">

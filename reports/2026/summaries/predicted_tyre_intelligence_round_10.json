@@ -2,7 +2,7 @@
   "gp": "Belgian Grand Prix",
   "year": 2026,
   "total_laps": 44,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 1-Stop (S→H)",
   "avg_pit_stop": "22.5s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions for the Belgian Grand Prix, the optimal race model for the top five drivers\u2014NOR, RUS, ANT, LEC, and BOR\u2014dictates a single-stop Medium-to-Hard strategy to mitigate high mechanical tyre wear while absorbing a 22.0-second pit loss penalty. Factoring in a low 30% overtake difficulty rating alongside a high 55% Safety Car probability, pit walls must actively manage tyre degradation windows to exploit opportunistic track position gains under potential safety car neutralizations.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions for the Belgian Grand Prix, the optimal race model for the top five drivers—NOR, RUS, ANT, LEC, and BOR—dictates a single-stop Medium-to-Hard strategy to mitigate high mechanical tyre wear while absorbing a 22.0-second pit loss penalty. Factoring in a low 30% overtake difficulty rating alongside a high 55% Safety Car probability, pit walls must actively manage tyre degradation windows to exploit opportunistic track position gains under potential safety car neutralizations.",
   "drivers": [
     {
       "driver": "NOR",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "1stop_s_h",
+    "optimal_strategy_label": "1-Stop (S→H)",
+    "pit_loss_green_s": 22.0,
+    "pit_loss_sc_s": 11.0,
+    "pit_loss_vsc_s": 14.1,
+    "sc_pit_savings_s": 11.0,
+    "best_vs_runner_up_ci95_s": [
+      4.95,
+      5.59
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 42.8,
+      "safety_car": 55.2,
+      "wet_mixed": 2.0
+    },
+    "options": [
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 90.4,
+        "mean_race_time_s": 4737.33,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.08,
+        "sc_vsc_stop_share_pct": 15.9
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 7.2,
+        "mean_race_time_s": 4742.61,
+        "delta_vs_best_s": 5.28,
+        "ci95_vs_best_s": [
+          4.95,
+          5.59
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.08,
+        "sc_vsc_stop_share_pct": 13.3
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 1.2,
+        "mean_race_time_s": 4742.7,
+        "delta_vs_best_s": 5.37,
+        "ci95_vs_best_s": [
+          4.73,
+          6.13
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.08,
+        "sc_vsc_stop_share_pct": 13.7
+      },
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 0.8,
+        "mean_race_time_s": 4746.97,
+        "delta_vs_best_s": 9.65,
+        "ci95_vs_best_s": [
+          9.2,
+          10.1
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.08,
+        "sc_vsc_stop_share_pct": 15.6
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.4,
+        "mean_race_time_s": 4753.75,
+        "delta_vs_best_s": 16.42,
+        "ci95_vs_best_s": [
+          15.78,
+          17.06
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.08,
+        "sc_vsc_stop_share_pct": 16.2
+      }
+    ]
+  }
 }

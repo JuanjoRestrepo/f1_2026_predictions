@@ -2,7 +2,7 @@
   "gp": "Japanese Grand Prix",
   "year": 2026,
   "total_laps": 53,
-  "winning_strategy": "AI Optimal (M\u2192H)",
+  "winning_strategy": "MC Optimal 1-Stop (S→H)",
   "avg_pit_stop": "21.5s (Est.)",
   "weather_intelligence": {
     "provider": "unavailable",
@@ -21,7 +21,7 @@
       "No external weather API key configured."
     ]
   },
-  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, predictive modeling dictates a synchronized Medium-to-Hard (M-H) one-stop strategy across the top five runners\u2014ANT, RUS, LEC, PIA, and NOR\u2014to offset severe mechanical tyre wear on this permanent layout. Given an efficient 21.0-second pit loss window alongside a 55% overtake difficulty, pit walls must prioritize track position defense during the pit transition while maintaining strategic flexibility for a 45% probability Safety Car neutralization.",
+  "proven_strategy_insight": "Under conservative dry-weather baseline assumptions, predictive modeling dictates a synchronized Medium-to-Hard (M-H) one-stop strategy across the top five runners—ANT, RUS, LEC, PIA, and NOR—to offset severe mechanical tyre wear on this permanent layout. Given an efficient 21.0-second pit loss window alongside a 55% overtake difficulty, pit walls must prioritize track position defense during the pit transition while maintaining strategic flexibility for a 45% probability Safety Car neutralization.",
   "drivers": [
     {
       "driver": "ANT",
@@ -441,5 +441,100 @@
         }
       ]
     }
-  ]
+  ],
+  "monte_carlo": {
+    "n_simulations": 250,
+    "optimal_strategy_id": "1stop_s_h",
+    "optimal_strategy_label": "1-Stop (S→H)",
+    "pit_loss_green_s": 21.0,
+    "pit_loss_sc_s": 10.5,
+    "pit_loss_vsc_s": 13.4,
+    "sc_pit_savings_s": 10.5,
+    "best_vs_runner_up_ci95_s": [
+      4.97,
+      5.7
+    ],
+    "regime_distribution_pct": {
+      "dry_green": 51.2,
+      "safety_car": 45.6,
+      "wet_mixed": 3.2
+    },
+    "options": [
+      {
+        "strategy_id": "1stop_s_h",
+        "label": "1-Stop (S→H)",
+        "win_probability_pct": 89.6,
+        "mean_race_time_s": 5027.61,
+        "delta_vs_best_s": 0.0,
+        "ci95_vs_best_s": [
+          0.0,
+          0.0
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.1,
+        "sc_vsc_stop_share_pct": 8.4
+      },
+      {
+        "strategy_id": "2stop_s_m_h",
+        "label": "2-Stop (S→M→H)",
+        "win_probability_pct": 5.6,
+        "mean_race_time_s": 5032.93,
+        "delta_vs_best_s": 5.33,
+        "ci95_vs_best_s": [
+          4.97,
+          5.7
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.09,
+        "sc_vsc_stop_share_pct": 10.0
+      },
+      {
+        "strategy_id": "1stop_m_h",
+        "label": "1-Stop (M→H)",
+        "win_probability_pct": 3.2,
+        "mean_race_time_s": 5033.88,
+        "delta_vs_best_s": 6.27,
+        "ci95_vs_best_s": [
+          5.99,
+          6.51
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.1,
+        "sc_vsc_stop_share_pct": 8.0
+      },
+      {
+        "strategy_id": "adaptive_forecast",
+        "label": "Adaptive Forecast (SC/Wet)",
+        "win_probability_pct": 1.6,
+        "mean_race_time_s": 5036.41,
+        "delta_vs_best_s": 6.67,
+        "ci95_vs_best_s": [
+          6.12,
+          7.16
+        ],
+        "dnf_rate_pct": 0.0,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 1.09,
+        "sc_vsc_stop_share_pct": 7.7
+      },
+      {
+        "strategy_id": "2stop_m_h_m",
+        "label": "2-Stop (M→H→M)",
+        "win_probability_pct": 0.0,
+        "mean_race_time_s": 5041.63,
+        "delta_vs_best_s": 14.02,
+        "ci95_vs_best_s": [
+          13.52,
+          14.5
+        ],
+        "dnf_rate_pct": 0.4,
+        "fia_compliance_pct": 100.0,
+        "avg_pit_stops": 2.09,
+        "sc_vsc_stop_share_pct": 9.6
+      }
+    ]
+  }
 }
