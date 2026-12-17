@@ -1,17 +1,6 @@
 ---
 name: "api-engineering"
-description: >
-  Expert-level API design, integration, and resilience engineering skill, language- and
-  domain-agnostic. Use whenever the user is designing, consuming, versioning, securing, or
-  hardening an API or an integration between systems. Triggers: REST, GraphQL, SOAP, OpenAPI,
-  API versioning, OAuth2, OAuth 2.1, JWT for API auth, rate limiting, retry policies, backoff,
-  circuit breakers, API gateway, idempotency keys, webhooks, polling, pub/sub integration,
-  "design this API", "how should I version this endpoint", "my integration keeps failing",
-  "how do I make this call retry safely", "prevent duplicate requests", "protect this API from
-  cascading failures". Especially relevant for RPA/automation work integrating with external
-  systems via API, and for any backend exposing or consuming APIs. Complements web-devops
-  (build/deploy) and software-architecture (system structure) — this skill covers the contract
-  and resilience layer between systems.
+description: "Expert-level API design, integration, and resilience engineering skill, language- and domain-agnostic. Use whenever the user is designing, consuming, versioning, securing, or hardening an API or an integration between systems. Triggers: REST, GraphQL, SOAP, OpenAPI, API versioning, OAuth2, OAuth 2.1, JWT for API auth, rate limiting, retry policies, backoff, circuit breakers, API gateway, idempotency keys, webhooks, polling, pub/sub integration, \"design this API\", \"how should I version this endpoint\", \"my integration keeps failing\", \"how do I make this call retry safely\", \"prevent duplicate requests\", \"protect this API from cascading failures\". Especially relevant for RPA/automation work integrating with external systems via API, and for any backend exposing or consuming APIs. Complements web-devops (build/deploy) and software-architecture (system structure) — this skill covers the contract and resilience layer between systems.\n"
 ---
 
 # API Engineering Skill

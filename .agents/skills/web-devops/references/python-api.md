@@ -399,7 +399,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 class UserCreate(BaseModel):
     """Request body for POST /users — only what the client sends."""
     email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
+    # NIST SP 800-63B-4: min 15 chars when the password is the only factor (8 with MFA); no composition rules.
+    password: str = Field(min_length=15, max_length=128)
     full_name: str = Field(min_length=1, max_length=100)
 
 
@@ -521,7 +522,7 @@ async def create_user(payload: UserCreate, db: DBSession) -> UserOut: ...
 # Add examples to Pydantic schemas — appear in Swagger UI
 class UserCreate(BaseModel):
     email: EmailStr = Field(examples=["user@example.com"])
-    password: str = Field(min_length=12, examples=["Str0ng!Pass#2024"])
+    password: str = Field(min_length=15, examples=["blue lamps hum quietly over winter streets"])
 ```
 
 Access at runtime:
