@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.1.0] - 2026-12-16
+
 ### Changed
-- **World Championship Circuit Intelligence Map (`dashboard/src/components/WorldCalendarMap.tsx`)**: Replaced hand-drawn equirectangular continent polygons with Natural Earth 110m vector cartography (`d3-geo` + `topojson-client` + `world-atlas`), `geoNaturalEarth1` projection, host-country illumination, chronologically sorted great-circle season flight arcs, regional quick-focus camera presets (`World`, `Europe`, `Americas`, `Middle East`, `Asia-Pacific`), interactive zoom/pan controls, round stepper, and WCAG 2.2 AA keyboard-focusable circuit pins. Synced `reports/2026/circuit_dna_2026.json` with circuit coordinates and expanded Playwright E2E coverage on `/`.
+- **World Championship Circuit Intelligence Map (`dashboard/src/components/WorldCalendarMap.tsx`, PR #186)**: Replaced hand-drawn equirectangular continent polygons with Natural Earth 110m vector cartography (`d3-geo` + `topojson-client` + `world-atlas`), `geoNaturalEarth1` projection, host-country illumination, chronologically sorted great-circle season flight arcs, regional quick-focus camera presets (`World`, `Europe`, `Americas`, `Middle East`, `Asia-Pacific`), interactive zoom/pan controls, round stepper, and WCAG 2.2 AA keyboard-focusable circuit pins. Synced `reports/2026/circuit_dna_2026.json` with circuit coordinates and expanded Playwright E2E coverage on `/`.
+
+### Fixed
+- **Mobile Navbar Spacing & Public-UI Hygiene (PR #184)**: Fixed mobile navbar brand/History link separation (`390px` viewport) and removed internal infrastructure terminology (`Unity Catalog`, `Star Schema`, `Gold Marts`, `main.f1_history`) from public-facing dashboard copy, guarded by Playwright E2E assertions.
 
 ## [8.0.0] - 2026-12-16
 
