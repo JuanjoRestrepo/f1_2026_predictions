@@ -889,7 +889,7 @@ export function WorldCalendarMap({ circuits }: WorldCalendarMapProps) {
 
           <figcaption className="px-4 py-2 border-t border-white/5 bg-black/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
             <span>
-              Natural Earth projection · Host countries highlighted ·{" "}
+              Host countries highlighted ·{" "}
               {camera.zoom > 1
                 ? "Drag map to pan or reset zoom"
                 : "Select a region preset to separate European or Middle East venues"}
