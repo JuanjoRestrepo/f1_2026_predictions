@@ -4,8 +4,9 @@
 # Orchestrates: DLT medallion pipeline → model training → notification dispatch.
 #
 # WORKSPACE CONSTRAINT: This workspace is Serverless-only (no classic clusters).
-# All Python tasks use the `environments` spec with client: "2" — the only
-# supported REPL channel on this workspace.
+# All Python tasks use the `environments` spec with `environment_version: "5"`,
+# matching `[tool.databricks.environment]` and `databricks-connect~=18.2.0` in
+# `pyproject.toml` (replacing legacy `client: "2"`).
 # PYTHONPATH is injected via spark_python_task.python_file's sibling env_vars
 # at the job level so that `f1_predictions` package is resolvable.
 
@@ -30,12 +31,11 @@ resources:
 
       max_concurrent_runs: 1
 
-      # Serverless environment spec — client: "2" is REQUIRED on this workspace.
-      # client: "1" causes "Invalid platform channel Client-1" on serverless workspaces.
+      # Serverless environment spec — synced with pyproject.toml environment_version "5".
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               # ── Pydantic v2 (Databricks Serverless ships v1; field_validator is v2-only) ──
               - "pydantic>=2.7.0,<3"
@@ -207,7 +207,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"

@@ -2,7 +2,7 @@
 
 [![Docker Build and Publish](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/docker.yml)
 [![Lint and Test](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/badge/Release-v8.2.0-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.2.0)
+[![Latest Release](https://img.shields.io/badge/Release-v8.2.1-e10600.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/releases/tag/v8.2.1)
 [![Coverage](https://img.shields.io/badge/Coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/JuanjoRestrepo/f1_2026_predictions/actions/workflows/ci.yml)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 
@@ -16,7 +16,7 @@ A production-grade, end-to-end MLOps platform designed to predict Formula 1 race
 
 🤖 **Production Databricks AI/BI Genie Space**: `F1 Predictive Intelligence & Lakehouse Analyst` (`01f1f99ef8c816f2aec1b17dcba5b82c`) documented in [docs/GENIE_SPACE_PRODUCTION.md](docs/GENIE_SPACE_PRODUCTION.md).
 
-🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.2.0`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+🏷️ **Complete Version & Tag Trace (`v1.0.0` → `v8.2.1`)**: Every Git tag and release milestone from oldest to newest is preserved in [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
 📋 **Cloud-Native Serving Plan**: [docs/PLAN_CLOUD_NATIVE_SERVING.md](docs/PLAN_CLOUD_NATIVE_SERVING.md) · 🧭 **Race-Weekend Runbook**: [docs/RUNBOOK_RACE_WEEKEND.md](docs/RUNBOOK_RACE_WEEKEND.md) · 🔐 **Security & Storage Runbook (`gh-secure` + Supabase/R2)**: [docs/SECURITY_AND_STORAGE_R2.md](docs/SECURITY_AND_STORAGE_R2.md).
 
@@ -45,11 +45,16 @@ Expert-level race reporting powered by configurable **`gemini-3.6-flash`** prima
 
 ---
 
-## 🚀 Latest Release — [v8.2.0] (2026-12-16)
+## 🚀 Latest Release — [v8.2.1] (2026-12-24)
 
-> For the complete chronological trace of all releases (`v1.0.0` → `v8.2.0`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
+> For the complete chronological trace of all releases (`v1.0.0` → `v8.2.1`), see [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### 🎲 CRN Monte Carlo Strategy Engine, Paired Bootstrap Regime Calibration & FIA Invariants (`v8.2.0`)
+### 🛡️ Databricks Serverless v5 Parity & Security Remediation (`v8.2.1`)
+
+- **Databricks Serverless v5 Ecosystem Sync (PR #192):** Locked `databricks-connect~=18.2.0` (`dev` group) + `[tool.databricks.environment] environment_version = "5"` in `pyproject.toml`/`uv.lock` (leaving `--no-dev` Docker containers untouched), upgraded all **8 DABs Lakeflow jobs** in `resources/jobs.yml` and `resources/manual_jobs.yml` from legacy `client: "2"` to `environment_version: "5"` (live-validated on `dev` & `prod`), and added `databricks.connect` skip guards to local-Spark unit tests (`test_lap_features_spark.py`, `test_silver_dedupe.py`).
+- **6 Dependabot CVEs Eliminated (`0` Patchable Vulnerabilities):** Overrode **`parse5`** (`7.3.0 → ^8.1.1`, `CVE-2026-133245` HIGH 7.5) in root `package.json` (`pnpm audit --audit-level=high`: **0 vulnerabilities**), upgraded **`kaleido>=1.5.2`** (`1.3.0 → 1.5.2`, completely removing `orjson` and all 4 unpatched `orjson` CVEs including CRITICAL 9.8 `CVE-2026-120506`), and bumped **`sqlparse`** (`0.6.0 → 0.6.1`, `CVE-2026-112307`).
+
+### 🎲 Previous Milestone — [v8.2.0] (2026-12-16) — CRN Monte Carlo Strategy Engine, Paired Bootstrap Regime Calibration & FIA Invariants
 
 - **CRN Monte Carlo Race Strategy Engine (`src/f1_predictions/simulation/strategy_mc.py`):** Circuit-parameterized stochastic race simulator using **Common Random Numbers (CRN)** shared weather/SC/VSC schedules, Markov rain transitions, coupled compound↔wetness aquaplaning/overheating physics, 2026 sustainable-fuel budget enforcement (`92.5 kg` / `3.0 kg` reserve), FIA Art. 30.5 post-lap tyre crediting, and a 4-switch `run_sensitivity_audit()` harness.
 - **Paired Bootstrap 95% CIs & Regime Calibration (`bootstrap_metrics.py`, `accuracy_history.py`):** Evaluates 2026 model calibration across realized race regimes (`Dry Green`, `Safety Car / VSC`, `Wet / Mixed`) with 95% percentile bootstrap confidence intervals surfaced in **`ModelAccuracyChart`**.

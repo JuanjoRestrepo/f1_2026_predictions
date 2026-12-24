@@ -303,7 +303,7 @@ The dashboard is 100% cloud-served from Databricks via isolated public object st
 
 ### 5.1 GitHub Security Lab Governance (`gh-secure`)
 - **`SECURITY.md`**: Public vulnerability reporting policy and security disclosure protocol.
-- **`dependabot.yml`**: Weekly automated dependency security updates for Python (`uv`), Node (`pnpm`), and GitHub Actions (`0` open Dependabot alerts after `mlflow 3.18.1` + `cryptography 50.0.2`).
+- **`dependabot.yml`**: Weekly automated dependency security updates for Python (`uv`), Node (`pnpm`), and GitHub Actions (`v8.2.1` eliminated `orjson` via `kaleido>=1.5.2`, patched `parse5@^8.1.1` & `sqlparse 0.6.1`, and synced all 8 DABs Lakeflow jobs + local `databricks-connect~=18.2.0` to Databricks Serverless `environment_version: "5"`).
 - **`codeql.yml`**: Static security analysis pipeline for Python and GitHub Actions workflow files.
 - **Branch Rulesets**: The `Master Protection & CI Gates` ruleset requires every change to land through a pull request and enforces linear history (merge commits are rejected), while blocking force-pushes and branch deletion. Merging is squash-only and head branches are deleted automatically. There is intentionally **no required approval count and no required status check**, so the "green CI before merge" rule is a convention documented in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) rather than a hard gate.
 - **CodeQL, Bandit, Gitleaks, SCA & Trivy**: Runs CodeQL (`security-extended,security-and-quality`), `bandit -r src/ scripts/ -ll`, Gitleaks secret scan, `pnpm audit --audit-level=high`, and advisory `pip-audit --skip-editable` on PRs, plus `aquasecurity/trivy-action@v0.36.0` on release container builds (`docker.yml`).

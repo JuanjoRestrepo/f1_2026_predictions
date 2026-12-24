@@ -12,11 +12,18 @@ run it locally with ``uv pip install pyspark``.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from importlib.util import find_spec
 
 import pandas as pd
 import pytest
 
 pytest.importorskip("pyspark")
+if find_spec("databricks.connect") is not None:
+    pytest.skip(
+        "Local SparkSession tests require OSS pyspark; "
+        "databricks-connect only supports remote Spark Connect sessions.",
+        allow_module_level=True,
+    )
 
 from pyspark.sql import SparkSession
 

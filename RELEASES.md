@@ -58,7 +58,20 @@
 | `v7.4.0` | 2026-12-14 | `daf9203` | OpenF1 Full Endpoint Expansion (`/stints`, `/weather`, `/car_data`, `/location`, `/overtakes`, `/team_radio`) + Racecraft & Team Radio UI |
 | `v8.0.0` | 2026-12-16 | `f48a334` | Incremental Control Plane & Monotonic `MERGE`, FIA 1950–2026 Standings/Dominance Marts, Causal Momentum Features, FastAPI v1 + `/history` Hub, DABs Lakeview Dashboard & Production Genie Space |
 | `v8.1.0` | 2026-12-16 | `a1df7b9` | Natural Earth 110m Vector Cartography World Map (`d3-geo` + `world-atlas`), Geodesic Season Route, Regional Camera Zoom, Mobile Navbar Polish & Zero Internal-Infra Disclosure |
-| **`v8.2.0`** | **2026-12-16** | _HEAD_ | **CRN Monte Carlo Stochastic Race Strategy Engine (`strategy_mc.py`), Paired Bootstrap 95% CIs & Regime Calibration (`dry_green`/`safety_car`/`wet_mixed`), FIA Art. 30.5 / 2026 Fuel Sensitivity Audit & Dashboard UI** |
+| `v8.2.0` | 2026-12-16 | `70e183f` | CRN Monte Carlo Stochastic Race Strategy Engine (`strategy_mc.py`), Paired Bootstrap 95% CIs & Regime Calibration (`dry_green`/`safety_car`/`wet_mixed`), FIA Art. 30.5 / 2026 Fuel Sensitivity Audit & Dashboard UI |
+| **`v8.2.1`** | **2026-12-24** | _HEAD_ | **Databricks Serverless v5 Ecosystem Sync (8 DABs jobs + `databricks-connect~=18.2.0`), Local Spark Test Guards & 6 Dependabot CVE Patches (`parse5@^8.1.1`, `kaleido>=1.5.2` removing `orjson`, `sqlparse 0.6.1`)** |
+
+---
+
+## [v8.2.1] - 2026-12-24
+### 🛡️ Databricks Serverless v5 Parity & Security Remediation (PR #192)
+- **Databricks Serverless v5 Ecosystem Sync:** Committed `databricks-connect~=18.2.0` (`dev` group) + `[tool.databricks.environment] environment_version = "5"` in `pyproject.toml` / `uv.lock` (zero impact on `--no-dev` Docker builds) and upgraded all 8 DABs Lakeflow jobs across `resources/jobs.yml` and `resources/manual_jobs.yml` from legacy `client: "2"` to `environment_version: "5"`, verified live via `databricks bundle validate` on both `dev` and `prod`.
+- **Dependabot CVE Remediation (6/8 Alerts Closed):**
+  - Patched **`parse5`** (`7.3.0 → ^8.1.1`, `CVE-2026-133245` HIGH 7.5) via `pnpm.overrides` in root `package.json`, restoring `pnpm audit --audit-level=high` to **0 vulnerabilities** and unblocking `CI/Dashboard E2E` (29/29 static pages built).
+  - Upgraded **`kaleido`** (`1.3.0 → 1.5.2`, floor pinned at `kaleido>=1.5.2`), removing `orjson` completely from `uv.lock` and eliminating all 4 unpatched `orjson` CVEs (`CVE-2026-120506` CRITICAL 9.8, `CVE-2026-111186` HIGH 8.4, `CVE-2026-111182` HIGH 8.2, `CVE-2026-111189` MEDIUM 6.8).
+  - Upgraded **`sqlparse`** (`0.6.0 → 0.6.1`, `CVE-2026-112307` MEDIUM).
+  - Triaged the 2 remaining unfixed upstream advisories (`lightgbm <= 4.7.0` and `pillow <= 13.0.0`) as SSVC `Track*` with zero untrusted reachability in this codebase.
+- **Local Spark Test Resilience:** Added `importlib.util.find_spec("databricks.connect")` skip guards to `tests/unit/test_lap_features_spark.py` and `tests/unit/test_silver_dedupe.py` so pytest runs cleanly in both `setup-local` and CI environments.
 
 ---
 

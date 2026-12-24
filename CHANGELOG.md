@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.2.1] - 2026-12-24
+
+### Security
+- **`parse5` Override (`CVE-2026-133245`, HIGH CVSS 7.5, PR #192)**: Added `"parse5": "^8.1.1"` override in root `package.json` and updated `pnpm-lock.yaml`, resolving the `rehype-katex` transitive DoS advisory and restoring `pnpm audit --audit-level=high` to `0` vulnerabilities.
+- **Eliminated `orjson` Transitive CVEs (`CVE-2026-120506` CRITICAL 9.8, `CVE-2026-111186` HIGH 8.4, `CVE-2026-111182` HIGH 8.2, `CVE-2026-111189` MEDIUM 6.8)**: Upgraded `kaleido` from `1.3.0` → `1.5.2` (raising the floor to `kaleido>=1.5.2` in `pyproject.toml`), dropping the unpatched `orjson` dependency completely from `uv.lock`.
+- **`sqlparse` Upgrade (`CVE-2026-112307`, MEDIUM)**: Upgraded `sqlparse` `0.6.0 → 0.6.1` in `uv.lock`.
+- **Unfixed Upstream SSVC Triage**: Verified zero untrusted reachability for `lightgbm` (`CVE-2026-92786`, `<= 4.7.0`, internally trained models only) and `pillow` (`CVE-2026-137940`, `<= 13.0.0`, `PIL.ImageMath` unused).
+
+### Changed
+- **Databricks Serverless v5 Ecosystem Parity (PR #192)**: Committed `databricks-connect~=18.2.0` (`dev` group) and `[tool.databricks.environment] environment_version = "5"` in `pyproject.toml` + `uv.lock` (leaving `Dockerfile` `--no-dev` production images untouched), and synced all 8 DABs Lakeflow jobs in `resources/jobs.yml` and `resources/manual_jobs.yml` from legacy `client: "2"` to `environment_version: "5"` (validated offline and live against `dev` and `prod`).
+
+### Fixed
+- **Local Spark Unit Test Compatibility with Databricks Connect**: Guarded `tests/unit/test_lap_features_spark.py` and `tests/unit/test_silver_dedupe.py` with `importlib.util.find_spec("databricks.connect")` so pytest skips local `SparkSession.builder.master("local[2]")` fixtures cleanly when `databricks-connect` is installed while preserving full execution with OSS `pyspark`.
+
 ## [8.2.0] - 2026-12-16
 
 ### Added
