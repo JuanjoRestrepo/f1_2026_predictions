@@ -1,8 +1,8 @@
 # Manual jobs. None of these have a schedule: the weekend jobs stay
 # responsible for pre-race predictions, ingest, training, report and export.
 #
-# client: "2" matches the race-weekend job. This workspace rejects client "1"
-# with "Invalid platform channel Client-1".
+# environment_version: "5" matches the race-weekend jobs and pyproject.toml
+# (`[tool.databricks.environment]` + `databricks-connect~=18.2.0`).
 
 resources:
   jobs:
@@ -37,7 +37,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
@@ -121,7 +121,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
@@ -200,7 +200,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
@@ -261,7 +261,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
@@ -307,7 +307,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
@@ -372,7 +372,7 @@ resources:
       environments:
         - environment_key: serverless_py312
           spec:
-            client: "2"
+            environment_version: "5"
             dependencies:
               - "pydantic>=2.7.0,<3"
               - "pydantic-settings>=2.3.0,<3"
