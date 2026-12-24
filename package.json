@@ -7,7 +7,8 @@
     "overrides": {
       "postcss": "^8.5.35",
       "postcss-selector-parser": "^6.1.5",
-      "katex": "^0.19.1"
+      "katex": "^0.19.1",
+      "parse5": "^8.1.1"
     }
   }
 }
