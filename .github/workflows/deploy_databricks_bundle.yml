@@ -60,7 +60,7 @@ jobs:
         run: uv run python scripts/validate_bundle.py
 
       - name: Install Databricks CLI
-        uses: databricks/setup-cli@v1.31.0
+        uses: databricks/setup-cli@v1.33.0
 
       - name: Verify Service Principal credentials are present
         env:
