@@ -220,7 +220,7 @@ jobs:
       - name: Install Databricks CLI
         # Pinned to a release tag: @main is a mutable branch and would let an
         # upstream change alter CI without a commit in this repository.
-        uses: databricks/setup-cli@v1.31.0
+        uses: databricks/setup-cli@v1.33.0
 
       - name: Validate bundle against the workspace (needs credentials)
         env:
